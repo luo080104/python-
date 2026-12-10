@@ -1,0 +1,37 @@
+{
+  "corpus_version": "scut-2026-12-10-v1",
+  "built_at": "2026-12-10T13:41:21.908404+00:00",
+  "article_count": 60,
+  "passage_count": 194,
+  "date_min": "2026-05-27",
+  "date_max": "2026-12-04",
+  "missing_date_count": 0,
+  "missing_url_count": 0,
+  "notes": "Frozen real SCUT English News corpus (inserted=57, updated=0, unchanged=3, failed=0)",
+  "source_list_url": "https://www.scut.edu.cn/en/Newsw/list.htm",
+  "collected_at": "2026-12-10T13:41:05.630466+00:00",
+  "robots": {
+    "url": "https://www.scut.edu.cn/robots.txt",
+    "status_code": 200,
+    "disallowed": [
+      "/previous/",
+      "/2011/",
+      "/2014/"
+    ],
+    "en_news_allowed": true
+  },
+  "build_summary": {
+    "inserted": 57,
+    "updated": 0,
+    "unchanged": 3,
+    "failed": 0,
+    "failures": []
+  },
+  "cleaner_comparison": {
+    "articles_compared": 60,
+    "bs4_total_paragraphs": 194,
+    "bs4_footer_leaks": 0,
+    "trafilatura_total_lines": 560,
+    "trafilatura_footer_leaks": 360
+  }
+}

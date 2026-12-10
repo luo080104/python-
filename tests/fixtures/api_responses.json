@@ -1,0 +1,394 @@
+{
+  "corpus_version": "scut-2026-12-10-v1",
+  "article_count": 60,
+  "search_ok_international_cooperation": {
+    "query": "Find news related to international cooperation",
+    "parsed": {
+      "terms": [
+        "international",
+        "cooperation",
+        "partner",
+        "joint",
+        "collaboration",
+        "delegation"
+      ],
+      "own": [
+        "international",
+        "cooperation"
+      ],
+      "added": [
+        "partner",
+        "joint",
+        "collaboration",
+        "delegation"
+      ],
+      "recency": false
+    },
+    "cutoff": "2026-12-04",
+    "corpus_version": "scut-2026-12-10-v1",
+    "method": "bm25",
+    "latency_ms": 10.24,
+    "status": "ok",
+    "results": [
+      {
+        "article_id": "c640a60430",
+        "score": 0.843722,
+        "title_score": 0.479072,
+        "body_score": 1.0,
+        "evidence": [
+          "c640a60430-v1-p1",
+          "c640a60430-v1-p2",
+          "c640a60430-v1-p3"
+        ],
+        "best": "c640a60430-v1-p2",
+        "hit": [
+          "collaboration",
+          "cooperation",
+          "delegation",
+          "international"
+        ],
+        "rank": 1
+      },
+      {
+        "article_id": "c640a60606",
+        "score": 0.838815,
+        "title_score": 0.661555,
+        "body_score": 0.914784,
+        "evidence": [
+          "c640a60606-v1-p1",
+          "c640a60606-v1-p2",
+          "c640a60606-v1-p3",
+          "c640a60606-v1-p4"
+        ],
+        "best": "c640a60606-v1-p1",
+        "hit": [
+          "collaboration",
+          "cooperation",
+          "delegation",
+          "international",
+          "joint"
+        ],
+        "rank": 2
+      },
+      {
+        "article_id": "c640a60177",
+        "score": 0.781814,
+        "title_score": 1.0,
+        "body_score": 0.688306,
+        "evidence": [
+          "c640a60177-v1-p1",
+          "c640a60177-v1-p2",
+          "c640a60177-v1-p3",
+          "c640a60177-v1-p4",
+          "c640a60177-v1-p5",
+          "c640a60177-v1-p6"
+        ],
+        "best": "c640a60177-v1-p6",
+        "hit": [
+          "collaboration",
+          "cooperation",
+          "delegation",
+          "international",
+          "joint"
+        ],
+        "rank": 3
+      },
+      {
+        "article_id": "c640a60609",
+        "score": 0.737737,
+        "title_score": 0.494187,
+        "body_score": 0.842116,
+        "evidence": [
+          "c640a60609-v1-p1",
+          "c640a60609-v1-p2",
+          "c640a60609-v1-p3"
+        ],
+        "best": "c640a60609-v1-p2",
+        "hit": [
+          "collaboration",
+          "cooperation",
+          "delegation",
+          "international",
+          "joint"
+        ],
+        "rank": 4
+      },
+      {
+        "article_id": "c640a60790",
+        "score": 0.727588,
+        "title_score": 0.31575,
+        "body_score": 0.904091,
+        "evidence": [
+          "c640a60790-v1-p1",
+          "c640a60790-v1-p4"
+        ],
+        "best": "c640a60790-v1-p4",
+        "hit": [
+          "collaboration",
+          "cooperation",
+          "delegation",
+          "partner"
+        ],
+        "rank": 5
+      }
+    ]
+  },
+  "search_ok_latest_research": {
+    "query": "What are the latest research achievements at SCUT?",
+    "parsed": {
+      "terms": [
+        "research",
+        "achievement",
+        "prize",
+        "award",
+        "breakthrough"
+      ],
+      "own": [
+        "research",
+        "achievement"
+      ],
+      "added": [
+        "prize",
+        "award",
+        "breakthrough"
+      ],
+      "recency": true
+    },
+    "cutoff": "2026-12-04",
+    "corpus_version": "scut-2026-12-10-v1",
+    "method": "bm25",
+    "latency_ms": 12.76,
+    "status": "ok",
+    "results": [
+      {
+        "article_id": "c640a60814",
+        "score": 0.783049,
+        "title_score": 0.31826,
+        "body_score": 1.0,
+        "evidence": [
+          "c640a60814-v1-p1",
+          "c640a60814-v1-p2",
+          "c640a60814-v1-p3"
+        ],
+        "best": "c640a60814-v1-p3",
+        "hit": [
+          "achievement",
+          "award",
+          "prize"
+        ],
+        "rank": 1
+      },
+      {
+        "article_id": "c640a60608",
+        "score": 0.663336,
+        "title_score": 0.411266,
+        "body_score": 0.811844,
+        "evidence": [
+          "c640a60608-v1-p1",
+          "c640a60608-v1-p2",
+          "c640a60608-v1-p3"
+        ],
+        "best": "c640a60608-v1-p1",
+        "hit": [
+          "award",
+          "prize",
+          "research"
+        ],
+        "rank": 2
+      },
+      {
+        "article_id": "c640a60361",
+        "score": 0.648401,
+        "title_score": 0.783929,
+        "body_score": 0.726651,
+        "evidence": [
+          "c640a60361-v1-p1",
+          "c640a60361-v1-p2"
+        ],
+        "best": "c640a60361-v1-p1",
+        "hit": [
+          "award",
+          "prize",
+          "research"
+        ],
+        "rank": 3
+      },
+      {
+        "article_id": "c640a60394",
+        "score": 0.500201,
+        "title_score": 0.306338,
+        "body_score": 0.642881,
+        "evidence": [
+          "c640a60394-v1-p1",
+          "c640a60394-v1-p2",
+          "c640a60394-v1-p3"
+        ],
+        "best": "c640a60394-v1-p2",
+        "hit": [
+          "achievement",
+          "award",
+          "prize",
+          "research"
+        ],
+        "rank": 4
+      },
+      {
+        "article_id": "c640a61055",
+        "score": 0.47102,
+        "title_score": 0.0,
+        "body_score": 0.507774,
+        "evidence": [
+          "c640a61055-v1-p1"
+        ],
+        "best": "c640a61055-v1-p1",
+        "hit": [
+          "prize"
+        ],
+        "rank": 5
+      }
+    ]
+  },
+  "search_empty": {
+    "query": "lunar quantum teleportation colony",
+    "parsed": {
+      "terms": [
+        "lunar",
+        "quantum",
+        "teleportation",
+        "colony"
+      ],
+      "own": [
+        "lunar",
+        "quantum",
+        "teleportation",
+        "colony"
+      ],
+      "added": [],
+      "recency": false
+    },
+    "cutoff": "2026-12-04",
+    "corpus_version": "scut-2026-12-10-v1",
+    "method": "bm25",
+    "latency_ms": 0.53,
+    "status": "empty",
+    "results": []
+  },
+  "search_no_reliable_evidence": {
+    "query": "performs",
+    "parsed": {
+      "terms": [
+        "perform"
+      ],
+      "own": [
+        "perform"
+      ],
+      "added": [],
+      "recency": false
+    },
+    "cutoff": "2026-12-04",
+    "corpus_version": "scut-2026-12-10-v1",
+    "method": "bm25",
+    "latency_ms": 0.67,
+    "status": "no_reliable_evidence",
+    "results": [
+      {
+        "article_id": "c640a61176",
+        "score": 0.3,
+        "title_score": 1.0,
+        "body_score": 0.0,
+        "evidence": [],
+        "best": null,
+        "hit": [
+          "perform"
+        ],
+        "rank": 1
+      }
+    ]
+  },
+  "ask_missing_api_key": {
+    "status": "missing_api_key",
+    "stub": false,
+    "claims": [],
+    "evidence": [
+      {
+        "article_id": "c640a60430",
+        "passage_id": "c640a60430-v1-p2"
+      },
+      {
+        "article_id": "c640a60606",
+        "passage_id": "c640a60606-v1-p1"
+      },
+      {
+        "article_id": "c640a60177",
+        "passage_id": "c640a60177-v1-p6"
+      },
+      {
+        "article_id": "c640a60609",
+        "passage_id": "c640a60609-v1-p2"
+      }
+    ],
+    "cutoff": "2026-12-04"
+  },
+  "ask_stub_cited_answer": {
+    "status": "cited_answer",
+    "stub": true,
+    "note": "固定接口验收响应（未调用外部大模型 API，直接基于已检索的真实原文段落构造，用于验收引用编号点击定位）",
+    "claims": [
+      {
+        "text": "According to \"A New Chapter in Advancing Cooperation in Education, Sci-Tech Innovation, and Talent Development: SCUT President Yang Zhongmin Leads Delegation to Hong Kong\" (2026-07-30), The delegation first visited the Liaison Office of the Central People’s Government in the HKSAR.",
+        "passage_ids": [
+          "c640a60430-v1-p2"
+        ],
+        "citations": [
+          {
+            "article_id": "c640a60430",
+            "passage_id": "c640a60430-v1-p2"
+          }
+        ]
+      },
+      {
+        "text": "According to \"SCUT Visits Singapore for Collaboration Council Meeting to Deepen China-Singapore Cooperation in Science, Education and Technology\" (2026-08-31), From August 24 to 26, Yu Xiangcheng, Chacnellorof South China University of Technology (SCUT), led a delegation to Singapore to attend the 16th Singapore–Guangdong Collaboration Council (SGCC) Meeting.",
+        "passage_ids": [
+          "c640a60606-v1-p1"
+        ],
+        "citations": [
+          {
+            "article_id": "c640a60606",
+            "passage_id": "c640a60606-v1-p1"
+          }
+        ]
+      },
+      {
+        "text": "According to \"SCUT Delegation Visits Europe to Strengthen International Cooperation and Advance High-Level Opening-Up\" (2026-06-02), During its visit to Germany, SCUT signed a Letter of Intent for Joint Laboratory Collaboration with the Technical University of Munich (TUM).",
+        "passage_ids": [
+          "c640a60177-v1-p6"
+        ],
+        "citations": [
+          {
+            "article_id": "c640a60177",
+            "passage_id": "c640a60177-v1-p6"
+          }
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "article_id": "c640a60430",
+        "passage_id": "c640a60430-v1-p2"
+      },
+      {
+        "article_id": "c640a60606",
+        "passage_id": "c640a60606-v1-p1"
+      },
+      {
+        "article_id": "c640a60177",
+        "passage_id": "c640a60177-v1-p6"
+      },
+      {
+        "article_id": "c640a60609",
+        "passage_id": "c640a60609-v1-p2"
+      }
+    ],
+    "cutoff": "2026-12-04"
+  }
+}

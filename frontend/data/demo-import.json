@@ -1,0 +1,138 @@
+{
+ "demo": true,
+ "batch_id": "demo-batch-01",
+ "files": [
+  {
+   "file": "news-i01.html",
+   "status": "ok",
+   "reason": null,
+   "article": {
+    "article_id": "i01",
+    "title": "New thermal storage tank keeps heat for a full working day",
+    "publication_date": "2026-12-03",
+    "source_url": null,
+    "topic": "科研进展",
+    "brief": "新型储热罐可保温一个完整工作日。",
+    "keywords": [
+     "energy storage",
+     "building energy"
+    ],
+    "passages": [
+     {
+      "passage_id": "i01-p1",
+      "ordinal": 1,
+      "text": "A new thermal storage tank tested by researchers kept stored heat for a full working day with limited loss."
+     },
+     {
+      "passage_id": "i01-p2",
+      "ordinal": 2,
+      "text": "The tank could help buildings shift heating demand away from peak hours."
+     },
+     {
+      "passage_id": "i01-p3",
+      "ordinal": 3,
+      "text": "The team will next test the design in a campus canteen."
+     }
+    ]
+   }
+  },
+  {
+   "file": "news-i02.html",
+   "status": "ok",
+   "reason": null,
+   "article": {
+    "article_id": "i02",
+    "title": "Partner universities sign an agreement on joint doctoral supervision",
+    "publication_date": "2026-12-01",
+    "source_url": null,
+    "topic": "国际合作",
+    "brief": "合作院校签署博士生联合指导协议。",
+    "keywords": [
+     "joint programme",
+     "dual degree"
+    ],
+    "passages": [
+     {
+      "passage_id": "i02-p1",
+      "ordinal": 1,
+      "text": "Two partner universities signed an agreement on joint doctoral supervision in materials and energy."
+     },
+     {
+      "passage_id": "i02-p2",
+      "ordinal": 2,
+      "text": "Each doctoral student will have one supervisor from each university."
+     },
+     {
+      "passage_id": "i02-p3",
+      "ordinal": 3,
+      "text": "The first students are expected to enrol next autumn."
+     }
+    ]
+   }
+  },
+  {
+   "file": "news-i03.html",
+   "status": "ok",
+   "reason": null,
+   "article": {
+    "article_id": "i03",
+    "title": "Teaching award recognises a project course on sensors",
+    "publication_date": "2026-11-28",
+    "source_url": null,
+    "topic": "人才培养",
+    "brief": "传感器项目课程获教学奖。",
+    "keywords": [
+     "sensors",
+     "project-based learning"
+    ],
+    "passages": [
+     {
+      "passage_id": "i03-p1",
+      "ordinal": 1,
+      "text": "A project course in which students build their own environmental sensors received a teaching award."
+     },
+     {
+      "passage_id": "i03-p2",
+      "ordinal": 2,
+      "text": "Students in the course deploy sensors around campus and publish the readings on a class website."
+     }
+    ]
+   }
+  },
+  {
+   "file": "news-i04.html",
+   "status": "ok",
+   "reason": null,
+   "article": {
+    "article_id": "i04",
+    "title": "Winter charity run raises funds for rural school libraries",
+    "publication_date": "2026-12-05",
+    "source_url": null,
+    "topic": "校园活动",
+    "brief": "冬季慈善跑为乡村学校图书馆募款。",
+    "keywords": [
+     "outreach",
+     "sports"
+    ],
+    "passages": [
+     {
+      "passage_id": "i04-p1",
+      "ordinal": 1,
+      "text": "A winter charity run organised by students raised funds for libraries in rural schools."
+     },
+     {
+      "passage_id": "i04-p2",
+      "ordinal": 2,
+      "text": "More than six hundred runners took part on a cold morning."
+     }
+    ]
+   }
+  },
+  {
+   "file": "news-i05.html",
+   "status": "failed",
+   "reason": "正文为空",
+   "article": null
+  }
+ ]
+}

@@ -1,0 +1,750 @@
+{
+ "demo": true,
+ "corpus_version": "demo-2026-11-26",
+ "note": "虚构演示文本，非华南理工大学真实新闻；source_url 为 null。真实语料由后端 /api/corpus 提供。",
+ "articles": [
+  {
+   "article_id": "d01",
+   "title": "Porous cooling coating cuts rooftop temperatures in a summer field trial",
+   "publication_date": "2026-07-14",
+   "source_url": null,
+   "topic": "科研进展",
+   "brief": "研究团队在户外屋顶比较多孔降温涂层的表现。",
+   "keywords": [
+    "cooling materials",
+    "field trial",
+    "building energy"
+   ],
+   "passages": [
+    {
+     "passage_id": "d01-p1",
+     "ordinal": 1,
+     "text": "A research team tested a porous cooling coating on rooftop panels during the hottest weeks of the summer."
+    },
+    {
+     "passage_id": "d01-p2",
+     "ordinal": 2,
+     "text": "Panels with the coating stayed up to six degrees cooler than untreated panels at midday, according to the team's field records."
+    },
+    {
+     "passage_id": "d01-p3",
+     "ordinal": 3,
+     "text": "The researchers said humidity reduced the effect on rainy days, and a second trial will measure how the coating ages."
+    },
+    {
+     "passage_id": "d01-p4",
+     "ordinal": 4,
+     "text": "The work was supported by a building energy programme that funds early field tests of new materials."
+    }
+   ]
+  },
+  {
+   "article_id": "d02",
+   "title": "Battery researchers report a longer-lasting sodium-ion cathode",
+   "publication_date": "2026-03-09",
+   "source_url": null,
+   "topic": "科研进展",
+   "brief": "钠离子电池正极材料循环寿命提升的实验报告。",
+   "keywords": [
+    "sodium-ion battery",
+    "energy storage"
+   ],
+   "passages": [
+    {
+     "passage_id": "d02-p1",
+     "ordinal": 1,
+     "text": "Researchers reported a sodium-ion cathode that kept most of its capacity after two thousand charging cycles in laboratory tests."
+    },
+    {
+     "passage_id": "d02-p2",
+     "ordinal": 2,
+     "text": "The team replaced part of the cathode's metal content with a cheaper element to reduce cost."
+    },
+    {
+     "passage_id": "d02-p3",
+     "ordinal": 3,
+     "text": "Sodium-ion batteries are being studied for grid energy storage because sodium is widely available."
+    },
+    {
+     "passage_id": "d02-p4",
+     "ordinal": 4,
+     "text": "The researchers noted that the results come from coin cells and still need to be tested in larger battery packs."
+    }
+   ]
+  },
+  {
+   "article_id": "d03",
+   "title": "Robotic inspection system learns to spot cracks in bridge cables",
+   "publication_date": "2026-09-22",
+   "source_url": null,
+   "topic": "科研进展",
+   "brief": "爬索机器人结合机器视觉识别桥梁拉索裂纹。",
+   "keywords": [
+    "robotics",
+    "machine vision",
+    "infrastructure"
+   ],
+   "passages": [
+    {
+     "passage_id": "d03-p1",
+     "ordinal": 1,
+     "text": "A cable-climbing robot developed by an engineering team photographs bridge cables and flags possible cracks."
+    },
+    {
+     "passage_id": "d03-p2",
+     "ordinal": 2,
+     "text": "The machine vision model was trained on several thousand labelled images collected during inspections."
+    },
+    {
+     "passage_id": "d03-p3",
+     "ordinal": 3,
+     "text": "In a pilot on a pedestrian bridge, the robot completed an inspection in less than half the usual time."
+    },
+    {
+     "passage_id": "d03-p4",
+     "ordinal": 4,
+     "text": "Engineers still review every flagged image before maintenance decisions are made."
+    }
+   ]
+  },
+  {
+   "article_id": "d04",
+   "title": "Team trains a compact language model to read engineering drawings",
+   "publication_date": "2026-10-30",
+   "source_url": null,
+   "topic": "科研进展",
+   "brief": "小型语言模型读取工程图纸中的尺寸与标注。",
+   "keywords": [
+    "artificial intelligence",
+    "machine vision"
+   ],
+   "passages": [
+    {
+     "passage_id": "d04-p1",
+     "ordinal": 1,
+     "text": "Researchers trained a compact language model to extract dimensions and notes from scanned engineering drawings."
+    },
+    {
+     "passage_id": "d04-p2",
+     "ordinal": 2,
+     "text": "The model runs on a single workstation, which the team says makes it practical for small design offices."
+    },
+    {
+     "passage_id": "d04-p3",
+     "ordinal": 3,
+     "text": "On a test set of drawings it had not seen before, the system read most labels correctly but struggled with handwritten notes."
+    },
+    {
+     "passage_id": "d04-p4",
+     "ordinal": 4,
+     "text": "The team plans to release the annotation guidelines so other groups can compare methods on the same data."
+    }
+   ]
+  },
+  {
+   "article_id": "d05",
+   "title": "Marine sensor network tracks water quality across the Pearl River estuary",
+   "publication_date": "2026-05-18",
+   "source_url": null,
+   "topic": "科研进展",
+   "brief": "布设河口水质传感网络并公开监测方法。",
+   "keywords": [
+    "environmental monitoring",
+    "sensors"
+   ],
+   "passages": [
+    {
+     "passage_id": "d05-p1",
+     "ordinal": 1,
+     "text": "A network of low-power marine sensors now records salinity, temperature and dissolved oxygen at twelve sites in the estuary."
+    },
+    {
+     "passage_id": "d05-p2",
+     "ordinal": 2,
+     "text": "Readings are uploaded every ten minutes, allowing researchers to see how water quality changes with the tide."
+    },
+    {
+     "passage_id": "d05-p3",
+     "ordinal": 3,
+     "text": "The project combines sensor data with satellite images to estimate where algae blooms may form."
+    },
+    {
+     "passage_id": "d05-p4",
+     "ordinal": 4,
+     "text": "Researchers said the sensors need cleaning every few weeks because marine growth affects the readings."
+    }
+   ]
+  },
+  {
+   "article_id": "d06",
+   "title": "Lab-grown tissue scaffold supports faster bone repair in early tests",
+   "publication_date": "2026-01-27",
+   "source_url": null,
+   "topic": "科研进展",
+   "brief": "可降解支架在早期实验中促进骨修复。",
+   "keywords": [
+    "biomaterials"
+   ],
+   "passages": [
+    {
+     "passage_id": "d06-p1",
+     "ordinal": 1,
+     "text": "A biomaterials group designed a degradable scaffold that guides new bone tissue to grow into small defects."
+    },
+    {
+     "passage_id": "d06-p2",
+     "ordinal": 2,
+     "text": "In early animal tests, defects treated with the scaffold closed faster than those left untreated."
+    },
+    {
+     "passage_id": "d06-p3",
+     "ordinal": 3,
+     "text": "The scaffold is printed layer by layer, so its pore size can be adjusted for different repair sites."
+    },
+    {
+     "passage_id": "d06-p4",
+     "ordinal": 4,
+     "text": "The team stressed that clinical use would require several more years of safety studies."
+    }
+   ]
+  },
+  {
+   "article_id": "d07",
+   "title": "Two partner universities launch a joint field programme for visiting engineering students",
+   "publication_date": "2026-04-16",
+   "source_url": null,
+   "topic": "国际合作",
+   "brief": "两所合作院校为访问工科学生开设联合实地项目。",
+   "keywords": [
+    "joint programme",
+    "student exchange",
+    "cooling materials"
+   ],
+   "passages": [
+    {
+     "passage_id": "d07-p1",
+     "ordinal": 1,
+     "text": "Representatives from the two partner universities met at the opening ceremony of the joint field programme."
+    },
+    {
+     "passage_id": "d07-p2",
+     "ordinal": 2,
+     "text": "The joint programme pairs visiting engineering students with laboratory mentors for a six-week workshop on sustainable materials."
+    },
+    {
+     "passage_id": "d07-p3",
+     "ordinal": 3,
+     "text": "Students will measure how cooling coatings perform on campus buildings and present their findings at the end of the term."
+    },
+    {
+     "passage_id": "d07-p4",
+     "ordinal": 4,
+     "text": "Organisers said the international cooperation agreement allows the programme to run again next year."
+    }
+   ]
+  },
+  {
+   "article_id": "d08",
+   "title": "Joint laboratory on smart manufacturing opens with an industry partner",
+   "publication_date": "2026-06-03",
+   "source_url": null,
+   "topic": "国际合作",
+   "brief": "与企业合作伙伴共建智能制造联合实验室。",
+   "keywords": [
+    "smart manufacturing",
+    "joint laboratory"
+   ],
+   "passages": [
+    {
+     "passage_id": "d08-p1",
+     "ordinal": 1,
+     "text": "A joint laboratory on smart manufacturing opened this week in cooperation with an industry partner."
+    },
+    {
+     "passage_id": "d08-p2",
+     "ordinal": 2,
+     "text": "The laboratory will study how sensors and scheduling software can reduce waste on production lines."
+    },
+    {
+     "passage_id": "d08-p3",
+     "ordinal": 3,
+     "text": "Graduate students will spend part of their training at the partner's factory to test methods on real equipment."
+    },
+    {
+     "passage_id": "d08-p4",
+     "ordinal": 4,
+     "text": "Both sides agreed to publish non-confidential results and share teaching cases with other universities."
+    }
+   ]
+  },
+  {
+   "article_id": "d09",
+   "title": "Delegation from a European technical university discusses dual-degree pathways",
+   "publication_date": "2026-02-24",
+   "source_url": null,
+   "topic": "国际合作",
+   "brief": "欧洲理工院校代表团来访，讨论双学位培养路径。",
+   "keywords": [
+    "dual degree",
+    "joint programme"
+   ],
+   "passages": [
+    {
+     "passage_id": "d09-p1",
+     "ordinal": 1,
+     "text": "A delegation from a European technical university visited the campus to discuss dual-degree pathways in engineering."
+    },
+    {
+     "passage_id": "d09-p2",
+     "ordinal": 2,
+     "text": "The two sides compared course credits and agreed to draft a joint programme for master's students."
+    },
+    {
+     "passage_id": "d09-p3",
+     "ordinal": 3,
+     "text": "The visitors also toured laboratories working on energy storage and robotics."
+    },
+    {
+     "passage_id": "d09-p4",
+     "ordinal": 4,
+     "text": "A working group will report on admission requirements before the next academic year."
+    }
+   ]
+  },
+  {
+   "article_id": "d10",
+   "title": "Researchers co-author a cross-border study on coastal flood resilience",
+   "publication_date": "2026-08-11",
+   "source_url": null,
+   "topic": "国际合作",
+   "brief": "跨国合作研究沿海城市防洪韧性。",
+   "keywords": [
+    "international co-authorship",
+    "infrastructure",
+    "environmental monitoring"
+   ],
+   "passages": [
+    {
+     "passage_id": "d10-p1",
+     "ordinal": 1,
+     "text": "Researchers from four countries co-authored a study on how coastal cities can recover more quickly after floods."
+    },
+    {
+     "passage_id": "d10-p2",
+     "ordinal": 2,
+     "text": "The study combined tide records, drainage maps and interviews with city engineers."
+    },
+    {
+     "passage_id": "d10-p3",
+     "ordinal": 3,
+     "text": "The authors found that small upgrades to drainage pumps often reduced recovery time more than new sea walls."
+    },
+    {
+     "passage_id": "d10-p4",
+     "ordinal": 4,
+     "text": "The international collaboration began at a workshop two years ago and has since grown into a shared data project."
+    }
+   ]
+  },
+  {
+   "article_id": "d11",
+   "title": "Summer school on energy storage brings together students from five countries",
+   "publication_date": "2026-07-28",
+   "source_url": null,
+   "topic": "国际合作",
+   "brief": "储能暑期学校汇集五国学生。",
+   "keywords": [
+    "energy storage",
+    "summer school",
+    "student exchange"
+   ],
+   "passages": [
+    {
+     "passage_id": "d11-p1",
+     "ordinal": 1,
+     "text": "A two-week summer school on energy storage brought together graduate students from five countries."
+    },
+    {
+     "passage_id": "d11-p2",
+     "ordinal": 2,
+     "text": "Lectures covered sodium-ion batteries, thermal storage and the economics of grid-scale systems."
+    },
+    {
+     "passage_id": "d11-p3",
+     "ordinal": 3,
+     "text": "Students worked in mixed teams to design a storage plan for a small industrial park."
+    },
+    {
+     "passage_id": "d11-p4",
+     "ordinal": 4,
+     "text": "Organisers said international partners will co-host the next summer school."
+    }
+   ]
+  },
+  {
+   "article_id": "d12",
+   "title": "First-year students build autonomous carts in a semester-long design course",
+   "publication_date": "2026-11-12",
+   "source_url": null,
+   "topic": "人才培养",
+   "brief": "一年级学生在设计课中完成自动驾驶小车。",
+   "keywords": [
+    "robotics",
+    "project-based learning"
+   ],
+   "passages": [
+    {
+     "passage_id": "d12-p1",
+     "ordinal": 1,
+     "text": "First-year engineering students built small autonomous carts as part of a semester-long design course."
+    },
+    {
+     "passage_id": "d12-p2",
+     "ordinal": 2,
+     "text": "Each team had to make its cart follow a marked route and stop safely when an obstacle appeared."
+    },
+    {
+     "passage_id": "d12-p3",
+     "ordinal": 3,
+     "text": "Instructors said the course introduces programming, sensors and teamwork before students choose a major."
+    },
+    {
+     "passage_id": "d12-p4",
+     "ordinal": 4,
+     "text": "The final demonstration was open to families and high school visitors."
+    }
+   ]
+  },
+  {
+   "article_id": "d13",
+   "title": "Graduate workshop teaches open research data practices",
+   "publication_date": "2026-03-30",
+   "source_url": null,
+   "topic": "人才培养",
+   "brief": "研究生工作坊讲授开放科研数据规范。",
+   "keywords": [
+    "research data"
+   ],
+   "passages": [
+    {
+     "passage_id": "d13-p1",
+     "ordinal": 1,
+     "text": "A graduate workshop introduced practical methods for organising, documenting and sharing research data."
+    },
+    {
+     "passage_id": "d13-p2",
+     "ordinal": 2,
+     "text": "Participants learned how to write data descriptions that allow other researchers to repeat an analysis."
+    },
+    {
+     "passage_id": "d13-p3",
+     "ordinal": 3,
+     "text": "Library staff explained how to choose a licence and where to deposit datasets."
+    },
+    {
+     "passage_id": "d13-p4",
+     "ordinal": 4,
+     "text": "Organisers plan to offer the workshop every semester."
+    }
+   ]
+  },
+  {
+   "article_id": "d14",
+   "title": "Undergraduate team wins a national prize for a low-cost water filter",
+   "publication_date": "2026-06-21",
+   "source_url": null,
+   "topic": "人才培养",
+   "brief": "本科团队低成本净水装置获全国奖项。",
+   "keywords": [
+    "competition",
+    "water treatment"
+   ],
+   "passages": [
+    {
+     "passage_id": "d14-p1",
+     "ordinal": 1,
+     "text": "An undergraduate team won a national innovation prize for a low-cost water filter designed for rural schools."
+    },
+    {
+     "passage_id": "d14-p2",
+     "ordinal": 2,
+     "text": "The filter uses locally available sand and a treated ceramic layer to remove most bacteria."
+    },
+    {
+     "passage_id": "d14-p3",
+     "ordinal": 3,
+     "text": "The students tested prototypes with water samples collected from three villages."
+    },
+    {
+     "passage_id": "d14-p4",
+     "ordinal": 4,
+     "text": "Their advisers said the next step is a field trial with a partner charity."
+    }
+   ]
+  },
+  {
+   "article_id": "d15",
+   "title": "Library introduces a course on searching and citing scientific literature",
+   "publication_date": "2026-09-08",
+   "source_url": null,
+   "topic": "人才培养",
+   "brief": "图书馆开设文献检索与引用课程。",
+   "keywords": [
+    "information literacy",
+    "research data"
+   ],
+   "passages": [
+    {
+     "passage_id": "d15-p1",
+     "ordinal": 1,
+     "text": "The library introduced an elective course on searching and citing scientific literature."
+    },
+    {
+     "passage_id": "d15-p2",
+     "ordinal": 2,
+     "text": "Students practise building search queries, comparing databases and checking whether a source supports a claim."
+    },
+    {
+     "passage_id": "d15-p3",
+     "ordinal": 3,
+     "text": "The course ends with a project in which each student traces a claim back to its original paper."
+    },
+    {
+     "passage_id": "d15-p4",
+     "ordinal": 4,
+     "text": "Instructors said the skills are increasingly important as students use AI tools to find information."
+    }
+   ]
+  },
+  {
+   "article_id": "d16",
+   "title": "Campus hosts an open day showing student research to local high schools",
+   "publication_date": "2026-05-09",
+   "source_url": null,
+   "topic": "校园活动",
+   "brief": "开放日向中学生展示学生科研项目。",
+   "keywords": [
+    "open day",
+    "outreach"
+   ],
+   "passages": [
+    {
+     "passage_id": "d16-p1",
+     "ordinal": 1,
+     "text": "The campus hosted an open day where student teams showed their research projects to local high school students."
+    },
+    {
+     "passage_id": "d16-p2",
+     "ordinal": 2,
+     "text": "Visitors tried robotic arms, watched materials tests and asked students about their daily routines."
+    },
+    {
+     "passage_id": "d16-p3",
+     "ordinal": 3,
+     "text": "Organisers estimated that more than two thousand visitors attended."
+    },
+    {
+     "passage_id": "d16-p4",
+     "ordinal": 4,
+     "text": "Several laboratories offered short tours for the first time."
+    }
+   ]
+  },
+  {
+   "article_id": "d17",
+   "title": "Autumn sports festival draws record participation across colleges",
+   "publication_date": "2026-10-17",
+   "source_url": null,
+   "topic": "校园活动",
+   "brief": "秋季运动会参与人数创新高。",
+   "keywords": [
+    "sports"
+   ],
+   "passages": [
+    {
+     "passage_id": "d17-p1",
+     "ordinal": 1,
+     "text": "The autumn sports festival drew record participation, with teams from every college taking part."
+    },
+    {
+     "passage_id": "d17-p2",
+     "ordinal": 2,
+     "text": "New events this year included a relay for mixed teams of staff and students."
+    },
+    {
+     "passage_id": "d17-p3",
+     "ordinal": 3,
+     "text": "Volunteers managed timing, first aid and live results on the campus website."
+    },
+    {
+     "passage_id": "d17-p4",
+     "ordinal": 4,
+     "text": "Organisers thanked the student union for coordinating more than four hundred volunteers."
+    }
+   ]
+  },
+  {
+   "article_id": "d18",
+   "title": "Student orchestra performs a concert of new works by campus composers",
+   "publication_date": "2026-11-26",
+   "source_url": null,
+   "topic": "校园活动",
+   "brief": "学生乐团演出校园作曲者新作。",
+   "keywords": [
+    "arts"
+   ],
+   "passages": [
+    {
+     "passage_id": "d18-p1",
+     "ordinal": 1,
+     "text": "The student orchestra performed a concert of new works written by student and staff composers."
+    },
+    {
+     "passage_id": "d18-p2",
+     "ordinal": 2,
+     "text": "One piece was inspired by sounds recorded in campus laboratories."
+    },
+    {
+     "passage_id": "d18-p3",
+     "ordinal": 3,
+     "text": "The concert was the first in a series that will feature original music each term."
+    },
+    {
+     "passage_id": "d18-p4",
+     "ordinal": 4,
+     "text": "Tickets were free and the hall was full."
+    }
+   ]
+  },
+  {
+   "article_id": "d19",
+   "title": "Volunteers support an energy-saving campaign in student dormitories",
+   "publication_date": "2026-04-27",
+   "source_url": null,
+   "topic": "校园活动",
+   "brief": "志愿者在宿舍开展节能行动。",
+   "keywords": [
+    "building energy",
+    "volunteering"
+   ],
+   "passages": [
+    {
+     "passage_id": "d19-p1",
+     "ordinal": 1,
+     "text": "Student volunteers ran an energy-saving campaign in dormitories during the spring term."
+    },
+    {
+     "passage_id": "d19-p2",
+     "ordinal": 2,
+     "text": "Each building received a weekly report comparing its electricity use with the previous month."
+    },
+    {
+     "passage_id": "d19-p3",
+     "ordinal": 3,
+     "text": "Buildings that took part reduced electricity use by about eight percent on average."
+    },
+    {
+     "passage_id": "d19-p4",
+     "ordinal": 4,
+     "text": "The campaign will be repeated in the autumn with new reporting tools."
+    }
+   ]
+  },
+  {
+   "article_id": "d20",
+   "title": "International students celebrate a cultural exchange evening",
+   "publication_date": "2026-11-05",
+   "source_url": null,
+   "topic": "校园活动",
+   "brief": "国际学生举办文化交流之夜。",
+   "keywords": [
+    "student exchange",
+    "culture"
+   ],
+   "passages": [
+    {
+     "passage_id": "d20-p1",
+     "ordinal": 1,
+     "text": "International students and local students celebrated a cultural exchange evening with music, food and short talks."
+    },
+    {
+     "passage_id": "d20-p2",
+     "ordinal": 2,
+     "text": "Students from more than twenty countries prepared stands introducing their home regions."
+    },
+    {
+     "passage_id": "d20-p3",
+     "ordinal": 3,
+     "text": "The evening also welcomed exchange students who arrived for the autumn term."
+    },
+    {
+     "passage_id": "d20-p4",
+     "ordinal": 4,
+     "text": "Organisers said the event helps new students build friendships across programmes."
+    }
+   ]
+  },
+  {
+   "article_id": "d21",
+   "title": "Notice: campus shuttle route adjusted during road construction",
+   "publication_date": null,
+   "source_url": null,
+   "topic": "校园活动",
+   "brief": "道路施工期间校园接驳车线路调整（原页面未标日期）。",
+   "keywords": [
+    "campus services"
+   ],
+   "passages": [
+    {
+     "passage_id": "d21-p1",
+     "ordinal": 1,
+     "text": "The campus shuttle route will be adjusted while road construction is under way near the north gate."
+    },
+    {
+     "passage_id": "d21-p2",
+     "ordinal": 2,
+     "text": "Passengers should board at the temporary stop beside the sports centre."
+    },
+    {
+     "passage_id": "d21-p3",
+     "ordinal": 3,
+     "text": "Updated timetables are posted at each stop."
+    }
+   ]
+  },
+  {
+   "article_id": "d22",
+   "title": "Researchers and alumni discuss AI tools for engineering education",
+   "publication_date": "2026-08-25",
+   "source_url": null,
+   "topic": "人才培养",
+   "brief": "师生校友研讨工程教育中的人工智能工具。",
+   "keywords": [
+    "artificial intelligence",
+    "project-based learning"
+   ],
+   "passages": [
+    {
+     "passage_id": "d22-p1",
+     "ordinal": 1,
+     "text": "Researchers, teachers and alumni met to discuss how artificial intelligence tools are changing engineering education."
+    },
+    {
+     "passage_id": "d22-p2",
+     "ordinal": 2,
+     "text": "Speakers shared examples of AI assistants used for coding exercises and design feedback."
+    },
+    {
+     "passage_id": "d22-p3",
+     "ordinal": 3,
+     "text": "Several teachers said students still need to check results against original sources and first principles."
+    },
+    {
+     "passage_id": "d22-p4",
+     "ordinal": 4,
+     "text": "The meeting agreed to collect course examples into a shared teaching guide."
+    }
+   ]
+  }
+ ]
+}
