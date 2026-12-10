@@ -38,5 +38,31 @@ def test_upsert_idempotent_and_version_bump(tmp_path):
     assert saved2.body_version == 2
     assert saved2.passages[0].passage_id == "c640a10001-v2-p1"
 
+    # M1: Re-ingesting B unchanged must return synchronized v2-p1 (not stale v1-p1)
+    a2_again = parse_article_html(HTML_V2, source_url=url)
+    saved2_same, act2_same = store.upsert_article(a2_again, raw_html=HTML_V2)
+    assert act2_same == "unchanged"
+    assert saved2_same.body_version == 2
+    assert saved2_same.passages[0].passage_id == "c640a10001-v2-p1"
+
+    # Changing back to A bumps to v3
+    a3 = parse_article_html(HTML_V1, source_url=url)
+    saved3, act3 = store.upsert_article(a3, raw_html=HTML_V1)
+    assert act3 == "updated"
+    assert saved3.body_version == 3
+    assert saved3.passages[0].passage_id == "c640a10001-v3-p1"
+
+    # S2: record_manifest binds version to corpus_sha256 and refuses silent rebinding
+    import pytest
+
+    m1 = store.record_manifest("frozen-v1")
+    assert m1["corpus_sha256"]
+    # Same content under same version succeeds
+    store.record_manifest("frozen-v1")
+    # Mutate content and try to reuse same version -> must raise ValueError
+    store.upsert_article(parse_article_html(HTML_V2, source_url=url), raw_html=HTML_V2)
+    with pytest.raises(ValueError, match="冻结版本号"):
+        store.record_manifest("frozen-v1")
+
     snap = store.get_raw_snapshot("c640a10001")
     assert snap is not None and "bridge inspection" in snap["raw_html"]

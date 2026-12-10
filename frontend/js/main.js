@@ -251,7 +251,9 @@ function select(id, user) {
 async function runAsk(btn, opts = {}) {
   if (btn) btn.disabled = true;
   try {
-    const r = await api.ask({ q: state.q, topic: state.topic, month: state.month, stub_cited: Boolean(opts.stub_cited) });
+    const reqPayload = { q: state.q, topic: state.topic, month: state.month };
+    if (opts.stub_cited !== undefined) reqPayload.stub_cited = Boolean(opts.stub_cited);
+    const r = await api.ask(reqPayload);
     const msgMap = {
       cited_answer: r.stub
         ? '以下为固定接口验收响应（未调用外部大模型 API），点击每个编号可打开对应报道并定位支持原句。'
@@ -321,6 +323,15 @@ async function runAsk(btn, opts = {}) {
           ...(c.passage_ids || []).map(pid => makeCiteBtn(pid)))))
       : h('ol', {}, (r.evidence || []).map((e, i) => h('li', {}, makeEvidenceRow(e.article_id, e.passage_id, i))));
 
+    const exitStub = e => {
+      const u = new URL(location.href);
+      if (u.searchParams.has('mock_ask')) {
+        u.searchParams.delete('mock_ask');
+        history.replaceState(null, '', u.pathname + u.search + u.hash);
+      }
+      runAsk(e.currentTarget, { stub_cited: false });
+    };
+
     const extraBar = (!api.DEMO && r.status === 'missing_api_key' && (r.evidence || []).length > 0)
       ? h('div', { class: 'ask-actions' },
         h('button', {
@@ -334,7 +345,7 @@ async function runAsk(btn, opts = {}) {
           h('button', {
             type: 'button',
             class: 'secondary',
-            onclick: e => runAsk(e.currentTarget, { stub_cited: false }),
+            onclick: exitStub,
           }, '切回无 Key 原句列表'))
         : false);
 

@@ -112,7 +112,8 @@ export async function search(req) {
  * @param {{q:string, topic?:string|null, month?:string|null, stub_cited?:boolean}} req 查询条件
  */
 export async function ask(req) {
-  const payload = { ...req, stub_cited: Boolean(req.stub_cited || MOCK_ASK) };
+  const stub = req.stub_cited !== undefined ? Boolean(req.stub_cited) : MOCK_ASK;
+  const payload = { ...req, stub_cited: stub };
   if (!DEMO) {
     const res = await fetch(`${API}/ask`, {
       method: 'POST',

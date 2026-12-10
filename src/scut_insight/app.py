@@ -80,14 +80,17 @@ def create_app(
         method: str = Query(default="bm25"),
         top_k: int | None = Query(default=None, ge=1, le=200),
     ) -> dict[str, Any]:
-        return engine.search(
-            q,
-            topic=topic or None,
-            month=month or None,
-            title_weight=title_weight,
-            method=method,
-            top_k=top_k,
-        )
+        try:
+            return engine.search(
+                q,
+                topic=topic or None,
+                month=month or None,
+                title_weight=title_weight,
+                method=method,
+                top_k=top_k,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     @app.post("/api/ask")
     def ask_articles(
@@ -112,7 +115,9 @@ def create_app(
         for f in files:
             data = await f.read()
             items.append(UploadedFileItem(filename=f.filename or "upload.html", content_bytes=data))
-        batch_id = importer.create_batch(items)
+        batch_id = importer.start_batch(
+            items, store, engine, step_delay=import_step_delay
+        )
         return {"batch_id": batch_id, "submitted": len(items)}
 
     @app.get("/api/import/{batch_id}/events")
@@ -120,9 +125,7 @@ def create_app(
         if not importer.has_batch(batch_id):
             raise HTTPException(status_code=404, detail=f"Batch {batch_id} not found")
         return StreamingResponse(
-            importer.stream_events(
-                batch_id, store, engine, step_delay=import_step_delay
-            ),
+            importer.stream_events(batch_id),
             media_type="text/event-stream",
             headers={
                 "Cache-Control": "no-cache",

@@ -1,5 +1,6 @@
 {
-  "corpus_version": "scut-2026-12-10-v1",
+  "corpus_version": "scut-2026-12-10-v2",
+  "corpus_sha256": "9c5ca3460d7c4b51fbe203d63d024189d9b7412d3741d857903ac1c855f6b6e9",
   "article_count": 60,
   "search_ok_international_cooperation": {
     "query": "Find news related to international cooperation",
@@ -25,9 +26,11 @@
       "recency": false
     },
     "cutoff": "2026-12-04",
-    "corpus_version": "scut-2026-12-10-v1",
+    "corpus_version": "scut-2026-12-10-v2",
     "method": "bm25",
-    "latency_ms": 10.24,
+    "granularity": "passage+title",
+    "title_weight": 0.3,
+    "latency_ms": 10.6,
     "status": "ok",
     "results": [
       {
@@ -51,9 +54,9 @@
       },
       {
         "article_id": "c640a60606",
-        "score": 0.838815,
+        "score": 0.838573,
         "title_score": 0.661555,
-        "body_score": 0.914784,
+        "body_score": 0.914438,
         "evidence": [
           "c640a60606-v1-p1",
           "c640a60606-v1-p2",
@@ -72,9 +75,9 @@
       },
       {
         "article_id": "c640a60177",
-        "score": 0.781814,
+        "score": 0.781878,
         "title_score": 1.0,
-        "body_score": 0.688306,
+        "body_score": 0.688397,
         "evidence": [
           "c640a60177-v1-p1",
           "c640a60177-v1-p2",
@@ -95,9 +98,9 @@
       },
       {
         "article_id": "c640a60609",
-        "score": 0.737737,
+        "score": 0.737923,
         "title_score": 0.494187,
-        "body_score": 0.842116,
+        "body_score": 0.842381,
         "evidence": [
           "c640a60609-v1-p1",
           "c640a60609-v1-p2",
@@ -115,9 +118,9 @@
       },
       {
         "article_id": "c640a60790",
-        "score": 0.727588,
+        "score": 0.726637,
         "title_score": 0.31575,
-        "body_score": 0.904091,
+        "body_score": 0.902732,
         "evidence": [
           "c640a60790-v1-p1",
           "c640a60790-v1-p4"
@@ -155,9 +158,11 @@
       "recency": true
     },
     "cutoff": "2026-12-04",
-    "corpus_version": "scut-2026-12-10-v1",
+    "corpus_version": "scut-2026-12-10-v2",
     "method": "bm25",
-    "latency_ms": 12.76,
+    "granularity": "passage+title",
+    "title_weight": 0.3,
+    "latency_ms": 13.75,
     "status": "ok",
     "results": [
       {
@@ -180,9 +185,9 @@
       },
       {
         "article_id": "c640a60608",
-        "score": 0.663336,
+        "score": 0.664968,
         "title_score": 0.411266,
-        "body_score": 0.811844,
+        "body_score": 0.814758,
         "evidence": [
           "c640a60608-v1-p1",
           "c640a60608-v1-p2",
@@ -198,9 +203,9 @@
       },
       {
         "article_id": "c640a60361",
-        "score": 0.648401,
+        "score": 0.649216,
         "title_score": 0.783929,
-        "body_score": 0.726651,
+        "body_score": 0.728107,
         "evidence": [
           "c640a60361-v1-p1",
           "c640a60361-v1-p2"
@@ -215,9 +220,9 @@
       },
       {
         "article_id": "c640a60394",
-        "score": 0.500201,
+        "score": 0.501492,
         "title_score": 0.306338,
-        "body_score": 0.642881,
+        "body_score": 0.645186,
         "evidence": [
           "c640a60394-v1-p1",
           "c640a60394-v1-p2",
@@ -234,9 +239,9 @@
       },
       {
         "article_id": "c640a61055",
-        "score": 0.47102,
+        "score": 0.471899,
         "title_score": 0.0,
-        "body_score": 0.507774,
+        "body_score": 0.509344,
         "evidence": [
           "c640a61055-v1-p1"
         ],
@@ -267,9 +272,11 @@
       "recency": false
     },
     "cutoff": "2026-12-04",
-    "corpus_version": "scut-2026-12-10-v1",
+    "corpus_version": "scut-2026-12-10-v2",
     "method": "bm25",
-    "latency_ms": 0.53,
+    "granularity": "passage+title",
+    "title_weight": 0.3,
+    "latency_ms": 0.49,
     "status": "empty",
     "results": []
   },
@@ -286,9 +293,11 @@
       "recency": false
     },
     "cutoff": "2026-12-04",
-    "corpus_version": "scut-2026-12-10-v1",
+    "corpus_version": "scut-2026-12-10-v2",
     "method": "bm25",
-    "latency_ms": 0.67,
+    "granularity": "passage+title",
+    "title_weight": 0.3,
+    "latency_ms": 0.37,
     "status": "no_reliable_evidence",
     "results": [
       {
@@ -304,6 +313,9 @@
         "rank": 1
       }
     ]
+  },
+  "search_unsupported_method_400": {
+    "detail": "Unsupported retrieval method: 'dense'. Supported methods: bm25, tfidf."
   },
   "ask_missing_api_key": {
     "status": "missing_api_key",

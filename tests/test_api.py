@@ -122,3 +122,61 @@ def test_real_html_batch_import_success_failure_and_immediate_search(tmp_path: P
     found = r_find.json()
     assert found["status"] == "ok"
     assert found["results"][0]["article_id"] == "c640a88888"
+
+
+def test_unsupported_search_method_returns_400_s4(tmp_path: Path):
+    client = _build_test_client(tmp_path)
+    r = client.get("/api/search", params={"q": "UNU", "method": "dense"})
+    assert r.status_code == 400
+    assert "Unsupported retrieval method" in r.json()["detail"]
+
+
+def test_sse_disconnect_after_indexed_stays_consistent_and_replayable_s3(tmp_path: Path):
+    db_path = tmp_path / "disconnect_test.db"
+    store = CorpusStore(db_path=db_path)
+    store.record_manifest("base-v1")
+    app = create_app(db_path=db_path, import_step_delay=0.05)
+
+    html = b"""<!doctype html><html><head><title>Auditmarigold Robotics Release</title></head>
+    <body><div class="wp_articlecontent">
+      <p>Engineers demonstrated the Auditmarigold autonomous crawler on the SCUT campus.</p>
+    </div></body></html>"""
+
+    with TestClient(app) as client:
+        r_up = client.post(
+            "/api/import",
+            files=[("files", ("auditmarigold.html", html, "text/html"))],
+        )
+        assert r_up.status_code == 200
+        batch_id = r_up.json()["batch_id"]
+
+        # Simulate client disconnecting right after seeing `indexed`
+        seen_stages = []
+        with client.stream("GET", f"/api/import/{batch_id}/events") as resp:
+            assert resp.status_code == 200
+            for line in resp.iter_lines():
+                if line.startswith("data: "):
+                    ev = json.loads(line.removeprefix("data: "))
+                    seen_stages.append(ev.get("stage"))
+                    if ev.get("stage") == "indexed":
+                        break
+
+        assert "indexed" in seen_stages
+
+        # Reconnecting to the same batch_id must NOT 404 — it replays all events through `done`
+        r_replay = client.get(f"/api/import/{batch_id}/events")
+        assert r_replay.status_code == 200
+        replay_events = [
+            json.loads(line.removeprefix("data: "))
+            for line in r_replay.text.splitlines()
+            if line.startswith("data: ")
+        ]
+        assert any(e.get("stage") == "searchable" for e in replay_events)
+        assert any(e.get("stage") == "done" for e in replay_events)
+
+        # Both /api/corpus and /api/search must agree the article is indexed & searchable
+        corpus_ids = [a["article_id"] for a in client.get("/api/corpus").json()["articles"]]
+        search_res = client.get("/api/search", params={"q": "Auditmarigold"}).json()
+        assert len(corpus_ids) == 1
+        assert search_res["status"] == "ok"
+        assert search_res["results"][0]["article_id"] == corpus_ids[0]

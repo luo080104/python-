@@ -38,6 +38,6 @@ DEEPSEEK_BASE_URL: str = os.getenv(
 ).strip()
 DEEPSEEK_MODEL: str = os.getenv("DEEPSEEK_MODEL", "deepseek-chat").strip()
 
-PARSER_VERSION = "bs4-scut-v1.0"
+PARSER_VERSION = "bs4-scut-v1.1"
 
 VALID_TOPICS = ("科研进展", "国际合作", "人才培养", "校园活动")

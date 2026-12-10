@@ -7,30 +7,32 @@
 
 ---
 
-## 一、Windows / Linux 本地零障碍复现（离线可运行）
+## 一、Windows / Linux 本地零障碍复现
 
-仓库已附带冻结的真实华工英文新闻 SQLite 数据库（`data/processed/scut_insight.db`）和原始快照清单（`data/samples/manifest.json`）。**无需任何外部 API Key，也无需联网即可完成启动、检索、星图浏览、原句核对与本地 HTML 批量导入**（点击“打开官网原文”跳转官网时需联网）。
+仓库已附带冻结的真实华工英文新闻 SQLite 数据库（`data/processed/scut_insight.db`）和原始快照清单（`data/samples/manifest.json`）。
+- **首次安装依赖需要联网**（安装 Python 依赖包）；
+- **依赖就绪后，无需任何外部 API Key、完全断网即可启动系统、检索、浏览星图、核对支持原句并测试本地 HTML 批量导入**（点击“打开官网原文”跳转华工官网时需联网）。
 
 ### 1. 环境准备（Python 3.10+，推荐 3.12）
 
 **Windows (PowerShell)：**
 ```powershell
-git clone <你的仓库地址>
+git clone https://github.com/luo080104/python-.git
 cd python-
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-pip install --no-build-isolation --no-deps -e .
+python -m pip install -r requirements.txt
+python -m pip install --no-deps -e .
 ```
 
 **macOS / Linux：**
 ```bash
-git clone <你的仓库地址>
+git clone https://github.com/luo080104/python-.git
 cd python-
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
-pip install --no-build-isolation --no-deps -e .
+python -m pip install -r requirements.txt
+python -m pip install --no-deps -e .
 ```
 
 ### 2. 一键启动系统

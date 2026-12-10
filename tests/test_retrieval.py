@@ -67,3 +67,11 @@ def test_blank_empty_and_no_reliable_evidence_statuses():
     assert res_title_only["status"] == "no_reliable_evidence"
     assert res_title_only["results"][0]["article_id"] == "c640a3"
     assert res_title_only["results"][0]["evidence"] == []
+
+
+def test_unsupported_method_raises_s4():
+    import pytest
+
+    eng = SearchEngine(_sample_articles(), corpus_version="test-v1")
+    with pytest.raises(ValueError, match="Unsupported retrieval method"):
+        eng.search("marine nitrogen", method="dense")

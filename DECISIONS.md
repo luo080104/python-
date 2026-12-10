@@ -21,3 +21,10 @@
 ## D05 · 前端集成两处缺陷闭环
 1. **真实批量导入空值问题**：原 `data.js` 调用 `api.importBatch(null, ...)` 且无文件选择控件；现补充真实多选 `<input type="file" accept=".html,.htm">`、动态槽位、FastAPI multipart 上传 + SSE 实时阶段流、单文件失败原因展示、失败文件重试与入库后立即可检索。
 2. **Ask 引用编号点击定位**：原 `main.js` 中 `claims` 模式的 `[1]` 为不可点击 `<span>`；现改为 `<button class="cite cite-btn">`，点击后解析 `(article_id, passage_id)` 直接打开证据阅读器并聚焦对应段落；无 Key 时保留原句列表，并提供显式标注的固定验收响应开关用于无 Key 验收点击跳转。
+
+## D06 · Codex 第一轮独立复核（`123f908`）闭环与 `v2` 冻结升级
+- **B1 / L2（干净 Python 3.12 venv 安装）**：原 `README` 使用 `--no-build-isolation` 且 `requirements.txt` 未含 `setuptools`/`ruff`，在干净 venv 报 `BackendUnavailable`。已补入 `setuptools` 与 `ruff` 并改用 `python -m pip install --no-deps -e .`，已在全新隔离 venv 中验证通过。
+- **S1 / L1（混排 `div/p` 漏导语与行内标签空格）**：Codex 逐篇审计发现 `c640a60252.html` 的 856 字符导语位于直属 `<div>`（混排于 `<p>` 前）被原分支跳过，另 4 篇因 `get_text(" ")` 在 `<sup>`/`<i>` 边界引入多余空格（如 `33 rd`）。升级至 `bs4-scut-v1.1`（按 DOM 顺序提取叶块并用 `get_text("", strip=False)` 保留行内自然拼接），恢复 `c640a60252` 导语（总段数 194 → 195）并消除 4 篇行内空格瑕疵；发布不可变新冻结版本 `scut-2026-12-10-v2`。
+- **S2（冻结版本不可变与原子构建）**：`scut-insight build` 改为在隔离暂存库构建、校验 `failed == 0`、绑定 `corpus_sha256` 拒绝同版本号覆盖不同内容、非默认 `--db` 时自动隔离导出目录，全部通过后再原子替换目标库与导出文件。
+- **S3（SSE 中断一致性）**：批量导入执行与 SSE 观察连接完全解耦，后台任务始终完成入库与活动索引重建，并支持重连同一 `batch_id` 回放事件流。
+- **S4 / M1 / M2 / M3**：搜索接口严格校验合法 `method` 枚举（未知方法返回 HTTP 400）；`upsert_article` 在 `unchanged` 分支同步返回已落库版本段落 ID；`?mock_ask=1` 允许显式切换回无 Key 原句列表并清除 URL 参数；日期解析引入真实公历校验（拒绝 `二月 31, 2026`）并支持 `2026年12月04日`。

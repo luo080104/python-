@@ -129,6 +129,9 @@ class _BM25Index:
         return score, hits
 
 
+SUPPORTED_METHODS = ("bm25", "tfidf")
+
+
 class SearchEngine:
     """In-memory Python BM25 + TF-IDF passage & title retrieval engine."""
 
@@ -190,6 +193,11 @@ class SearchEngine:
         method: str = "bm25",
         top_k: int | None = None,
     ) -> dict[str, Any]:
+        if method not in SUPPORTED_METHODS:
+            raise ValueError(
+                f"Unsupported retrieval method: {method!r}. "
+                f"Supported methods: {', '.join(SUPPORTED_METHODS)}."
+            )
         t0 = time.perf_counter()
         parsed = parse_query(q or "")
         dates = sorted(a.publication_date for a in self.articles if a.publication_date)
@@ -201,6 +209,8 @@ class SearchEngine:
             "cutoff": cutoff,
             "corpus_version": self.corpus_version,
             "method": method,
+            "granularity": "passage+title",
+            "title_weight": round(min(1.0, max(0.0, float(title_weight))), 4),
         }
         if not parsed["terms"]:
             base["latency_ms"] = round((time.perf_counter() - t0) * 1000, 2)
@@ -217,41 +227,42 @@ class SearchEngine:
         per_art: dict[str, dict[str, Any]] = {}
         title_scores: dict[str, tuple[float, list[str]]] = {}
 
-        if method == "tfidf" and self._p_tfidf is not None and self._t_tfidf is not None:
-            q_str = " ".join(parsed["terms"])
-            q_p = self._p_tfidf.transform([q_str])
-            p_sims = linear_kernel(q_p, self._p_matrix).ravel()
-            for i, (art, pas) in enumerate(self.passages):
-                if art.article_id not in allowed:
-                    continue
-                sc = float(p_sims[i])
-                if sc <= 0:
-                    continue
-                toks = set(tokenize(pas.text))
-                hits = [t for t in parsed["terms"] if t in toks]
-                sc += self._phrase_bonus(pas.text, parsed["own"]) * sc
-                entry = per_art.setdefault(
-                    art.article_id, {"body": 0.0, "ev": [], "hit": set(), "best": None}
-                )
-                if sc > entry["body"]:
-                    entry["body"] = sc
-                    entry["best"] = pas.passage_id
-                entry["ev"].append(pas)
-                entry["hit"].update(hits)
+        if method == "tfidf":
+            if self._p_tfidf is not None and self._t_tfidf is not None:
+                q_str = " ".join(parsed["terms"])
+                q_p = self._p_tfidf.transform([q_str])
+                p_sims = linear_kernel(q_p, self._p_matrix).ravel()
+                for i, (art, pas) in enumerate(self.passages):
+                    if art.article_id not in allowed:
+                        continue
+                    sc = float(p_sims[i])
+                    if sc <= 0:
+                        continue
+                    toks = set(tokenize(pas.text))
+                    hits = [t for t in parsed["terms"] if t in toks]
+                    sc += self._phrase_bonus(pas.text, parsed["own"]) * sc
+                    entry = per_art.setdefault(
+                        art.article_id, {"body": 0.0, "ev": [], "hit": set(), "best": None}
+                    )
+                    if sc > entry["body"]:
+                        entry["body"] = sc
+                        entry["best"] = pas.passage_id
+                    entry["ev"].append(pas)
+                    entry["hit"].update(hits)
 
-            q_t = self._t_tfidf.transform([q_str])
-            t_sims = linear_kernel(q_t, self._t_matrix).ravel()
-            for i, art in enumerate(self.articles):
-                if art.article_id not in allowed:
-                    continue
-                sc = float(t_sims[i])
-                if sc <= 0:
-                    continue
-                toks = set(tokenize(art.title))
-                hits = [t for t in parsed["terms"] if t in toks]
-                sc += self._phrase_bonus(art.title, parsed["own"]) * sc
-                title_scores[art.article_id] = (sc, hits)
-        else:
+                q_t = self._t_tfidf.transform([q_str])
+                t_sims = linear_kernel(q_t, self._t_matrix).ravel()
+                for i, art in enumerate(self.articles):
+                    if art.article_id not in allowed:
+                        continue
+                    sc = float(t_sims[i])
+                    if sc <= 0:
+                        continue
+                    toks = set(tokenize(art.title))
+                    hits = [t for t in parsed["terms"] if t in toks]
+                    sc += self._phrase_bonus(art.title, parsed["own"]) * sc
+                    title_scores[art.article_id] = (sc, hits)
+        elif method == "bm25":
             # Default: BM25 passage + title scoring
             for i, (art, pas) in enumerate(self.passages):
                 if art.article_id not in allowed:

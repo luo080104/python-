@@ -1,3 +1,6 @@
+# Build backend (required in clean Python 3.12+ virtual environments)
+setuptools>=68.0
+
 # Core runtime dependencies (lightweight, Windows-friendly, zero GPU required)
 fastapi>=0.115.0
 uvicorn>=0.30.0
@@ -11,5 +14,6 @@ numpy>=1.26.0
 python-dotenv>=1.0.0
 httpx>=0.27.0
 
-# Testing & development
+# Testing & code quality (matches README verification commands)
 pytest>=8.0.0
+ruff>=0.8.0

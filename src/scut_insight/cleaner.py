@@ -147,26 +147,34 @@ def make_article_id(canonical_url: str | None, title: str) -> str:
     return "local_" + hashlib.sha1(norm.encode("utf-8")).hexdigest()[:10]
 
 
+def _valid_iso_date(year: int, month: int, day: int) -> str | None:
+    """Validate against the real Gregorian calendar (rejects invalid dates like Feb 31)."""
+    from datetime import date
+
+    try:
+        return date(year, month, day).isoformat()
+    except ValueError:
+        return None
+
+
 def parse_date_string(raw: str | None) -> str | None:
-    """Parse Chinese month ('十二月 04, 2026'), English month ('Dec 4, 2026'), or ISO dates."""
+    """Parse Chinese month ('十二月 04, 2026'), Chinese numeric ('2026年12月04日'), English, or ISO dates."""
     if not raw:
         return None
     s = normalize_whitespace(raw)
 
-    # 1. ISO / numeric YYYY-MM-DD or YYYY/MM/DD or YYYY年MM月DD日
-    m = re.search(r"\b(20\d{2})[-/\.年](\d{1,2})[-/\.月](\d{1,2})\b", s)
+    # 1. ISO / numeric YYYY-MM-DD, YYYY/MM/DD, YYYY.MM.DD, or YYYY年MM月DD日
+    m = re.search(
+        r"(?<!\d)(20\d{2})[-/\.年]\s*(\d{1,2})[-/\.月]\s*(\d{1,2})(?:\s*日)?(?=\D|$)", s
+    )
     if m:
-        y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3))
-        if 1 <= mo <= 12 and 1 <= d <= 31:
-            return f"{y:04d}-{mo:02d}-{d:02d}"
+        return _valid_iso_date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
 
     # 2. Chinese month: "十二月 04, 2026"
     for cn_name, mo in sorted(CN_MONTHS.items(), key=lambda x: -len(x[0])):
-        m = re.search(rf"{cn_name}\s*(\d{{1,2}})\s*,?\s*(20\d{{2}})", s)
+        m = re.search(rf"{cn_name}\s*(\d{{1,2}})\s*,?\s*(20\d{{2}})(?=\D|$)", s)
         if m:
-            d, y = int(m.group(1)), int(m.group(2))
-            if 1 <= d <= 31:
-                return f"{y:04d}-{mo:02d}-{d:02d}"
+            return _valid_iso_date(int(m.group(2)), mo, int(m.group(1)))
 
     # 3. English month: "December 04, 2026" or "04 Dec 2026"
     m = re.search(
@@ -174,18 +182,16 @@ def parse_date_string(raw: str | None) -> str | None:
     )
     if m:
         mo = EN_MONTHS.get(m.group(1).lower())
-        d, y = int(m.group(2)), int(m.group(3))
-        if mo and 1 <= d <= 31:
-            return f"{y:04d}-{mo:02d}-{d:02d}"
+        if mo:
+            return _valid_iso_date(int(m.group(3)), mo, int(m.group(2)))
 
     m = re.search(
         r"\b(\d{1,2})\s+([A-Za-z]{3,9})\.?\s*,?\s*(20\d{2})\b", s
     )
     if m:
         mo = EN_MONTHS.get(m.group(2).lower())
-        d, y = int(m.group(1)), int(m.group(3))
-        if mo and 1 <= d <= 31:
-            return f"{y:04d}-{mo:02d}-{d:02d}"
+        if mo:
+            return _valid_iso_date(int(m.group(3)), mo, int(m.group(1)))
 
     return None
 
@@ -258,9 +264,18 @@ def extract_title(soup: BeautifulSoup, fallback_title: str | None = None) -> str
     return normalize_whitespace(fallback_title or "")
 
 
+BLOCK_TAGS = ("p", "div", "li", "blockquote")
+
+
 def extract_paragraphs_bs4(soup: BeautifulSoup) -> list[str]:
-    """Extract clean article paragraphs from SCUT `.wp_articlecontent` (with generic fallback)."""
-    # Strip scripts, styles, nav, header, footer before extracting
+    """Extract clean article paragraphs in exact DOM order from `.wp_articlecontent`.
+
+    Fixes:
+    - S1: Handles mixed `<div>` + `<p>` layouts (e.g. c640a60252) by collecting leaf
+      block elements in DOM order without parent-child duplication.
+    - L1: Preserves natural inline text concatenation (`get_text("", strip=False)`) so
+      inline tags like `33<sup>rd</sup>` or `<i>Nature</i>.` do not gain artificial spaces.
+    """
     work = BeautifulSoup(str(soup), "lxml")
     for tag in work(["script", "style", "noscript", "iframe", "nav", "footer", "header"]):
         tag.decompose()
@@ -275,30 +290,28 @@ def extract_paragraphs_bs4(soup: BeautifulSoup) -> list[str]:
     if container is None:
         return []
 
-    raw_blocks: list[str] = []
-    # Prefer leaf <p> / <li> blocks first
-    p_nodes = [p for p in container.find_all(["p", "li"]) if not p.find(["p"])]
-    if p_nodes:
-        for node in p_nodes:
-            txt = normalize_whitespace(node.get_text(" ", strip=True))
-            if txt and not is_boilerplate(txt):
-                raw_blocks.append(txt)
-    else:
-        # Fallback for <div>-only bodies
-        for div in container.find_all("div"):
-            if div.find(["div", "p"]):
-                continue
-            txt = normalize_whitespace(div.get_text(" ", strip=True))
-            if txt and not is_boilerplate(txt):
-                raw_blocks.append(txt)
-        if not raw_blocks:
-            whole = normalize_whitespace(container.get_text("\n", strip=True))
-            for line in whole.splitlines():
-                line = normalize_whitespace(line)
-                if line and not is_boilerplate(line):
-                    raw_blocks.append(line)
+    for br in container.find_all("br"):
+        br.replace_with(" ")
 
-    # Deduplicate consecutive identical paragraphs while preserving order
+    raw_blocks: list[str] = []
+    leaf_blocks = [
+        node
+        for node in container.find_all(list(BLOCK_TAGS))
+        if not node.find(list(BLOCK_TAGS))
+    ]
+    for node in leaf_blocks:
+        txt = normalize_whitespace(node.get_text("", strip=False))
+        if txt and not is_boilerplate(txt):
+            raw_blocks.append(txt)
+
+    if not raw_blocks:
+        whole = container.get_text("\n", strip=False)
+        for line in whole.splitlines():
+            line = normalize_whitespace(line)
+            if line and not is_boilerplate(line):
+                raw_blocks.append(line)
+
+    # Deduplicate identical paragraphs while preserving DOM order
     deduped: list[str] = []
     seen: set[str] = set()
     for p in raw_blocks:

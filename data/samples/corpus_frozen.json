@@ -1,5 +1,6 @@
 {
-  "corpus_version": "scut-2026-12-10-v1",
+  "corpus_version": "scut-2026-12-10-v2",
+  "corpus_sha256": "9c5ca3460d7c4b51fbe203d63d024189d9b7412d3741d857903ac1c855f6b6e9",
   "demo": false,
   "note": "Real SCUT English News corpus (https://www.scut.edu.cn/en/Newsw/list.htm)",
   "articles": [
@@ -28,7 +29,8 @@
           "ordinal": 2,
           "text": "The National Art Performance for Primary, Secondary and University Students is held once every three years, and this year's choral showcase carried the theme “Towards Beauty, Towards Dreams”."
         }
-      ]
+      ],
+      "content_hash": "52f66bcbe1b736b5"
     },
     {
       "article_id": "c640a61177",
@@ -60,7 +62,8 @@
           "ordinal": 3,
           "text": "The conference is significant for promoting theoretical advances in the fracture mechanics of dam concrete and rock, as well as the development of key engineering reinforcement technologies."
         }
-      ]
+      ],
+      "content_hash": "c36be73b4aa77930"
     },
     {
       "article_id": "c640a61175",
@@ -92,7 +95,8 @@
           "ordinal": 3,
           "text": "SCUT has developed the International Culture Festival into a vibrant annual gathering that brings people together across borders, as well as a signature event promoting mutual learning among civilizations. It encourages young people to tell China’s story well, listen to voices from around the world, and foster closer ties between Chinese and international students."
         }
-      ]
+      ],
+      "content_hash": "eb4ee38dbd0d4122"
     },
     {
       "article_id": "c640a61178",
@@ -125,7 +129,8 @@
           "ordinal": 3,
           "text": "Participants also exchanged views on the development of thealliance, international exchange programmes, and collaboration between universities and industry in talent cultivation."
         }
-      ]
+      ],
+      "content_hash": "04f09e9f8cd879ff"
     },
     {
       "article_id": "c640a61055",
@@ -152,7 +157,8 @@
           "ordinal": 2,
           "text": "Organized by China Daily, the “21st Century Cup” National English Speaking Competition is one of China’s most influential English speaking competitions and the country’s only official qualifying competition for the International Public Speaking Competition (IPSC)."
         }
-      ]
+      ],
+      "content_hash": "23b904c5eb7a2719"
     },
     {
       "article_id": "c640a61054",
@@ -180,7 +186,8 @@
           "ordinal": 2,
           "text": "SCUT officially joined the UNU Global AI Network in November 2026. Initiated by the United Nations University, the network aims to implement the UN’s Global Digital Compact and promote the use of artificial intelligence to advance sustainable development. Professor Tshilidzi Marwala, Under-Secretary-General of the United Nations, oversees the work of the UNU Global AI Network."
         }
-      ]
+      ],
+      "content_hash": "50a23d29908e18aa"
     },
     {
       "article_id": "c640a61039",
@@ -223,7 +230,8 @@
           "ordinal": 5,
           "text": "Yu also met with alumni representatives in Hong Kong and Shenzhen, encouraging them to serve as bridges between the university and the region and to take an active role in the development of the Greater Bay Area."
         }
-      ]
+      ],
+      "content_hash": "1762ac204bbba198"
     },
     {
       "article_id": "c640a61053",
@@ -256,7 +264,8 @@
           "ordinal": 3,
           "text": "Building on its existing collection of marine aerosol samples and cruise observation data, the SCUT team will continue investigating the source apportionment and transformation of bioavailable organic nitrogen components, such as free amino acids. The research aims to elucidate the atmospheric transport of organic nitrogen to the ocean, its subsequent transformation, and its ecological impacts."
         }
-      ]
+      ],
+      "content_hash": "77966a562118c4bf"
     },
     {
       "article_id": "c640a61036",
@@ -289,7 +298,8 @@
           "ordinal": 3,
           "text": "These scholars are primarily represented in Interdisciplinarity, including Agricultural Sciences, Engineering, Computer Science, and Environment and Ecology."
         }
-      ]
+      ],
+      "content_hash": "4de759ef06e688a6"
     },
     {
       "article_id": "c640a61037",
@@ -298,7 +308,7 @@
       "source_url": "https://www.scut.edu.cn/en/2026/1201/c640a61037/page.htm",
       "topic": "国际合作",
       "topic_source": "rule",
-      "brief": "The 33 rd APEC Economic Leaders’ Meeting (APEC China 2026) was held in Shenzhen from November 18 to 19.",
+      "brief": "The 33rd APEC Economic Leaders’ Meeting (APEC China 2026) was held in Shenzhen from November 18 to 19.",
       "keywords": [
         "global organizations",
         "Greater Bay Area",
@@ -310,7 +320,7 @@
         {
           "passage_id": "c640a61037-v1-p1",
           "ordinal": 1,
-          "text": "The 33 rd APEC Economic Leaders’ Meeting (APEC China 2026) was held in Shenzhen from November 18 to 19."
+          "text": "The 33rd APEC Economic Leaders’ Meeting (APEC China 2026) was held in Shenzhen from November 18 to 19."
         },
         {
           "passage_id": "c640a61037-v1-p2",
@@ -322,7 +332,8 @@
           "ordinal": 3,
           "text": "As a new-generation asphalt pavement construction and maintenance technology, the high-toughness ultra-thin wearing course was developed by a team led by Yu Jiangmiao at SCUT’s School of Civil Engineering & Transportation and brought into commercialization by CFC Roadway Tech, a company incubated by the university. This technology has been applied in more than 700 projects across Guangdong, Beijing, Shanghai, Hong Kong, Macao, and other regions."
         }
-      ]
+      ],
+      "content_hash": "9387cf8ab9e8a295"
     },
     {
       "article_id": "c640a61027",
@@ -355,7 +366,8 @@
           "ordinal": 3,
           "text": "Prior to the visit, Umberto Fratino and his delegation attended the plenary session of the 2026 World Chinese Language Conference in Beijing, together with representatives from SCUT. During the event, the two sides held consultations on the joint establishment of the Confucius Institute."
         }
-      ]
+      ],
+      "content_hash": "59c569d4ece3b061"
     },
     {
       "article_id": "c640a61026",
@@ -382,7 +394,8 @@
           "ordinal": 2,
           "text": "Wang Weiying claimed nine gold medals in diving at the 31st and 32nd FISU Summer World University Games, while Li Qian won two gold medals in badminton at the 32nd Games."
         }
-      ]
+      ],
+      "content_hash": "c879dd6d67c7a3ff"
     },
     {
       "article_id": "c640a61025",
@@ -415,7 +428,8 @@
           "ordinal": 3,
           "text": "In May 2025, SCUT hosted the Talent Exchange Featured Session Commemorating the 50th Anniversary of China–EU Diplomatic Relations & The 23rd Conference on International Exchange of Professionals (Guangzhou Session). This year SCUT again took part in the main-venue events of CIEP 2026 in Shanghai, further advancing its high-level opening-up and international engagement in education."
         }
-      ]
+      ],
+      "content_hash": "364960f391c91439"
     },
     {
       "article_id": "c640a61024",
@@ -458,7 +472,8 @@
           "ordinal": 5,
           "text": "The related findings were published in Nature Biomedical Engineering under the title “Cartilage-binding coacervate with therapeutic payload delivery and biomimetic lubrication alleviates osteoarthritis by reducing joint friction and inflammation”, with SCUT listed as the first affiliation."
         }
-      ]
+      ],
+      "content_hash": "2fb44ad46be1e581"
     },
     {
       "article_id": "c640a60851",
@@ -491,7 +506,8 @@
           "ordinal": 3,
           "text": "The entries were drawn from sci-tech news stories officially published in mainstream media between September 2025 and August 2026. The selection aimed to identify representative news stories highlighting sci-tech achievements with original breakthroughs, industrial leadership, and broad influence."
         }
-      ]
+      ],
+      "content_hash": "0cce6d29ea8158a3"
     },
     {
       "article_id": "c640a60850",
@@ -519,7 +535,8 @@
           "ordinal": 2,
           "text": "In recent years, SCUT has deepened the integration of artificial intelligence across the entire talent development process, developing exemplary practices and achieving tangible results in the independent cultivation of top-tier innovative talent. It has also continued to strengthen its partnerships with leading UK universities such as Imperial College London and the University of Cambridge, creating a new paradigm for interdisciplinary education and establishing long-term mechanisms for international youth exchanges and internships."
         }
-      ]
+      ],
+      "content_hash": "c5fb6ce8b0b2b855"
     },
     {
       "article_id": "c640a60813",
@@ -562,7 +579,8 @@
           "ordinal": 5,
           "text": "Heads of university offices and departments and representatives of faculty and students attended the event."
         }
-      ]
+      ],
+      "content_hash": "6bc60a75ea1f7ceb"
     },
     {
       "article_id": "c640a60814",
@@ -595,7 +613,8 @@
           "ordinal": 3,
           "text": "SCUTsecured 25 awards as the lead institution, including 7 first prizes, 15 second prizes and 3 awards for the promotion of scientific and technological achievements. The university topped the rankings in Guangdong for both the total number of awards and the number won in each category."
         }
-      ]
+      ],
+      "content_hash": "ac8f943561e84895"
     },
     {
       "article_id": "c640a60791",
@@ -628,7 +647,8 @@
           "ordinal": 3,
           "text": "Launched in July, the provincial competition brought 400 projects to the final, with 22 from SCUT: 11 in the Higher Education Main Track, 4 in the Youth Red Dream-Building Journey Track, and 7 in the Industry Track. SCUT ranked first in the province in gold medals, and once again received the Outstanding University Award."
         }
-      ]
+      ],
+      "content_hash": "694a7c5567d84512"
     },
     {
       "article_id": "c640a60790",
@@ -671,7 +691,8 @@
           "ordinal": 5,
           "text": "Unveiled in 2026, the Confucius Institute of Bari is a landmark achievement marking the 40th anniversary of the establishment of the sister-city relationship between Guangzhou and Bari."
         }
-      ]
+      ],
+      "content_hash": "332c9e482c931395"
     },
     {
       "article_id": "c640a60789",
@@ -699,7 +720,8 @@
           "ordinal": 2,
           "text": "Compared with conventional cement, this cement delivers excellent performance while reducing carbon emissions by up to 40% and costs by 25%. The technology provides a model for the large-scale, environmentally sound reuse of excavated material, the development of low-carbon building materials, and the development of “zero-waste cities”."
         }
-      ]
+      ],
+      "content_hash": "80f07f6a1886215f"
     },
     {
       "article_id": "c640a60746",
@@ -727,7 +749,8 @@
           "ordinal": 2,
           "text": "SCUT President Yang Zhongmin announced the establishment of these new institutes. Chancellor Yu Xiangcheng stressed the importance of aligning with national strategic missions, strengthening interdisciplinary synergy, and deepening open collaboration for deep integration of the chains of innovation, industry, talent and capital. These new institutes have distinct roles, focusing respectively on training talent in the energy sector, nurturing scientific and technological innovation talent in the Guangdong-Hong Kong-Macao Greater Bay Area, advancing innovation across disciplines, and promoting the high-quality upgrading of the university’s leading disciplines."
         }
-      ]
+      ],
+      "content_hash": "2d7c847b05622a25"
     },
     {
       "article_id": "c640a60683",
@@ -759,7 +782,8 @@
           "ordinal": 3,
           "text": "Following major projects such as the Hong Kong–Zhuhai–Macao Bridge and the Shenzhen–Zhongshan Link, the bridge marks yet another occasion on which SCUT’s cutting-edge research has contributed to a major infrastructure project in the Greater Bay Area."
         }
-      ]
+      ],
+      "content_hash": "c6626109184cb00d"
     },
     {
       "article_id": "c640a60684",
@@ -791,7 +815,8 @@
           "ordinal": 3,
           "text": "Founded in 1971, the European Foundation for Management Development (EFMD) is a leading global organization in the field of management development. Together with the Association to Advance Collegiate Schools of Business (AACSB) in the United States and the Association of MBAs (AMBA) in the United Kingdom, EFMD is recognized as one of the three major international accreditation bodies for business schools worldwide."
         }
-      ]
+      ],
+      "content_hash": "dad1bbf1377dcab3"
     },
     {
       "article_id": "c640a60650",
@@ -818,7 +843,8 @@
           "ordinal": 2,
           "text": "The team conducted research on the regulatory mechanisms of cobalt in the immunosuppressive tumor microenvironment. The study found that cobalt can directly bind to IFNGR1, suppresses the IFN-γ-JAK-STAT1 signaling axis. remodels the IDO1-driven immunosuppressive microenvironment, reverses tumor immunosuppression, and expands the application of metalloimmunotherapy."
         }
-      ]
+      ],
+      "content_hash": "78602f442fe91578"
     },
     {
       "article_id": "c640a60649",
@@ -827,7 +853,7 @@
       "source_url": "https://www.scut.edu.cn/en/2026/1010/c640a60649/page.htm",
       "topic": "科研进展",
       "topic_source": "rule",
-      "brief": "Recently, the English journal Aggregate , hosted by South China University of Technology (SCUT), was included in the 2025 World‑Class Scientific and Technological Journal Catalogue.",
+      "brief": "Recently, the English journal Aggregate, hosted by South China University of Technology (SCUT), was included in the 2025 World‑Class Scientific and Technological Journal Catalogue.",
       "keywords": [
         "chemistry & food",
         "materials science"
@@ -838,14 +864,15 @@
         {
           "passage_id": "c640a60649-v1-p1",
           "ordinal": 1,
-          "text": "Recently, the English journal Aggregate , hosted by South China University of Technology (SCUT), was included in the 2025 World‑Class Scientific and Technological Journal Catalogue. Based on a self-developed database and a new evaluation system, the Catalogue sets 9 core indicators across four dimensions—academic organizational capacity, leadership, impact, and social influence—to ensure fair evaluation for journals in different languages."
+          "text": "Recently, the English journal Aggregate, hosted by South China University of Technology (SCUT), was included in the 2025 World‑Class Scientific and Technological Journal Catalogue. Based on a self-developed database and a new evaluation system, the Catalogue sets 9 core indicators across four dimensions—academic organizational capacity, leadership, impact, and social influence—to ensure fair evaluation for journals in different languages."
         },
         {
           "passage_id": "c640a60649-v1-p2",
           "ordinal": 2,
           "text": "Founded in December 2020, Aggregate is the world’s first open-access flagship journal in aggregate science, covering interdisciplinary fields spanning chemistry, materials, physics, biology, and engineering. The journal has ranked in the JCR Q1 quartile in three relevant disciplines for five consecutive years. With a 2025 impact factor of 14.5 and an annual publication volume consistently exceeding 200 papers, Aggregate has achieved simultaneous growth in both publication quality and scale."
         }
-      ]
+      ],
+      "content_hash": "509f7e1be1822b72"
     },
     {
       "article_id": "c640a60609",
@@ -878,7 +905,8 @@
           "ordinal": 3,
           "text": "During the visit, President Yang met with members of the Legislative Council of the Hong Kong Special Administrative Region for a symposium on Guangdong-Hong Kong tech innovation integration. He also met with local alumni representatives, expressing the hope that the SCUT is looking forward to them to serve as a vital bridge in advancing the international reach of SCUT’s research outcomes, thereby driving the high-quality development of the Greater Bay Area."
         }
-      ]
+      ],
+      "content_hash": "395e62f9a05641f4"
     },
     {
       "article_id": "c640a60608",
@@ -911,7 +939,8 @@
           "ordinal": 3,
           "text": "SCUT continues to improve both the quality and quantity of its social science research, with numerous papers published in top-tier domestic and international journals. Leveraging the National High-End Think Tank Platform, SCUT has produced a range of high-quality policy advisory reports, contributing its expertise to the implementation of national strategies and the high-quality development of Guangdong Province."
         }
-      ]
+      ],
+      "content_hash": "f57aab82370a92c7"
     },
     {
       "article_id": "c640a60551",
@@ -944,7 +973,8 @@
           "ordinal": 3,
           "text": "Representatives of faculty, current students, undergraduate and postgraduate freshmen, and alumni delivered speeches in succession. They shared their personal insights on scientific research, volunteer service and academic endeavors, inspiring the young students to shoulder their responsibilities in the new era. During the event, freshman representatives were presented with university badges and admission gifts, while alumni associations in China and overseas sent their blessings online. As the event coincided with China's 42nd Teachers’ Day, a special flower presentation was held to express gratitude to the teachers. Preceded by performances incorporating artistic and ideological elements, the event concluded with a chorus of the university anthem, marking the start of a new academic journey for the 2026 freshmen on the SCUT campus."
         }
-      ]
+      ],
+      "content_hash": "55ebb911924c4c4b"
     },
     {
       "article_id": "c640a60552",
@@ -971,7 +1001,8 @@
           "ordinal": 2,
           "text": "Iron plays diverse physiological roles in the human body, yet the mechanisms regulating brain iron metabolism are particularly complex, posing a major challenge for neuroscience research. The research team moved beyond a single-disorder, single-mechanism perspective by integrating multiple etiological factors, including genetic, environmental, and inflammatory factors, to construct a cross-disorder pathogenic framework for brain iron metabolism. Within this framework, they summarized multiple pathogenic pathways, including alterations in neural circuits, dysregulation of iron metabolism, ferroptosis, and axonal iron transport. The article also provides an in-depth analysis of practical challenges in the clinical translation of iron-targeted therapies-such as blood-brain barrier permeability and targeting specificity, and suggests further exploration into spatial monitoring, dynamic tracking, and the development of research tools."
         }
-      ]
+      ],
+      "content_hash": "2e7d0910ada3d94c"
     },
     {
       "article_id": "c640a60607",
@@ -993,7 +1024,8 @@
           "ordinal": 1,
           "text": "On August 28, the China National Intellectual Property Administration (CNIPA) unveiled the winners of the 26th China Patent Awards. South China University of Technology (SCUT) secured 6 awards—1 Silver Award and 5 Excellence Awards—ranking first among universities nationwide in total awards. Since 2009, SCUT has received a total of 65 China Patent Awards—the highest total among Chinese universities—and was the first patent holder for 56 of these award-winning patents."
         }
-      ]
+      ],
+      "content_hash": "18f0f9bb89faad34"
     },
     {
       "article_id": "c640a60606",
@@ -1031,7 +1063,8 @@
           "ordinal": 4,
           "text": "At Nanyang Technological University, Yu Xiangcheng met with NTU President Ho Teck Hua. The two sides exchanged views on the China-Singapore International Joint Research Institute and reached consensus on accelerating the application of Singaporean technologies in the Greater Bay Area, upgrading the institute, and fostering new quality productive forces in the region. The delegation also held discussions with China State Construction (South Pacific) Development Co Pte Ltd on advancing the establishment of China-Singapore Offshore Innovation Center. The two sides explored new models of university-enterprise collaboration for going global, including joint doctoral training and the overseas application of research outcomes. The delegation also met with representatives of the Singapore Alumni Association, calling on alumni to serve as a bridge between the university and Singapore and to support SCUT’s development under the “Double First-Class” initiative, with the goal of advancing the university into the global top 100."
         }
-      ]
+      ],
+      "content_hash": "d544ebb17a911a77"
     },
     {
       "article_id": "c640a60466",
@@ -1064,7 +1097,8 @@
           "ordinal": 3,
           "text": "In addition, Professors Hong Xiaobin and Li Yuanqing were recognized as Outstanding Inventors. Professor Hong has conducted extensive research in intelligent measurement and control and high-end equipment, and holds more than 50 granted invention patents. His research achievements have been successfully applied across multiple industries, including marine engineering and nuclear power, generating more than RMB 1.2 billion in economic value. Professor Li specializes in brain-computer interface (BCI) research, which has been successfully commercialized through the incubation of a company that develops BCI-based smart ward solutions. These solutions enable people with physical disabilities to control various smart devices using brain signals, making the company a leading provider of BCI-based smart ward solutions in China."
         }
-      ]
+      ],
+      "content_hash": "a28ee12b5675f329"
     },
     {
       "article_id": "c640a60447",
@@ -1092,7 +1126,8 @@
           "ordinal": 2,
           "text": "Current immune checkpoint blockade therapy has low clinical response rates. Naturally occurring immunogenic cell death relies on pore-forming cytolysins such as Gasdermin and MLKL, and its application is constrained by tumour heterogeneity and interference from complex signalling pathways. The team developed a synthetic-acid-responsive membranolytic peptide (aMP), aMPC16-CA50, which leverages the acidic tumour microenvironment to induce a sequential cell death featuring initial lysosomal membrane rupture followed by delayed plasma membrane rupture, thereby establishing a mode of immunogenic membranolytic cell death independent of cytolysins. This temporal process enables sufficient release of lysosomal contents, thereby activating tumour inflammatory programmes and promoting antigen presentation and T‑cell activation. Moving forward, the team will advance the development of sequence-controlled membranolytic peptides and strive to achieve tumour‑selective activation upon intravenous administration, thereby promoting clinical translation of this technology and supporting precision cancer immunotherapy."
         }
-      ]
+      ],
+      "content_hash": "4fd6486a5e41accd"
     },
     {
       "article_id": "c640a60433",
@@ -1124,7 +1159,8 @@
           "ordinal": 3,
           "text": "SCUT continues to advance integrated reforms in admissions, talent cultivation, and employment, focusing on cultivating “three-innovation” talents equipped with innovative, creative, and entrepreneurial capabilities. The university has optimized admission policies and introduced double-degree programs. Its top-tier talent cultivation platforms remain highly popular, with Baibuti Innovation College widely recognized by outstanding students. Admission rankings for the five major engineering experimental classes in Guangdong remained within the top 5,000, while the Qiji Class achieved a minimum admission ranking within the top 3,000. The newly established major in International Organizations and Global Governance attracted strong interest in its first year of enrollment. SCUT graduates continue to contribute significantly to the development of the Greater Bay Area, with alumni having founded or led more than 200 listed companies and large enterprises in the region."
         }
-      ]
+      ],
+      "content_hash": "7e9b9b13db02752b"
     },
     {
       "article_id": "c640a60432",
@@ -1177,7 +1213,8 @@
           "ordinal": 7,
           "text": "Since the establishment of the School of Medicine in 2014, SCUT has developed a comprehensive talent cultivation system covering undergraduate, master’s, and doctoral education, designated five hospitals as affiliated hospitals, and achieved a top 1% ESI ranking for all eight medicine-related disciplines worldwide."
         }
-      ]
+      ],
+      "content_hash": "ff20082704b88270"
     },
     {
       "article_id": "c640a60430",
@@ -1215,7 +1252,8 @@
           "ordinal": 4,
           "text": "During the visit, Yang Zhongmin met with senior alumni from the Classes of 1956 and 1957 and held a symposium with alumni representatives at the SCUT (HK) Alumni Home. He highlighted the bridging role of the alumni association and hoped that alumni would continue supporting SCUT’s Double First-Class development by leveraging their resources. The alumni said they would uphold the university motto and continue contributing to the coordinated development of their alma mater and the Greater Bay Area."
         }
-      ]
+      ],
+      "content_hash": "d918203f0ca5bf75"
     },
     {
       "article_id": "c640a60431",
@@ -1248,7 +1286,8 @@
           "ordinal": 3,
           "text": "Now in its third year, the SCUT Global Summer School of Emerging Engineering was held from July 12 to 25 and welcomed its largest-ever cohort of participants. Half of the partner universities are among the world’s top 100 universities. More than 150 Chinese and international teachers and students from 20 world-renowned universities, including the University of Cambridge, Imperial College London, and Université Paris Cité, participated in the program, which was delivered through two major exchange initiatives, CEP and YES."
         }
-      ]
+      ],
+      "content_hash": "33ed8af717ebfb31"
     },
     {
       "article_id": "c640a60403",
@@ -1269,7 +1308,7 @@
         {
           "passage_id": "c640a60403-v1-p1",
           "ordinal": 1,
-          "text": "On July 15, the collaborative research team led by Professor Han Yu from SCUT Center for Electron Microscopy and Professor Zhou Sheng from The Hong Kong University of Science and Technology (Guangzhou) published their findings on gas separation membranes in Nature . The paper, entitledScalable quasi-pure MOF membranes for energy-efficient gas separations”. This marks the Center’s seventh paper published in Nature or Science over the past three years. Notably, the center has also published multiple papers in Nature series journals."
+          "text": "On July 15, the collaborative research team led by Professor Han Yu from SCUT Center for Electron Microscopy and Professor Zhou Sheng from The Hong Kong University of Science and Technology (Guangzhou) published their findings on gas separation membranes in Nature. The paper, entitledScalable quasi-pure MOF membranes for energy-efficient gas separations”. This marks the Center’s seventh paper published in Nature or Science over the past three years. Notably, the center has also published multiple papers in Nature series journals."
         },
         {
           "passage_id": "c640a60403-v1-p2",
@@ -1281,7 +1320,8 @@
           "ordinal": 3,
           "text": "Leveraging low-dose, high-resolution transmission electron microscopy (TEM), the team from the SCUT Center for Electron Microscopy directly visualized the high crystallinity and ordered pore structure of MOF nanosheets at the atomic scale. This provided crucial microscopic evidence for the mechanisms underlying material performance, underscoring the Center’s unique advantages in characterizing electron-beam-sensitive porous materials."
         }
-      ]
+      ],
+      "content_hash": "e31e95821a64047a"
     },
     {
       "article_id": "c640a60404",
@@ -1303,7 +1343,8 @@
           "ordinal": 1,
           "text": "On July 17, the Ministry of Education announced the appointment of Yu Xiangcheng as Chancellor of South China University of Technology. Born in 1970, Yu Xiangcheng holds a doctoral degree and has long been engaged in higher education management. He has held positions at several renowned universities and accumulated extensive experience in university administration and institutional development."
         }
-      ]
+      ],
+      "content_hash": "3e60347cf996d495"
     },
     {
       "article_id": "c640a60394",
@@ -1336,7 +1377,8 @@
           "ordinal": 3,
           "text": "The Guanghua Engineering Science and Technology Award is one of China’s most prestigious honors in engineering technology and is widely regarded as the country’s highest award in this field. Presented every two years, the award recognizes Chinese engineers and scientists who have made outstanding achievements and significant contributions to engineering technology and management, to encourage continued innovation and excellence in engineering research, development, and application. Since its inception in 1996, the award has been presented 16 times, honoring a total of 423 engineering and technology experts."
         }
-      ]
+      ],
+      "content_hash": "6bd56775bb2664f9"
     },
     {
       "article_id": "c640a60396",
@@ -1374,7 +1416,8 @@
           "ordinal": 4,
           "text": "Supported by CEP and YES international exchange programs, this year’s Summer School has attracted twice as many participants as its inaugural edition. 95% of participants come from internationally renowned universities, while half of the partner institutions are ranked among the world’s top 100."
         }
-      ]
+      ],
+      "content_hash": "0a15a14940a9b62e"
     },
     {
       "article_id": "c640a60393",
@@ -1412,7 +1455,8 @@
           "ordinal": 4,
           "text": "On the morning of July 13th, Professor Korre also attended the opening ceremony of the 2026 SCUT Global Summer School of Emerging Engineering. Representatives from SCUT's International Office and the School of Electric Power Engineering were present at the meeting."
         }
-      ]
+      ],
+      "content_hash": "54940643502b697d"
     },
     {
       "article_id": "c640a60395",
@@ -1450,7 +1494,8 @@
           "ordinal": 4,
           "text": "Currently, SCUT currently has a total of 20 disciplines ranked among the global top 1% of ESI, including 6 in the top 0.1%, and 3 in the top 0.01%."
         }
-      ]
+      ],
+      "content_hash": "d39fa65c30eafa24"
     },
     {
       "article_id": "c640a60361",
@@ -1483,7 +1528,8 @@
           "ordinal": 3,
           "text": "This pioneering theoretical framework and material system have been cited and validated by hundreds of laboratories worldwide, significantly advancing the translational studies of small-molecule and biomacromolecule anticancer drugs, thereby providing a novel foundational strategy for precision drug delivery in cancer treatment."
         }
-      ]
+      ],
+      "content_hash": "9228cbcf77942de3"
     },
     {
       "article_id": "c640a60360",
@@ -1504,7 +1550,7 @@
         {
           "passage_id": "c640a60360-v1-p1",
           "ordinal": 1,
-          "text": "On June 25, the research team led by Professor Han Shuangyan at SCUT achieved a major breakthrough in synthetic biology.Relevant findings were published in Nature Synthesis under the title Membrane remodelling for increased methanol tolerance in Komagataella phaffii . By engineering the glycerophospholipid metabolic pathway of Komagataella phaffii , the team developed S33, an engineered strain with methanol tolerance exceeding 10%, setting a new global record for microbial methanol tolerance."
+          "text": "On June 25, the research team led by Professor Han Shuangyan at SCUT achieved a major breakthrough in synthetic biology.Relevant findings were published in Nature Synthesis under the title Membrane remodelling for increased methanol tolerance in Komagataella phaffii. By engineering the glycerophospholipid metabolic pathway of Komagataella phaffii, the team developed S33, an engineered strain with methanol tolerance exceeding 10%, setting a new global record for microbial methanol tolerance."
         },
         {
           "passage_id": "c640a60360-v1-p2",
@@ -1516,7 +1562,8 @@
           "ordinal": 3,
           "text": "S33 exhibits stable tolerance to methanol concentrations of 10%-13%, with the maximum one-time methanol dosage reaching 16% in a single fermentation. High methanol concentrations suppress contaminants, eliminating the need for rigorous sterilization. It yields lipids at 40 g/L, accounting for 40% of cell dry weight, with great industrial prospects. This study proposed, for the first time, the theoretical model of membrane lipid remodelling-driven metabolic reprogramming,”revolutionizing the approach to methanol tolerance engineering. It delivers theoretical and technical frameworks for robust microbial cell factories, accelerates the industrialization of one-carbon biorefining , and supports China’s dual carbon goals and green manufacturing strategy."
         }
-      ]
+      ],
+      "content_hash": "f290bb7f36d0b7e9"
     },
     {
       "article_id": "c640a60359",
@@ -1548,7 +1595,8 @@
           "ordinal": 3,
           "text": "Through electrochemical oxidative coupling, this approach enables the on-demand introduction of functional groups—including cyano, pyridyl, and adamantyl—to achieve modular interfacial regulation. Based on this technique, the devices achieve power conversion efficiencies of 26.8% for lab-scale solar cells and 21.3% for solar modules (65 cm²), while exhibiting remarkably improved stability under harsh conditions (e.g., illumination, high temperature, and high humidity). Ultimately, this provides a new technological approach for the interfacial design and scalable manufacturing of highly efficient and stable perovskite photovoltaics."
         }
-      ]
+      ],
+      "content_hash": "a82203775bfc20c2"
     },
     {
       "article_id": "c640a60310",
@@ -1586,7 +1634,8 @@
           "ordinal": 4,
           "text": "It is reported that the Confucius Institute in Bari will be the third overseas Confucius Institute co-established by SCUT, following earlier branches in Lancaster, UK, and Ingolstadt, Germany."
         }
-      ]
+      ],
+      "content_hash": "12c9f28d841fd33f"
     },
     {
       "article_id": "c640a60309",
@@ -1624,7 +1673,8 @@
           "ordinal": 4,
           "text": "In engineering, the symposium highlighted processing technologies and pratical applications, showcasing a stretching process for enhancing thin-film performance and all-optical manipulation of liquid crystalline polymers. It also featured the development of photothermal microrobots and highly sensitive sensors. These innovations, together with breakthroughs in peptide topological regulation, rheological characterization, and antimicrobial polypeptoids, fully demonstrated the dynamic vitality of precise, interdisciplinary self-assembly of soft matter."
         }
-      ]
+      ],
+      "content_hash": "691a8207bdfc4b3b"
     },
     {
       "article_id": "c640a60333",
@@ -1657,7 +1707,8 @@
           "ordinal": 3,
           "text": "Moving forward, SCUT will deeply engage in talent cultivation, technological breakthroughs, and standard development, while strengthening university-enterprise collaboration in areas such as smart construction and the revitalization of historic districts. It will also co-develop courses and industry-education bases, and promote industry-academia-research collaboration to support national urbanization and the development of the Greater Bay Area."
         }
-      ]
+      ],
+      "content_hash": "d1f5dd98caef721e"
     },
     {
       "article_id": "c640a60308",
@@ -1690,7 +1741,8 @@
           "ordinal": 3,
           "text": "Furthermore, Zhang’sarticle on his practical experience with AI-assisted scientific illustration attracted over 100,000 reads online. The content has been compiled and officially published asa practical booktitled A Rapid Practical Guide to Nano Banana-Based Scientific Illustration."
         }
-      ]
+      ],
+      "content_hash": "669f890833441d9d"
     },
     {
       "article_id": "c640a60332",
@@ -1722,7 +1774,8 @@
           "ordinal": 3,
           "text": "During the keynote session, Li Jinghong, Academician of Chinese Academy of Sciences, and Yu Xinli, President of China Association for Standardization, shared insights on standard transformation and new standard systems in the AI era, respectively. During the thematic presentations, over 30 experts shared their practical achievements in domestic instruments, testing technologies, and industry standardization. Concurrently, the Scientific Instrument Support Professional Committee was established at the event to coordinate and advance instrument R&D, standard improvement, and application support."
         }
-      ]
+      ],
+      "content_hash": "4098ec22093f2940"
     },
     {
       "article_id": "c640a60253",
@@ -1755,7 +1808,8 @@
           "ordinal": 3,
           "text": "These ranking gains, along with its well-structured and high-quality disciplinary layout, reflect the university’s growingacademic discourse power and overseas educational influence, indicating a steady enhancement of its comprehensive competence in discipline development, research output, and international exchange."
         }
-      ]
+      ],
+      "content_hash": "f3332c44d28d00e3"
     },
     {
       "article_id": "c640a60254",
@@ -1793,7 +1847,8 @@
           "ordinal": 4,
           "text": "This graduation season saw the release of the SCUT Youth Anthems collection, co-created by the university’s faculty, students, and alumni. Song and dance performances, together with a lion dance, added to the festive atmosphere. All graduates took a solemn oath to uphold the spirit of the university motto, align their personal development with China’s national rejuvenation, and demonstrate the responsibility of China’s youth in the new era through practical action."
         }
-      ]
+      ],
+      "content_hash": "820c7af0239ae34e"
     },
     {
       "article_id": "c640a60252",
@@ -1802,7 +1857,7 @@
       "source_url": "https://www.scut.edu.cn/en/2026/0625/c640a60252/page.htm",
       "topic": "科研进展",
       "topic_source": "rule",
-      "brief": "The achievement evaluation meeting was held at the Dongguan Institute of Materials Science and Technology of the Chinese Academy of Sciences (DIMST, CAS).",
+      "brief": "Recently, Wen Zhilin, a doctoral student enrolled in the 2022, Special Pilot Program for the Reform of Engineering Master’s and Doctoral Education (hereinafter referred to as…",
       "keywords": [
         "materials science",
         "engineering education"
@@ -1813,19 +1868,25 @@
         {
           "passage_id": "c640a60252-v1-p1",
           "ordinal": 1,
-          "text": "The achievement evaluation meeting was held at the Dongguan Institute of Materials Science and Technology of the Chinese Academy of Sciences (DIMST, CAS). The evaluation committee consisted of seven senior experts and professor-level senior engineers from research institutes and high-tech enterprises. During the meeting, Wen Zhilin presented a novel soft magnetic structural material for high-frequency, high-speed motors independently developed by himself, and elaborated on its technological innovations and engineering applications. Following questioning and review, the expert panel concluded that the achievements featured a solid engineering foundation and remarkable innovation, overcame key technical bottlenecks in critical materials, demonstrated substantial industrial value, and met the standards for awarding a practice-based engineering doctorate. During the subsequent on-campus doctoral defense, the committee conducted an in-depth assessment of the achievement’s technological advancement, engineering complexity, and frontier significance, and unanimously approved the defense."
+          "text": "Recently, Wen Zhilin, a doctoral student enrolled in the 2022, Special Pilot Program for the Reform of Engineering Master’s and Doctoral Education (hereinafter referred to as the\" Special-Program\"),at the National School for Elite Engineers, South China University of Technology (SCUT), successfully passed both the practical achievement evaluation and doctoral dissertation defense based on his frontline industry–academia–research achievements. He thus became SCUT’s first Sspecial-Pprogram engineering doctoral candidate to apply forobtain a degree through practical achievements. This breakthrough marks a milestone in the University’s engineering education reform and fully demonstrates the sense of mission and responsibility of elite engineers in the new era to root themselves in the industry and serve the country through technological innovation."
         },
         {
           "passage_id": "c640a60252-v1-p2",
           "ordinal": 2,
-          "text": "During his doctoral studies, under the joint supervision of university and industry mentors, Wen Zhilin focused on the development and industrial application of soft magnetic alloy materials for high-efficiency motors. Through participation in major provincial-level scientific research projects, he successfully addressed the long-standing industry challenge of achieving coordinated optimization between the mechanical and magnetic properties of soft magnetic alloys. As an important innovation in graduate education evaluation reform, SCUT’s breakthrough in awarding practice-based degrees continues the University’s distinctive approach to cultivating elite engineers. It also highlights the effectiveness of deep industry–academia–research integration and provides an exemplary model for the training of high-level engineering talent."
+          "text": "The achievement evaluation meeting was held at the Dongguan Institute of Materials Science and Technology of the Chinese Academy of Sciences (DIMST, CAS). The evaluation committee consisted of seven senior experts and professor-level senior engineers from research institutes and high-tech enterprises. During the meeting, Wen Zhilin presented a novel soft magnetic structural material for high-frequency, high-speed motors independently developed by himself, and elaborated on its technological innovations and engineering applications. Following questioning and review, the expert panel concluded that the achievements featured a solid engineering foundation and remarkable innovation, overcame key technical bottlenecks in critical materials, demonstrated substantial industrial value, and met the standards for awarding a practice-based engineering doctorate. During the subsequent on-campus doctoral defense, the committee conducted an in-depth assessment of the achievement’s technological advancement, engineering complexity, and frontier significance, and unanimously approved the defense."
         },
         {
           "passage_id": "c640a60252-v1-p3",
           "ordinal": 3,
+          "text": "During his doctoral studies, under the joint supervision of university and industry mentors, Wen Zhilin focused on the development and industrial application of soft magnetic alloy materials for high-efficiency motors. Through participation in major provincial-level scientific research projects, he successfully addressed the long-standing industry challenge of achieving coordinated optimization between the mechanical and magnetic properties of soft magnetic alloys. As an important innovation in graduate education evaluation reform, SCUT’s breakthrough in awarding practice-based degrees continues the University’s distinctive approach to cultivating elite engineers. It also highlights the effectiveness of deep industry–academia–research integration and provides an exemplary model for the training of high-level engineering talent."
+        },
+        {
+          "passage_id": "c640a60252-v1-p4",
+          "ordinal": 4,
           "text": "It is reported that in June 2025, the first cohort of three engineering master’s students at SCUT obtained their degrees with practical achievements, with one project recognized nationally as an “Outstanding Practical Achievement in the First National Elite Engineer Training Program."
         }
-      ]
+      ],
+      "content_hash": "1515f878c4a19901"
     },
     {
       "article_id": "c640a60177",
@@ -1873,7 +1934,8 @@
           "ordinal": 6,
           "text": "During its visit to Germany, SCUT signed a Letter of Intent for Joint Laboratory Collaboration with the Technical University of Munich (TUM). Under this framework, both universities will conduct interdisciplinary research focused on sustainable development, with the goal of co-establishing physical research platforms and talent exchange mechanisms. Additionally, building on the Confucius Institute, SCUT has deepened cultural and people-to-people exchanges with the Ingolstadt University of Applied Sciences (THI), while expanding cooperation in areas such as reciprocal faculty and student visits, student internships, and scientific innovation competitions."
         }
-      ]
+      ],
+      "content_hash": "fc6afff10ac25294"
     },
     {
       "article_id": "c640a60178",
@@ -1906,7 +1968,8 @@
           "ordinal": 3,
           "text": "This achievement marks a significant breakthrough in interdisciplinary innovation. Building on this momentum, SCUT is currently advancing the development of its interdisciplinary water conservancy programs and preparing to establish the Interdisciplinary Research Institute for Future Water Conservancy and Marine Sciences, aiming to create a “Water Conservancy + X” collaborative innovation paradigm. Through organized scientific research, SCUT aims to transform and elevate traditional water conservancy disciplines while driving breakthroughs in original scientific innovation."
         }
-      ]
+      ],
+      "content_hash": "676bc88326521798"
     },
     {
       "article_id": "c640a60176",
@@ -1949,7 +2012,8 @@
           "ordinal": 5,
           "text": "During his stay in Jiangxi, Yang also met with alumni representatives and visited enterprises founded by them, where he gained insight into their technological R&D efforts and development plans. He emphasized that SCUT will continue to improve its alumni service system, deepen university-enterprise and university-local collaboration, and mobilize alumni strengths to support high-quality development."
         }
-      ]
+      ],
+      "content_hash": "c681b77c2dbf230a"
     },
     {
       "article_id": "c640a60179",
@@ -1986,7 +2050,8 @@
           "ordinal": 4,
           "text": "The Malaysia Masters, as a BWF premier tournament, features intense competition. The two SCUT students' championship performances underscore their years of rigorous training and determination, highlighting both their competitive spirit and the University's excellence in developing elite athletes. Gao Jiaxuan will next represent China in the mixed doubles at the Super 750 Singapore Open in late May."
         }
-      ]
+      ],
+      "content_hash": "0f12d2e9aa2c1319"
     },
     {
       "article_id": "c640a60052",
@@ -2033,7 +2098,8 @@
           "ordinal": 6,
           "text": "This method allows catalytically active species in metal–zeolite systems to be precisely identified and provides a broadly applicable approach for high-fidelity visualization of local structures in complex porous materials."
         }
-      ]
+      ],
+      "content_hash": "4926352f1a5154f0"
     }
   ]
 }

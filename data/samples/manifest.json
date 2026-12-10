@@ -1,13 +1,15 @@
 {
-  "corpus_version": "scut-2026-12-10-v1",
-  "built_at": "2026-12-10T13:41:21.908404+00:00",
+  "corpus_version": "scut-2026-12-10-v2",
+  "built_at": "2026-12-10T14:39:05.018388+00:00",
   "article_count": 60,
-  "passage_count": 194,
+  "passage_count": 195,
   "date_min": "2026-05-27",
   "date_max": "2026-12-04",
   "missing_date_count": 0,
   "missing_url_count": 0,
-  "notes": "Frozen real SCUT English News corpus (inserted=57, updated=0, unchanged=3, failed=0)",
+  "corpus_sha256": "9c5ca3460d7c4b51fbe203d63d024189d9b7412d3741d857903ac1c855f6b6e9",
+  "notes": "Frozen real SCUT English News corpus (parser=bs4-scut-v1.1, built=60, failed=0)",
+  "parser_version": "bs4-scut-v1.1",
   "source_list_url": "https://www.scut.edu.cn/en/Newsw/list.htm",
   "collected_at": "2026-12-10T13:41:05.630466+00:00",
   "robots": {
@@ -21,15 +23,17 @@
     "en_news_allowed": true
   },
   "build_summary": {
-    "inserted": 57,
+    "submitted": 60,
+    "built": 60,
+    "inserted": 0,
     "updated": 0,
-    "unchanged": 3,
+    "unchanged": 60,
     "failed": 0,
     "failures": []
   },
   "cleaner_comparison": {
     "articles_compared": 60,
-    "bs4_total_paragraphs": 194,
+    "bs4_total_paragraphs": 195,
     "bs4_footer_leaks": 0,
     "trafilatura_total_lines": 560,
     "trafilatura_footer_leaks": 360

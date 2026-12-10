@@ -1,7 +1,8 @@
-"""SQLite storage layer with transactional upsert, version-safe passage IDs, and raw snapshots."""
+"""SQLite storage layer with transactional upsert, version-safe passage IDs, content hashes, and raw snapshots."""
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sqlite3
 from datetime import datetime, timezone
@@ -64,6 +65,7 @@ CREATE TABLE IF NOT EXISTS corpus_manifests (
     date_max TEXT,
     missing_date_count INTEGER NOT NULL DEFAULT 0,
     missing_url_count INTEGER NOT NULL DEFAULT 0,
+    corpus_sha256 TEXT NOT NULL DEFAULT '',
     notes TEXT NOT NULL DEFAULT ''
 );
 
@@ -77,6 +79,34 @@ CREATE TABLE IF NOT EXISTS ingest_logs (
     details_json TEXT NOT NULL DEFAULT '{}'
 );
 """
+
+
+def compute_corpus_sha256(articles: list[Article]) -> str:
+    """Deterministic content digest over canonical sorted articles and passages.
+
+    Independent of build timestamps, DB rowid ordering, or manifest metadata so two clean
+    rebuilds from identical raw HTML produce the exact same SHA-256 digest.
+    """
+    canonical = [
+        {
+            "article_id": a.article_id,
+            "title": a.title,
+            "publication_date": a.publication_date,
+            "source_url": a.source_url,
+            "topic": a.topic,
+            "brief": a.brief,
+            "keywords": a.keywords,
+            "body_version": a.body_version,
+            "content_hash": a.content_hash,
+            "passages": [
+                {"passage_id": p.passage_id, "ordinal": p.ordinal, "text": p.text}
+                for p in sorted(a.passages, key=lambda x: x.ordinal)
+            ],
+        }
+        for a in sorted(articles, key=lambda x: x.article_id)
+    ]
+    raw = json.dumps(canonical, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+    return hashlib.sha256(raw).hexdigest()
 
 
 class CorpusStore:
@@ -96,6 +126,15 @@ class CorpusStore:
     def _init_db(self) -> None:
         with self._connect() as conn:
             conn.executescript(SCHEMA_SQL)
+            # Lightweight forward-compatible column migration for pre-existing DBs
+            cols = {
+                row["name"]
+                for row in conn.execute("PRAGMA table_info(corpus_manifests)").fetchall()
+            }
+            if "corpus_sha256" not in cols:
+                conn.execute(
+                    "ALTER TABLE corpus_manifests ADD COLUMN corpus_sha256 TEXT NOT NULL DEFAULT ''"
+                )
 
     def upsert_article(
         self,
@@ -107,12 +146,11 @@ class CorpusStore:
         """Idempotently insert or update an article.
 
         Returns `(saved_article, action)` where action is `'inserted'`, `'unchanged'`, or `'updated'`.
-        If the article body changes, increments `body_version` so old passage IDs are never reused
-        for modified text.
+        Fixes M1: In the `'unchanged'` branch, synchronizes returned `article.passages` with the
+        stored `body_version` so callers never receive stale `v1` passage IDs for a `v2+` article.
         """
         now = datetime.now(timezone.utc).isoformat()
         with self._connect() as conn:
-            existing = None
             if article.canonical_url:
                 existing = conn.execute(
                     "SELECT article_id, content_hash, body_version FROM articles WHERE canonical_url = ? OR article_id = ?",
@@ -130,9 +168,8 @@ class CorpusStore:
                         f"与已收录文章重复（article_id: {existing['article_id']}）"
                     )
                 if existing["content_hash"] == article.content_hash:
-                    # Update metadata only, keep existing body_version & passage_ids
                     article.article_id = existing["article_id"]
-                    article.body_version = existing["body_version"]
+                    article.body_version = int(existing["body_version"])
                     conn.execute(
                         """
                         UPDATE articles
@@ -167,6 +204,20 @@ class CorpusStore:
                             "INSERT OR REPLACE INTO raw_snapshots (article_id, raw_html, saved_at) VALUES (?, ?, ?)",
                             (article.article_id, raw_html, now),
                         )
+                    # Synchronize returned passages with the persisted versioned passages (M1)
+                    stored_passages = conn.execute(
+                        "SELECT passage_id, ordinal, text, normalized_text FROM passages WHERE article_id = ? ORDER BY ordinal ASC",
+                        (article.article_id,),
+                    ).fetchall()
+                    article.passages = [
+                        Passage(
+                            passage_id=pr["passage_id"],
+                            ordinal=pr["ordinal"],
+                            text=pr["text"],
+                            normalized_text=pr["normalized_text"],
+                        )
+                        for pr in stored_passages
+                    ]
                     return article, "unchanged"
 
                 # Body changed -> bump body_version and regenerate passage IDs
@@ -300,29 +351,67 @@ class CorpusStore:
             return None
         return {"raw_html": row["raw_html"], "saved_at": row["saved_at"]}
 
-    def record_manifest(self, corpus_version: str, notes: str = "") -> dict[str, Any]:
+    def get_manifest_by_version(self, corpus_version: str) -> dict[str, Any] | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM corpus_manifests WHERE corpus_version = ?",
+                (corpus_version,),
+            ).fetchone()
+        return dict(row) if row else None
+
+    def record_manifest(
+        self,
+        corpus_version: str,
+        notes: str = "",
+        *,
+        allow_version_overwrite: bool = False,
+    ) -> dict[str, Any]:
+        """Record a corpus manifest bound to its deterministic `corpus_sha256`.
+
+        Fixes S2: Refuses to silently rebind an existing `corpus_version` to different
+        corpus content unless `allow_version_overwrite=True`.
+        """
         arts = self.list_articles()
         dates = sorted(a.publication_date for a in arts if a.publication_date)
+        digest = compute_corpus_sha256(arts)
         now = datetime.now(timezone.utc).isoformat()
-        manifest = {
-            "corpus_version": corpus_version,
-            "built_at": now,
-            "article_count": len(arts),
-            "passage_count": sum(len(a.passages) for a in arts),
-            "date_min": dates[0] if dates else None,
-            "date_max": dates[-1] if dates else None,
-            "missing_date_count": sum(1 for a in arts if not a.publication_date),
-            "missing_url_count": sum(1 for a in arts if not a.source_url),
-            "notes": notes,
-        }
+
         with self._connect() as conn:
+            prev = conn.execute(
+                "SELECT corpus_sha256 FROM corpus_manifests WHERE corpus_version = ?",
+                (corpus_version,),
+            ).fetchone()
+            if (
+                prev is not None
+                and prev["corpus_sha256"]
+                and prev["corpus_sha256"] != digest
+                and not allow_version_overwrite
+            ):
+                raise ValueError(
+                    f"冻结版本号 {corpus_version!r} 已绑定内容摘要 {prev['corpus_sha256'][:12]}，"
+                    f"拒绝静默覆盖为不同内容（新摘要 {digest[:12]}）。请指定新版本号。"
+                )
+
+            manifest = {
+                "corpus_version": corpus_version,
+                "built_at": now,
+                "article_count": len(arts),
+                "passage_count": sum(len(a.passages) for a in arts),
+                "date_min": dates[0] if dates else None,
+                "date_max": dates[-1] if dates else None,
+                "missing_date_count": sum(1 for a in arts if not a.publication_date),
+                "missing_url_count": sum(1 for a in arts if not a.source_url),
+                "corpus_sha256": digest,
+                "notes": notes,
+            }
             conn.execute("UPDATE corpus_manifests SET is_active = 0")
             conn.execute(
                 """
                 INSERT OR REPLACE INTO corpus_manifests (
                     corpus_version, is_active, built_at, article_count, passage_count,
-                    date_min, date_max, missing_date_count, missing_url_count, notes
-                ) VALUES (?, 1, ?, ?, ?, ?, ?, ?, ?, ?)
+                    date_min, date_max, missing_date_count, missing_url_count,
+                    corpus_sha256, notes
+                ) VALUES (?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     manifest["corpus_version"],
@@ -333,6 +422,7 @@ class CorpusStore:
                     manifest["date_max"],
                     manifest["missing_date_count"],
                     manifest["missing_url_count"],
+                    manifest["corpus_sha256"],
                     manifest["notes"],
                 ),
             )
@@ -344,7 +434,10 @@ class CorpusStore:
                 "SELECT * FROM corpus_manifests WHERE is_active = 1 ORDER BY built_at DESC LIMIT 1"
             ).fetchone()
         if row:
-            return dict(row)
+            d = dict(row)
+            if not d.get("corpus_sha256"):
+                d["corpus_sha256"] = compute_corpus_sha256(self.list_articles())
+            return d
         arts = self.list_articles()
         dates = sorted(a.publication_date for a in arts if a.publication_date)
         return {
@@ -356,6 +449,7 @@ class CorpusStore:
             "date_max": dates[-1] if dates else None,
             "missing_date_count": sum(1 for a in arts if not a.publication_date),
             "missing_url_count": sum(1 for a in arts if not a.source_url),
+            "corpus_sha256": compute_corpus_sha256(arts),
             "notes": "",
         }
 
@@ -399,9 +493,14 @@ class CorpusStore:
     def export_corpus_payload(self) -> dict[str, Any]:
         manifest = self.get_active_manifest()
         articles = self.list_articles()
+        digest = manifest.get("corpus_sha256") or compute_corpus_sha256(articles)
         return {
             "corpus_version": manifest["corpus_version"],
+            "corpus_sha256": digest,
             "demo": False,
             "note": "Real SCUT English News corpus (https://www.scut.edu.cn/en/Newsw/list.htm)",
-            "articles": [a.to_api_dict() for a in articles],
+            "articles": [
+                {**a.to_api_dict(), "content_hash": a.content_hash}
+                for a in articles
+            ],
         }

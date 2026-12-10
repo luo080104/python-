@@ -34,8 +34,14 @@ def test_parse_chinese_and_english_dates():
     assert parse_date_string("十二月 04, 2026") == "2026-12-04"
     assert parse_date_string("十一月 28, 2026") == "2026-11-28"
     assert parse_date_string("一月 5, 2026") == "2026-01-05"
+    assert parse_date_string("2026年12月04日") == "2026-12-04"
     assert parse_date_string("December 4, 2026") == "2026-12-04"
     assert parse_date_string("2026-12-01") == "2026-12-01"
+    # M3: Reject impossible Gregorian calendar dates
+    assert parse_date_string("二月 31, 2026") is None
+    assert parse_date_string("2026-02-30") is None
+    assert parse_date_string("2025-02-29") is None
+    assert parse_date_string("2024-02-29") == "2024-02-29"
     assert parse_date_string("No date here") is None
 
 
@@ -48,10 +54,35 @@ def test_parse_article_html_extracts_clean_passages_and_preserves_co2():
     assert len(art.passages) == 2
     assert "CO₂" in art.passages[0].text
     assert "co2" in normalize_for_search(art.passages[0].text)
-    # Boilerplate address line filtered out
     assert all("Wushan Road" not in p.text for p in art.passages)
     assert art.topic == "科研进展"
     assert len(art.keywords) >= 2
+
+
+def test_mixed_div_and_p_preserves_lead_and_inline_spacing_s1_l1():
+    html = """<html><head><title>Mixed DOM and Inline Tags</title></head>
+    <body><div class="wp_articlecontent">
+      <div>Recently, Wen Zhilin, a doctoral student at SCUT, completed the 33<sup>rd</sup> APEC milestone study.</div>
+      <p>The findings were published in <i>Nature</i>, advancing clean energy science.</p>
+    </div></body></html>"""
+    art = parse_article_html(html)
+    # S1: lead <div> is preserved in DOM order before <p>
+    assert len(art.passages) == 2
+    assert art.passages[0].text.startswith("Recently, Wen Zhilin")
+    # L1: no stray spaces introduced around <sup> or <i>
+    assert "33rd APEC" in art.passages[0].text
+    assert "in Nature," in art.passages[1].text
+
+
+def test_real_c640a60252_snapshot_retains_lead_paragraph_s1():
+    from pathlib import Path
+
+    snap = Path(__file__).resolve().parents[1] / "data/raw/articles/c640a60252.html"
+    if not snap.exists():
+        pytest.skip("Raw snapshot not present")
+    art = parse_article_html(snap.read_text(encoding="utf-8"))
+    assert len(art.passages) == 4
+    assert art.passages[0].text.startswith("Recently, Wen Zhilin, a doctoral student")
 
 
 def test_parse_article_html_missing_date_returns_none():
