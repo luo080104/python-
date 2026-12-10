@@ -1,0 +1,22 @@
+# Locked dependencies for the Dec 25 independent retrieval benchmark (E1-E5).
+# Kept separate from lightweight requirements.txt so Dec 18 offline demos do not need PyTorch.
+#
+# Recommended CPU-only PyTorch installation (Linux / Windows):
+#   python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0
+#   python -m pip install -r requirements-bench.txt
+#
+# Verified environment versions on Linux x86_64 Python 3.12:
+#   torch==2.15.0+cpu
+#   transformers==5.27.0
+#   huggingface-hub==2.6.0
+#   safetensors==0.8.0
+#   tokenizers==0.23.3
+#   scikit-learn==1.9.1
+#   numpy==2.5.5
+
+-r requirements.txt
+torch>=2.2.0,<3.0.0
+transformers>=4.40.0,<6.0.0
+huggingface-hub>=0.23.0,<3.0.0
+safetensors>=0.4.0,<1.0.0
+tokenizers>=0.19.0,<1.0.0
