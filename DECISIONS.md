@@ -25,6 +25,6 @@
 ## D06 · Codex 第一轮独立复核（`123f908`）闭环与 `v2` 冻结升级
 - **B1 / L2（干净 Python 3.12 venv 安装）**：原 `README` 使用 `--no-build-isolation` 且 `requirements.txt` 未含 `setuptools`/`ruff`，在干净 venv 报 `BackendUnavailable`。已补入 `setuptools` 与 `ruff` 并改用 `python -m pip install --no-deps -e .`，已在全新隔离 venv 中验证通过。
 - **S1 / L1（混排 `div/p` 漏导语与行内标签空格）**：Codex 逐篇审计发现 `c640a60252.html` 的 856 字符导语位于直属 `<div>`（混排于 `<p>` 前）被原分支跳过，另 4 篇因 `get_text(" ")` 在 `<sup>`/`<i>` 边界引入多余空格（如 `33 rd`）。升级至 `bs4-scut-v1.1`（按 DOM 顺序提取叶块并用 `get_text("", strip=False)` 保留行内自然拼接），恢复 `c640a60252` 导语（总段数 194 → 195）并消除 4 篇行内空格瑕疵；发布不可变新冻结版本 `scut-2026-12-10-v2`。
-- **S2（冻结版本不可变与原子构建）**：`scut-insight build` 改为在隔离暂存库构建、校验 `failed == 0`、绑定 `corpus_sha256` 拒绝同版本号覆盖不同内容、非默认 `--db` 时自动隔离导出目录，全部通过后再原子替换目标库与导出文件。
-- **S3（SSE 中断一致性）**：批量导入执行与 SSE 观察连接完全解耦，后台任务始终完成入库与活动索引重建，并支持重连同一 `batch_id` 回放事件流。
+- **S2（冻结版本不可变与原子构建）**：`scut-insight build` 改为在隔离暂存库构建、校验 `failed == 0`、绑定 `corpus_sha256` 拒绝同版本号覆盖不同内容、非默认 `--db` 时自动隔离导出目录，全部通过后再原子替换目标库与导出文件；并把历史 `corpus_manifests` 与 `manifest.json["version_history"]` 持续继承到新暂存库，确保跨多版本构建和进程重启后历史版号仍不可重绑。
+- **S3（SSE 中断一致性与同秒多文件无碰撞）**：批量导入执行与 SSE 观察连接完全解耦，后台任务始终完成入库与活动索引重建并支持重连回放事件流；每篇导入采用含完整 `batch_id` 与单调序号（`-f001-s0001`）的唯一版本号，外层 `try/finally` 保证异常亦不会卡死 SSE 终态 `done`。
 - **S4 / M1 / M2 / M3**：搜索接口严格校验合法 `method` 枚举（未知方法返回 HTTP 400）；`upsert_article` 在 `unchanged` 分支同步返回已落库版本段落 ID；`?mock_ask=1` 允许显式切换回无 Key 原句列表并清除 URL 参数；日期解析引入真实公历校验（拒绝 `二月 31, 2026`）并支持 `2026年12月04日`。

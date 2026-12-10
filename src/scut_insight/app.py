@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -30,6 +32,7 @@ def create_app(
     db_path: Path | str = DEFAULT_DB_PATH,
     frontend_dir: Path | str = FRONTEND_DIR,
     import_step_delay: float = 0.08,
+    now_fn: Callable[[], datetime] | None = None,
 ) -> FastAPI:
     app = FastAPI(
         title="SCUT Insight API",
@@ -46,7 +49,7 @@ def create_app(
     store = CorpusStore(db_path=db_path)
     manifest = store.get_active_manifest()
     engine = SearchEngine(store.list_articles(), corpus_version=manifest["corpus_version"])
-    importer = ImportManager()
+    importer = ImportManager(now_fn=now_fn)
 
     app.state.store = store
     app.state.engine = engine

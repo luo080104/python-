@@ -67,7 +67,7 @@ python -m scut_insight.cli search "marine nitrogen" --method tfidf --top-k 5
 python -m scut_insight.cli fetch --max-articles 60 --max-pages 6 --delay 1.2
 
 # 4. 从本地原始 HTML 快照重建 SQLite 数据库、输出 BeautifulSoup vs Trafilatura 清洗对照与 manifest
-python -m scut_insight.cli build --version scut-2026-12-10-v1
+python -m scut_insight.cli build --version scut-2026-12-10-v2
 ```
 
 ---

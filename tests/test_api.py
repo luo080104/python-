@@ -180,3 +180,61 @@ def test_sse_disconnect_after_indexed_stays_consistent_and_replayable_s3(tmp_pat
         assert len(corpus_ids) == 1
         assert search_res["status"] == "ok"
         assert search_res["results"][0]["article_id"] == corpus_ids[0]
+
+
+def test_same_second_four_valid_html_import_no_collision_and_all_searchable_s3(tmp_path: Path):
+    from datetime import datetime, timezone
+
+    db_path = tmp_path / "same_second_4.db"
+    store = CorpusStore(db_path=db_path)
+    store.record_manifest("base-v1")
+
+    # Controlled frozen clock guarantees all 4 files execute within the exact same second
+    fixed_clock = lambda: datetime(2026, 12, 10, 12, 0, 0, tzinfo=timezone.utc)  # noqa: E731
+    app = create_app(db_path=db_path, import_step_delay=0.0, now_fn=fixed_clock)
+
+    specs = [
+        ("doc1.html", "c640a91001", "Cobaltalpha Energy Study", "SCUT unveiled the Cobaltalpha clean storage prototype."),
+        ("doc2.html", "c640a91002", "Zirconbeta Robotics Forum", "Researchers tested the Zirconbeta cable inspection robot."),
+        ("doc3.html", "c640a91003", "Xenongamma Ocean Survey", "Marine teams collected Xenongamma aerosol samples."),
+        ("doc4.html", "c640a91004", "Quartzdelta AI Partnership", "Global partners launched the Quartzdelta AI network."),
+    ]
+    files = []
+    for fname, aid, title, body in specs:
+        url = f"https://www.scut.edu.cn/en/2026/1210/{aid}/page.htm"
+        html = (
+            f"<!doctype html><!-- saved from url=({len(url):04d}){url} -->"
+            f"<html><head><title>{title}</title></head>"
+            f"<body><div class='wp_articlecontent'><p>{body}</p></div></body></html>"
+        ).encode()
+        files.append(("files", (fname, html, "text/html")))
+
+    with TestClient(app) as client:
+        r_up = client.post("/api/import", files=files)
+        assert r_up.status_code == 200
+        batch_id = r_up.json()["batch_id"]
+
+        r_sse = client.get(f"/api/import/{batch_id}/events")
+        assert r_sse.status_code == 200
+        events = [
+            json.loads(line.removeprefix("data: "))
+            for line in r_sse.text.splitlines()
+            if line.startswith("data: ")
+        ]
+
+        searchable_ids = [e["article_id"] for e in events if e.get("stage") == "searchable"]
+        assert searchable_ids == [s[1] for s in specs]
+
+        done_events = [e for e in events if e.get("stage") == "done"]
+        assert len(done_events) == 1
+        assert done_events[0]["summary"] == {"submitted": 4, "searchable": 4, "failed": []}
+
+        # All 4 articles must be in /api/corpus and immediately searchable by each unique term
+        corpus_ids = {a["article_id"] for a in client.get("/api/corpus").json()["articles"]}
+        assert corpus_ids == {s[1] for s in specs}
+
+        for _, expected_aid, _, body in specs:
+            unique_token = [w for w in body.split() if w.startswith(("Cobaltalpha", "Zirconbeta", "Xenongamma", "Quartzdelta"))][0]
+            res = client.get("/api/search", params={"q": unique_token}).json()
+            assert res["status"] == "ok"
+            assert res["results"][0]["article_id"] == expected_aid

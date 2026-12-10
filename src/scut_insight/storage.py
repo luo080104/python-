@@ -359,6 +359,45 @@ class CorpusStore:
             ).fetchone()
         return dict(row) if row else None
 
+    def list_manifests(self) -> list[dict[str, Any]]:
+        """Return all recorded corpus manifests (historical and active)."""
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM corpus_manifests ORDER BY built_at ASC, corpus_version ASC"
+            ).fetchall()
+        return [dict(r) for r in rows]
+
+    def import_manifest_history(self, manifests: list[dict[str, Any]]) -> None:
+        """Carry forward historical version-to-hash bindings into a staging DB (is_active=0)."""
+        if not manifests:
+            return
+        with self._connect() as conn:
+            conn.executemany(
+                """
+                INSERT OR IGNORE INTO corpus_manifests (
+                    corpus_version, is_active, built_at, article_count, passage_count,
+                    date_min, date_max, missing_date_count, missing_url_count,
+                    corpus_sha256, notes
+                ) VALUES (?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                [
+                    (
+                        m["corpus_version"],
+                        m.get("built_at", ""),
+                        int(m.get("article_count", 0)),
+                        int(m.get("passage_count", 0)),
+                        m.get("date_min"),
+                        m.get("date_max"),
+                        int(m.get("missing_date_count", 0)),
+                        int(m.get("missing_url_count", 0)),
+                        m.get("corpus_sha256", ""),
+                        m.get("notes", ""),
+                    )
+                    for m in manifests
+                    if m.get("corpus_version")
+                ],
+            )
+
     def record_manifest(
         self,
         corpus_version: str,

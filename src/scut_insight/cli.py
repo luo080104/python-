@@ -75,15 +75,34 @@ def cmd_build(args: argparse.Namespace) -> int:
 
     version = args.version or f"scut-{datetime.now(timezone.utc).strftime('%Y-%m-%d')}-v1"
 
-    # Check existing manifest digest before touching target_db
-    existing_version_sha: str | None = None
+    # Collect full historical version -> corpus_sha256 bindings from both target_db and out_dir/manifest.json
+    historical_manifests: list[dict[str, object]] = []
+    version_history: dict[str, str] = {}
     existing_article_ids: set[str] = set()
+
     if target_db.exists():
         old_store = CorpusStore(db_path=target_db)
-        prev_manifest = old_store.get_manifest_by_version(version)
-        if prev_manifest and prev_manifest.get("corpus_sha256"):
-            existing_version_sha = prev_manifest["corpus_sha256"]
+        historical_manifests = old_store.list_manifests()
+        for hm in historical_manifests:
+            ver = str(hm.get("corpus_version") or "")
+            sha = str(hm.get("corpus_sha256") or "")
+            if ver and sha:
+                version_history[ver] = sha
         existing_article_ids = {a.article_id for a in old_store.list_articles()}
+
+    existing_manifest_file = out_dir / "manifest.json"
+    if existing_manifest_file.exists():
+        try:
+            old_m = json.loads(existing_manifest_file.read_text(encoding="utf-8"))
+            for ver, sha in (old_m.get("version_history") or {}).items():
+                if ver and sha and ver not in version_history:
+                    version_history[str(ver)] = str(sha)
+            old_ver = old_m.get("corpus_version")
+            old_sha = old_m.get("corpus_sha256")
+            if old_ver and old_sha and old_ver not in version_history:
+                version_history[str(old_ver)] = str(old_sha)
+        except json.JSONDecodeError:
+            pass
 
     # Build cleanly inside an isolated staging DB (never mutating target_db until all checks pass)
     fd, tmp_name = tempfile.mkstemp(prefix=".scut_build_", suffix=".db", dir=str(target_db.parent))
@@ -92,6 +111,8 @@ def cmd_build(args: argparse.Namespace) -> int:
 
     try:
         staging_store = CorpusStore(db_path=staging_db)
+        if historical_manifests:
+            staging_store.import_manifest_history(historical_manifests)
         inserted = updated = unchanged = failed_count = 0
         failures: list[dict[str, str]] = []
         extractor_stats = {
@@ -150,37 +171,19 @@ def cmd_build(args: argparse.Namespace) -> int:
             return 1
 
         new_sha = compute_corpus_sha256(built_articles)
+        prev_bound_sha = version_history.get(version)
         if (
-            existing_version_sha is not None
-            and existing_version_sha != new_sha
+            prev_bound_sha is not None
+            and prev_bound_sha != new_sha
             and not args.force_version
         ):
             print(
-                f"ERROR: frozen version {version!r} is already bound to corpus_sha256={existing_version_sha[:12]}, "
+                f"ERROR: frozen version {version!r} is already bound to corpus_sha256={prev_bound_sha[:12]}, "
                 f"refusing to overwrite with different content ({new_sha[:12]}). "
                 "Specify a new --version or pass --force-version.",
                 file=sys.stderr,
             )
             return 1
-
-        # Also protect existing exported manifest.json in out_dir from version rebinding
-        existing_manifest_file = out_dir / "manifest.json"
-        if existing_manifest_file.exists() and not args.force_version:
-            try:
-                old_m = json.loads(existing_manifest_file.read_text(encoding="utf-8"))
-                if (
-                    old_m.get("corpus_version") == version
-                    and old_m.get("corpus_sha256")
-                    and old_m["corpus_sha256"] != new_sha
-                ):
-                    print(
-                        f"ERROR: {existing_manifest_file} already binds {version!r} to "
-                        f"{old_m['corpus_sha256'][:12]} != {new_sha[:12]}. Specify a new --version.",
-                        file=sys.stderr,
-                    )
-                    return 1
-            except json.JSONDecodeError:
-                pass
 
         manifest = staging_store.record_manifest(
             version,
@@ -188,8 +191,9 @@ def cmd_build(args: argparse.Namespace) -> int:
                 f"Frozen real SCUT English News corpus "
                 f"(parser={PARSER_VERSION}, built={len(built_articles)}, failed={failed_count})"
             ),
-            allow_version_overwrite=True,
+            allow_version_overwrite=bool(args.force_version),
         )
+        version_history[version] = new_sha
         staging_store.log_ingest(
             source="cli_build",
             submitted=len(records),
@@ -203,6 +207,7 @@ def cmd_build(args: argparse.Namespace) -> int:
         full_manifest = {
             **manifest,
             "parser_version": PARSER_VERSION,
+            "version_history": dict(sorted(version_history.items())),
             "source_list_url": idx_data.get("source_list_url"),
             "collected_at": idx_data.get("collected_at"),
             "robots": idx_data.get("robots"),
