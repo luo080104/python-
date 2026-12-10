@@ -1,0 +1,252 @@
+{
+  "protocol_version": "scut-eval-v1",
+  "config_version": "v1",
+  "run_id": "dev-v1-ref",
+  "created_at": "2026-12-10T15:34:44.150426+00:00",
+  "script_commit": "4eaf92c41aac4c53b24997fb7833d77a9a9e3a8a",
+  "script_git_dirty": false,
+  "data_baseline_commit": "e61e2aac4f610240376cf88762e78bec7d9b72b6",
+  "corpus_path": "data/samples/corpus_frozen.json",
+  "corpus_source_kind": "json",
+  "corpus_version": "scut-2026-12-10-v2",
+  "parser_version": "bs4-scut-v1.1",
+  "corpus_sha256": "9c5ca3460d7c4b51fbe203d63d024189d9b7412d3741d857903ac1c855f6b6e9",
+  "corpus_file_sha256": "fff239381ae13c72462358e88d12c9aa78f6458475f4a70dfdca759c36292d8e",
+  "article_count": 60,
+  "passage_count": 195,
+  "queries_path": "benchmarks/dev/queries.jsonl",
+  "queries_sha256": "a8bd562a0f1fd0d6e722a15c2004d1e0707f2c9395f22406dca64b3d177df115",
+  "query_count": 16,
+  "query_languages": {
+    "dev-exact-equis": "en",
+    "dev-exact-gassb": "en",
+    "dev-exact-korre": "en",
+    "dev-exact-usnews-subjects": "en",
+    "dev-para-bio-methanol": "en",
+    "dev-para-green-binder": "en",
+    "dev-para-joint-lubrication": "en",
+    "dev-para-tumor-peptide": "en",
+    "dev-para-zh-choir": "zh",
+    "dev-public-bari": "en",
+    "dev-time-flash-drought": "en",
+    "dev-time-hk-nov": "en",
+    "dev-time-nature-jul": "en",
+    "dev-unans-nobel": "en",
+    "dev-unans-tuition": "en",
+    "dev-unans-zh-shuttle": "zh"
+  },
+  "config_path": "benchmarks/config.v1.json",
+  "config_sha256": "a601622536c8ac85d314feaed264dd78df3ce0feaf2742601dd51099607d76e2",
+  "config_snapshot": {
+    "protocol_version": "scut-eval-v1",
+    "config_version": "v1",
+    "corpus": {
+      "data_baseline_commit": "e61e2aac4f610240376cf88762e78bec7d9b72b6",
+      "corpus_version": "scut-2026-12-10-v2",
+      "parser_version": "bs4-scut-v1.1",
+      "corpus_sha256": "9c5ca3460d7c4b51fbe203d63d024189d9b7412d3741d857903ac1c855f6b6e9",
+      "corpus_json_file_sha256": "fff239381ae13c72462358e88d12c9aa78f6458475f4a70dfdca759c36292d8e",
+      "corpus_db_file_sha256": "9213ed58b1a03b534d2adf133ff9c203b93a46ac78e8372e43b0e8daeaa82634",
+      "expected_article_count": 60,
+      "expected_passage_count": 195
+    },
+    "common": {
+      "body_only": true,
+      "title_weight": 0.0,
+      "query_expansion": false,
+      "recency_boost": false,
+      "tokenizer_id": "scut_insight.retrieval.tokenize@rc3",
+      "top_k": 10,
+      "lexical_positive_only": true,
+      "article_tie_break": "article_id_asc",
+      "passage_tie_break": "ordinal_asc",
+      "valid_topics": [
+        "科研进展",
+        "国际合作",
+        "人才培养",
+        "校园活动"
+      ],
+      "valid_languages": [
+        "en",
+        "zh"
+      ]
+    },
+    "evidence_policy": {
+      "mode": "first_sentence",
+      "sentence_end_regex": "[.?!](?:[\"'\\u201d\\u2019]+)?(?=\\s|$)",
+      "fallback_full_passage_if_no_match": true,
+      "passage_selector": {
+        "E1": "E3_top_passage",
+        "E2": "E3_top_passage",
+        "E3": "E3_top_passage",
+        "E4": "E4_top_passage",
+        "E5": "E5_rrf_top_passage"
+      }
+    },
+    "abstention_policy": {
+      "mode": "empty_only",
+      "threshold": null
+    },
+    "methods": {
+      "order": [
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5"
+      ],
+      "E1": {
+        "name": "article_tfidf",
+        "granularity": "article",
+        "ngram_range": [
+          1,
+          1
+        ],
+        "min_df": 1,
+        "smooth_idf": true,
+        "sublinear_tf": false,
+        "norm": "l2",
+        "similarity": "cosine"
+      },
+      "E2": {
+        "name": "article_bm25",
+        "granularity": "article",
+        "k1": 1.2,
+        "b": 0.75,
+        "idf_formula": "ln(1 + (N - df + 0.5) / (df + 0.5))",
+        "distinct_query_terms": true
+      },
+      "E3": {
+        "name": "passage_bm25",
+        "granularity": "passage",
+        "k1": 1.2,
+        "b": 0.75,
+        "idf_formula": "ln(1 + (N - df + 0.5) / (df + 0.5))",
+        "distinct_query_terms": true,
+        "article_aggregation": "max"
+      },
+      "E4": {
+        "name": "passage_e5_small_cosine",
+        "granularity": "passage",
+        "model_id": "intfloat/multilingual-e5-small",
+        "model_revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+        "default_local_model_dir": "~/.cache/scut_insight/models/multilingual-e5-small-614241f622f5",
+        "query_prefix": "query: ",
+        "passage_prefix": "passage: ",
+        "max_length": 512,
+        "truncation_side": "right",
+        "pooling": "attention_mask_mean",
+        "dtype": "float32",
+        "normalize_l2": true,
+        "similarity": "dot_product_cosine",
+        "article_aggregation": "max",
+        "device": "cpu",
+        "expected_file_sha256": {
+          "config.json": "69137736cab8b8903a07fe8afaafdda25aac55415a12a55d1bffa9f581abf959",
+          "model.safetensors": "1a55775f53449dac10a2bcbc312469fac40b96d53198c407081a831f81c98477",
+          "tokenizer.json": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39",
+          "tokenizer_config.json": "a1d6bc8734a6f635dc158508bef000f8e2e5a759c7d92f984b2c86e5ff53425b",
+          "sentencepiece.bpe.model": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865",
+          "special_tokens_map.json": "d05497f1da52c5e09554c0cd874037a083e1dc1b9cfd48034d1c717f1afc07a7"
+        }
+      },
+      "E5": {
+        "name": "hybrid_rrf_e3_e4",
+        "channels": [
+          "E3",
+          "E4"
+        ],
+        "rrf_k": 60,
+        "weights": {
+          "E3": 1.0,
+          "E4": 1.0
+        },
+        "fuse_before_top_k": true,
+        "passage_rrf_k": 60,
+        "passage_weights": {
+          "E3": 1.0,
+          "E4": 1.0
+        }
+      }
+    },
+    "timing": {
+      "serial_only": true,
+      "warmup_rounds": 2,
+      "timed_repeats": 5,
+      "clock": "time.perf_counter",
+      "disable_query_cache": true,
+      "quantile_method": "linear_type7"
+    },
+    "scoring": {
+      "hit_at_k": 3,
+      "ndcg_at_k": 5,
+      "ndcg_gain": "2^grade - 1",
+      "ndcg_discount": "log2(rank + 1)",
+      "evidence_top_k": 3
+    }
+  },
+  "tokenizer": {
+    "id": "scut_insight.retrieval.tokenize@rc3",
+    "source_sha256": "71346c4c230b85a81337ce787aaa871deee022eab84028d2dad1d1ba78618ef3"
+  },
+  "methods_run": [
+    "E1",
+    "E2",
+    "E3",
+    "E4",
+    "E5"
+  ],
+  "full_mode": true,
+  "predictions_sha256": "092350a672607f2301874cba743067adf5e95e82660d8bbfeaab221dd608da52",
+  "prediction_row_count": 80,
+  "encoder": {
+    "model_id": "intfloat/multilingual-e5-small",
+    "model_revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+    "local_model_dir": "/home/antigravity/.cache/scut_insight/models/multilingual-e5-small-614241f622f5",
+    "device": "cpu",
+    "embedding_dim": 384,
+    "max_length": 512,
+    "truncated_passage_count": 0,
+    "torch_num_threads": 2,
+    "model_file_sha256": {
+      "config.json": "69137736cab8b8903a07fe8afaafdda25aac55415a12a55d1bffa9f581abf959",
+      "model.safetensors": "1a55775f53449dac10a2bcbc312469fac40b96d53198c407081a831f81c98477",
+      "pytorch_model.bin": "f0ccb64a2edc689fce7b1895f25146740e4075c3da28c8d0e672a8ba49c51167",
+      "tokenizer.json": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39",
+      "tokenizer_config.json": "a1d6bc8734a6f635dc158508bef000f8e2e5a759c7d92f984b2c86e5ff53425b",
+      "sentencepiece.bpe.model": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865",
+      "special_tokens_map.json": "d05497f1da52c5e09554c0cd874037a083e1dc1b9cfd48034d1c717f1afc07a7"
+    }
+  },
+  "environment": {
+    "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "processor": "x86_64",
+    "cpu_count": 2,
+    "packages": {
+      "python": "3.12.16",
+      "numpy": "2.5.5",
+      "scikit-learn": "1.9.1",
+      "torch": "2.15.0+cpu",
+      "transformers": "5.27.0",
+      "huggingface-hub": "2.6.0",
+      "safetensors": "0.8.0",
+      "tokenizers": "0.23.3",
+      "beautifulsoup4": "4.15.0"
+    }
+  },
+  "cold_start_ms": {
+    "corpus_load_ms": 5.6734150002739625,
+    "index_build_ms": {
+      "E1": 69.44028299949423,
+      "E2": 40.96259300058591,
+      "E3": 38.94500100068399,
+      "E4_model_load": 15141.160953999133,
+      "E4_passage_encode": 26742.4734060005,
+      "E4_total": 41883.63435999963,
+      "E5": 0.0
+    },
+    "warmup_ms": 2325.010126998677,
+    "total_wall_ms": 50552.48831599965
+  }
+}

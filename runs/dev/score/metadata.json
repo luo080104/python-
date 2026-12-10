@@ -1,0 +1,19 @@
+{
+  "protocol_version": "scut-eval-v1",
+  "run_id": "dev-v1-ref",
+  "scored_at": "2026-12-10T15:34:48.559491+00:00",
+  "script_commit": "4eaf92c41aac4c53b24997fb7833d77a9a9e3a8a",
+  "script_git_dirty": false,
+  "data_baseline_commit": "e61e2aac4f610240376cf88762e78bec7d9b72b6",
+  "corpus_version": "scut-2026-12-10-v2",
+  "corpus_sha256": "9c5ca3460d7c4b51fbe203d63d024189d9b7412d3741d857903ac1c855f6b6e9",
+  "run_dir": "/home/antigravity/luo080104/python-/runs/dev",
+  "predictions_sha256": "092350a672607f2301874cba743067adf5e95e82660d8bbfeaab221dd608da52",
+  "qrels_path": "benchmarks/dev/qrels.jsonl",
+  "qrels_sha256": "f869727b3df514be826a8a9676db0d90b991aa56db2b1422807940e58a250b66",
+  "scores_sha256": "ce372f067898bc75ea893d7eaa2061ae3811ecb9fd7fbddc9988c4ffadd04f85",
+  "summary_json_sha256": "07df0915841582892dd0b84a23729167dcce43c5311474e633f9468edb39ca39",
+  "summary_md_sha256": "22c2af0358311060ee89d4b382b072acf7f8e803c6f11c9df515e850664caeab",
+  "score_row_count": 80,
+  "corpus_verified_during_score": true
+}
