@@ -1,6 +1,10 @@
-# Exclude archived SCUT raw HTML snapshots and benchmark run artifacts from GitHub Linguist language statistics
-# so the repository primary language accurately reflects the Python codebase.
-data/raw/** linguist-vendored
-data/samples/** linguist-vendored
-runs/** linguist-generated
+# Exclude archived SCUT raw HTML snapshots, test HTML fixtures, and generated benchmark outputs
+# from GitHub Linguist statistics so the repository primary language accurately shows Python.
+data/raw/articles/*.html linguist-vendored
+data/raw/lists/*.html linguist-vendored
+data/raw/*.json linguist-vendored
+data/samples/*.json linguist-vendored
+tests/fixtures/*.html linguist-vendored
+runs/dev/* linguist-generated
+runs/dev/score/* linguist-generated
 docs/assets/*.svg linguist-generated
