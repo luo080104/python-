@@ -1889,17 +1889,21 @@ def render_summary_markdown(summary: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def _resolve_corpus_for_score(run_meta: dict[str, Any], cli_corpus: Path | None) -> LoadedCorpus | None:
+def _resolve_corpus_for_score(run_meta: dict[str, Any], cli_corpus: Path | None) -> LoadedCorpus:
+    corpus_cfg = run_meta.get("config_snapshot", {}).get("corpus")
     if cli_corpus is not None:
-        return load_and_verify_corpus(cli_corpus, run_meta.get("config_snapshot", {}).get("corpus"))
+        return load_and_verify_corpus(cli_corpus, corpus_cfg)
     cpath_str = run_meta.get("corpus_path")
-    if not cpath_str:
-        return None
-    candidates = [Path(cpath_str), PROJECT_ROOT / cpath_str]
-    for cand in candidates:
-        if cand.exists() and cand.is_file():
-            return load_and_verify_corpus(cand, run_meta.get("config_snapshot", {}).get("corpus"))
-    return None
+    if isinstance(cpath_str, str) and cpath_str.strip():
+        raw_path = Path(cpath_str)
+        candidates = [raw_path] if raw_path.is_absolute() else [raw_path, PROJECT_ROOT / raw_path]
+        for cand in candidates:
+            if cand.exists() and cand.is_file():
+                return load_and_verify_corpus(cand, corpus_cfg)
+    raise EvalError(
+        f"Unable to locate frozen corpus from run metadata corpus_path={cpath_str!r}. "
+        "Pass `--corpus <path/to/corpus_frozen.json>` explicitly so passage ownership and verbatim quotes can be verified."
+    )
 
 
 def execute_score(
@@ -1922,13 +1926,28 @@ def execute_score(
         run_meta = json.loads(run_meta_path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:
         raise EvalError(f"Invalid JSON in {run_meta_path}: {exc}") from exc
+    if not isinstance(run_meta, dict):
+        raise EvalError(f"Invalid run metadata in {run_meta_path}: root must be a JSON object")
 
     expected_corpus_sha = str(run_meta.get("corpus_sha256", "")).strip()
     if not expected_corpus_sha:
         raise EvalError("run metadata.json missing corpus_sha256")
 
+    expected_pred_sha = run_meta.get("predictions_sha256")
+    if not isinstance(expected_pred_sha, str) or not expected_pred_sha.strip():
+        raise EvalError(
+            f"run metadata.json ({run_meta_path}) missing required 'predictions_sha256'; "
+            "refusing to score unverified predictions.jsonl"
+        )
+    pred_sha = sha256_file(pred_path)
+    if pred_sha != expected_pred_sha.strip():
+        raise EvalError(
+            f"predictions.jsonl SHA-256 mismatch: metadata records {expected_pred_sha.strip()}, "
+            f"actual file is {pred_sha}"
+        )
+
     corpus = _resolve_corpus_for_score(run_meta, corpus_path)
-    if corpus is not None and corpus.corpus_sha256 != expected_corpus_sha:
+    if corpus.corpus_sha256 != expected_corpus_sha:
         raise EvalError(
             f"Resolved corpus SHA-256 ({corpus.corpus_sha256}) does not match run metadata ({expected_corpus_sha})"
         )
@@ -1937,7 +1956,6 @@ def execute_score(
         qrels_path, expected_corpus_sha256=expected_corpus_sha, corpus=corpus
     )
     pred_rows = read_jsonl(pred_path, "predictions.jsonl")
-    pred_sha = sha256_file(pred_path)
 
     preds_by_key, run_id, methods = _validate_prediction_rows(
         pred_rows,

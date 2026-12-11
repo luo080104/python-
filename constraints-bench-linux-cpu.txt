@@ -1,0 +1,43 @@
+# Exact Linux x86_64 CPU reference constraints for the Dec 25 E1-E5 benchmark
+# (Python 3.12.16; keeps lightweight Dec 18 requirements.txt untouched).
+#
+# Reproducible installation command:
+#   python -m pip install --extra-index-url https://download.pytorch.org/whl/cpu \
+#     -r requirements-bench.txt -c constraints-bench-linux-cpu.txt
+#   python -m pip install --no-deps -e .
+
+torch==2.15.0+cpu
+transformers==5.27.0
+huggingface-hub==2.6.0
+safetensors==0.8.0
+tokenizers==0.23.3
+scikit-learn==1.9.1
+scipy==1.18.1
+numpy==2.5.5
+joblib==1.6.0
+threadpoolctl==3.8.0
+filelock==4.4.1
+fsspec==2026.9.0
+hf-xet==1.8.2
+packaging==26.4
+PyYAML==6.0.4
+regex==2026.12.8
+tqdm==4.70.1
+sympy==1.14.0
+networkx==3.7
+Jinja2==3.1.6
+MarkupSafe==3.0.4
+beautifulsoup4==4.15.0
+lxml==6.2.1
+trafilatura==2.4.0
+requests==2.34.2
+httpx==0.29.0
+fastapi==0.163.2
+starlette==1.10.0
+uvicorn==0.54.0
+pydantic==2.14.3
+python-dotenv==1.2.4
+python-multipart==0.0.34
+pytest==9.2.0
+ruff==0.17.6
+setuptools==84.2.1

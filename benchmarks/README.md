@@ -23,13 +23,17 @@ This directory implements the reproducible, strictly offline E1–E5 retrieval e
 
 ## 2. Locked Dependencies & Offline Model Preparation
 
-Keep `requirements.txt` lightweight for Dec 18 demos. For Dec 25 E1–E5 benchmarking, install CPU-only PyTorch and `requirements-bench.txt`:
+Keep `requirements.txt` lightweight for Dec 18 demos. For Dec 25 E1–E5 benchmarking, install CPU-only PyTorch and `requirements-bench.txt` pinned with the exact Linux CPU reference constraints (`constraints-bench-linux-cpu.txt`, preventing drift in packages such as `scikit-learn` or `huggingface-hub`):
 
 ```bash
-# 1) Install CPU-only PyTorch + locked benchmark dependencies
-python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0
-python -m pip install -r requirements-bench.txt
+# 1) Install CPU-only PyTorch + exact reference constraints (Linux x86_64 CPU, Python 3.12)
+python -m pip install --extra-index-url https://download.pytorch.org/whl/cpu \
+  -r requirements-bench.txt -c constraints-bench-linux-cpu.txt
 python -m pip install --no-deps -e .
+
+# (Fallback for non-Linux platforms where +cpu wheel tags differ: install CPU torch first, then requirements-bench.txt)
+# python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0
+# python -m pip install -r requirements-bench.txt
 
 # 2) Pre-download pinned intfloat/multilingual-e5-small snapshot (online step, once per machine)
 python benchmarks/run_eval.py prepare-model --config benchmarks/config.v1.json
@@ -42,6 +46,8 @@ The model is pinned to HuggingFace revision `614241f622f53c4eeff9890bdc4f31cfecc
 ```
 
 You may override the model location via `--model-dir <path>` or environment variable `SCUT_EVAL_MODEL_DIR`. During `rank`, `HF_HUB_OFFLINE=1`, `TRANSFORMERS_OFFLINE=1`, and `local_files_only=True` are strictly enforced, and `config.json`, `model.safetensors`, `tokenizer.json`, `tokenizer_config.json`, `sentencepiece.bpe.model`, and `special_tokens_map.json` are SHA-256 verified against `benchmarks/config.v1.json`. Missing or corrupted local model files fail immediately with a non-zero exit code.
+
+During `score`, `predictions.jsonl` is verified against `metadata.json["predictions_sha256"]` before any scoring runs, and the frozen corpus MUST be located and verified (automatically via `metadata.json["corpus_path"]` or explicitly via `--corpus <path>` when scoring a run copied across machines). Missing/mismatched digests or unresolvable corpus paths exit non-zero without publishing any score artifacts.
 
 ## 3. Strictly Offline Reproduction Commands
 

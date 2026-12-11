@@ -513,8 +513,16 @@ def test_score_rejects_nan_cross_article_and_incomplete_runs(tmp_path: Path) -> 
     def _make_run(rows_text: str) -> Path:
         rdir = tmp_path / f"run_{abs(hash(rows_text)) % 100000}"
         rdir.mkdir(parents=True, exist_ok=True)
-        (rdir / "predictions.jsonl").write_text(rows_text, encoding="utf-8")
-        run_eval.write_json(rdir / "metadata.json", {"corpus_sha256": csha, "corpus_path": str(corpus_path)})
+        pred_file = rdir / "predictions.jsonl"
+        pred_file.write_text(rows_text, encoding="utf-8")
+        run_eval.write_json(
+            rdir / "metadata.json",
+            {
+                "corpus_sha256": csha,
+                "corpus_path": str(corpus_path),
+                "predictions_sha256": run_eval.sha256_file(pred_file),
+            },
+        )
         return rdir
 
     # 1) NaN score rejected at JSON parse time
@@ -551,8 +559,16 @@ def test_score_rejects_nan_cross_article_and_incomplete_runs(tmp_path: Path) -> 
     ]
     rdir_cross = tmp_path / "run_cross"
     rdir_cross.mkdir()
-    run_eval.write_jsonl(rdir_cross / "predictions.jsonl", cross_rows)
-    run_eval.write_json(rdir_cross / "metadata.json", {"corpus_sha256": csha, "corpus_path": str(corpus_path)})
+    pred_cross = rdir_cross / "predictions.jsonl"
+    run_eval.write_jsonl(pred_cross, cross_rows)
+    run_eval.write_json(
+        rdir_cross / "metadata.json",
+        {
+            "corpus_sha256": csha,
+            "corpus_path": str(corpus_path),
+            "predictions_sha256": run_eval.sha256_file(pred_cross),
+        },
+    )
     with pytest.raises(run_eval.EvalError, match="cross-article"):
         run_eval.execute_score(run_dir=rdir_cross, qrels_path=qrels_path, out_dir=tmp_path / "s2", corpus_path=corpus_path)
 
@@ -561,10 +577,172 @@ def test_score_rejects_nan_cross_article_and_incomplete_runs(tmp_path: Path) -> 
     rdir_inc.mkdir()
     for r in cross_rows:
         r["results"][0]["shown_evidence"] = [{"passage_id": "a01-v1-p1", "quote": "First article text here."}]
-    run_eval.write_jsonl(rdir_inc / "predictions.jsonl", cross_rows[:4])
-    run_eval.write_json(rdir_inc / "metadata.json", {"corpus_sha256": csha, "corpus_path": str(corpus_path)})
+    pred_inc = rdir_inc / "predictions.jsonl"
+    run_eval.write_jsonl(pred_inc, cross_rows[:4])
+    run_eval.write_json(
+        rdir_inc / "metadata.json",
+        {
+            "corpus_sha256": csha,
+            "corpus_path": str(corpus_path),
+            "predictions_sha256": run_eval.sha256_file(pred_inc),
+        },
+    )
     with pytest.raises(run_eval.EvalError, match="Incomplete run"):
         run_eval.execute_score(run_dir=rdir_inc, qrels_path=qrels_path, out_dir=tmp_path / "s3", corpus_path=corpus_path)
+
+
+def test_score_verifies_predictions_sha256_and_supports_cross_machine_copy(tmp_path: Path) -> None:
+    """Regression #1: tampered timing_ms or missing predictions_sha256 fails atomically; intact copied run scores cleanly."""
+    ref_dir = PROJECT_ROOT / "runs/dev"
+    qrels_path = BENCH_DIR / "dev/qrels.jsonl"
+    frozen_corpus = PROJECT_ROOT / "data/samples/corpus_frozen.json"
+
+    # A) Tamper timing_ms in predictions.jsonl while preserving old predictions_sha256
+    tampered_dir = tmp_path / "tampered_timing"
+    tampered_dir.mkdir()
+    rows = [json.loads(line) for line in (ref_dir / "predictions.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
+    meta = json.loads((ref_dir / "metadata.json").read_text(encoding="utf-8"))
+    rows[0]["timing_ms"] = [v + 10000.0 for v in rows[0]["timing_ms"]]
+    run_eval.write_jsonl(tampered_dir / "predictions.jsonl", rows)
+    run_eval.write_json(tampered_dir / "metadata.json", meta)
+
+    tampered_out = tampered_dir / "score"
+    proc_tampered = subprocess.run(
+        [
+            sys.executable,
+            str(BENCH_DIR / "run_eval.py"),
+            "score",
+            "--run",
+            str(tampered_dir),
+            "--qrels",
+            str(qrels_path),
+            "--out",
+            str(tampered_out),
+        ],
+        capture_output=True,
+        text=True,
+    )
+    assert proc_tampered.returncode != 0
+    assert "predictions.jsonl SHA-256 mismatch" in proc_tampered.stderr
+    assert not tampered_out.exists()
+
+    # B) Missing predictions_sha256 in metadata.json
+    missing_sha_dir = tmp_path / "missing_sha"
+    missing_sha_dir.mkdir()
+    (missing_sha_dir / "predictions.jsonl").write_bytes((ref_dir / "predictions.jsonl").read_bytes())
+    meta_no_sha = dict(meta)
+    meta_no_sha.pop("predictions_sha256", None)
+    run_eval.write_json(missing_sha_dir / "metadata.json", meta_no_sha)
+
+    missing_out = missing_sha_dir / "score"
+    proc_missing = subprocess.run(
+        [
+            sys.executable,
+            str(BENCH_DIR / "run_eval.py"),
+            "score",
+            "--run",
+            str(missing_sha_dir),
+            "--qrels",
+            str(qrels_path),
+            "--out",
+            str(missing_out),
+        ],
+        capture_output=True,
+        text=True,
+    )
+    assert proc_missing.returncode != 0
+    assert "predictions_sha256" in proc_missing.stderr
+    assert not missing_out.exists()
+
+    # C) Control: intact cross-machine copy (different dir, stale corpus_path, explicit --corpus) succeeds
+    copied_dir = tmp_path / "copied_cross_machine"
+    copied_dir.mkdir()
+    (copied_dir / "predictions.jsonl").write_bytes((ref_dir / "predictions.jsonl").read_bytes())
+    meta_copied = dict(meta)
+    meta_copied["corpus_path"] = "/nonexistent/other-machine/corpus_frozen.json"
+    run_eval.write_json(copied_dir / "metadata.json", meta_copied)
+
+    copied_out = copied_dir / "score"
+    proc_ok = subprocess.run(
+        [
+            sys.executable,
+            str(BENCH_DIR / "run_eval.py"),
+            "score",
+            "--run",
+            str(copied_dir),
+            "--qrels",
+            str(qrels_path),
+            "--corpus",
+            str(frozen_corpus),
+            "--out",
+            str(copied_out),
+        ],
+        capture_output=True,
+        text=True,
+    )
+    assert proc_ok.returncode == 0, proc_ok.stderr
+    assert (copied_out / "summary.json").is_file()
+    assert (copied_out / "scores.jsonl").read_text(encoding="utf-8") == (ref_dir / "score/scores.jsonl").read_text(encoding="utf-8")
+
+
+def test_score_requires_resolvable_corpus_and_validates_explicit_corpus(tmp_path: Path) -> None:
+    """Regression #2: missing corpus_path fails with --corpus hint and publishes nothing; explicit --corpus catches non-verbatim quote."""
+    ref_dir = PROJECT_ROOT / "runs/dev"
+    qrels_path = BENCH_DIR / "dev/qrels.jsonl"
+    frozen_corpus = PROJECT_ROOT / "data/samples/corpus_frozen.json"
+
+    bad_dir = tmp_path / "unresolved_corpus"
+    bad_dir.mkdir()
+    rows = [json.loads(line) for line in (ref_dir / "predictions.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
+    meta = json.loads((ref_dir / "metadata.json").read_text(encoding="utf-8"))
+    meta["corpus_path"] = str(bad_dir / "absent-corpus.json")
+    rows[0]["results"][0]["shown_evidence"][0]["quote"] = "Independent reviewer non-source placeholder."
+    pred_file = bad_dir / "predictions.jsonl"
+    run_eval.write_jsonl(pred_file, rows)
+    meta["predictions_sha256"] = run_eval.sha256_file(pred_file)
+    run_eval.write_json(bad_dir / "metadata.json", meta)
+
+    out_unresolved = bad_dir / "score_unresolved"
+    proc_unresolved = subprocess.run(
+        [
+            sys.executable,
+            str(BENCH_DIR / "run_eval.py"),
+            "score",
+            "--run",
+            str(bad_dir),
+            "--qrels",
+            str(qrels_path),
+            "--out",
+            str(out_unresolved),
+        ],
+        capture_output=True,
+        text=True,
+    )
+    assert proc_unresolved.returncode != 0
+    assert "--corpus" in proc_unresolved.stderr
+    assert not out_unresolved.exists()
+
+    out_explicit = bad_dir / "score_explicit"
+    proc_explicit = subprocess.run(
+        [
+            sys.executable,
+            str(BENCH_DIR / "run_eval.py"),
+            "score",
+            "--run",
+            str(bad_dir),
+            "--qrels",
+            str(qrels_path),
+            "--corpus",
+            str(frozen_corpus),
+            "--out",
+            str(out_explicit),
+        ],
+        capture_output=True,
+        text=True,
+    )
+    assert proc_explicit.returncode != 0
+    assert "not verbatim" in proc_explicit.stderr
+    assert not out_explicit.exists()
 
 
 def test_real_frozen_json_and_sqlite_corpus_verify_identically() -> None:
