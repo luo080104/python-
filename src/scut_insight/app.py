@@ -164,6 +164,16 @@ def create_app(
         if not art:
             raise HTTPException(status_code=404, detail="Article not found")
         snap = store.get_raw_snapshot(article_id)
+        if not snap and (sample := store.get_source_sample(article_id, art.content_hash)):
+            return {
+                **sample,
+                "article_id": art.article_id,
+                "title": art.title,
+                "publication_date": art.publication_date,
+                "publication_date_raw": art.publication_date_raw,
+                "source_url": art.source_url,
+                "passages": [p.to_api_dict() for p in art.passages],
+            }
         raw_html = snap["raw_html"] if snap else ""
         # The official template may have tens of kilobytes of navigation before
         # the first paragraph. Keep offsets relative to the unmodified snapshot.

@@ -268,7 +268,7 @@ def test_read_only_blocks_import_and_live_inference(tmp_path, monkeypatch):
     client = TestClient(app)
     assert client.get("/api/corpus").json()["read_only"]
     status = client.get("/api/status").json()
-    assert status["app_version"] == "2.0.0" and not status["llm_available"]
+    assert status["app_version"] == "2.1.0" and not status["llm_available"]
     assert client.post("/api/import", files={"files": ("test.html", b"hello")}).status_code in {404, 405}
     assert client.get("/api/import/id/events").status_code == 404
     assert client.post("/api/ask", json={"q": "UNU"}).json()["status"] == "missing_api_key"

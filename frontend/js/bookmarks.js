@@ -35,7 +35,7 @@ function readBookmarks() {
     const own = localStorage.getItem(current);
     const previous = localStorage.getItem(recent);
     const fallback = previous?.startsWith(prefix) ? previous : prefix+'scut-2026-12-10-v2';
-    const carry = own === null && !DEMO && corpusVersion().startsWith('local-');
+    const carry = own === null && !DEMO && /^(local|live)-/.test(corpusVersion());
     const raw = own ?? (carry ? localStorage.getItem(fallback) : null);
     const data = JSON.parse(raw || '[]');
     for (const item of Array.isArray(data) ? data : []) {

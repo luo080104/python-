@@ -351,6 +351,17 @@ class CorpusStore:
             return None
         return {"raw_html": row["raw_html"], "saved_at": row["saved_at"]}
 
+    def get_source_sample(self, article_id: str, content_hash: str) -> dict | None:
+        """Live feed databases include the original excerpt, not an invented full page."""
+        with self._connect() as conn:
+            if not conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='source_samples'"
+            ).fetchone():
+                return None
+            row=conn.execute("SELECT sample FROM source_samples WHERE article_id=? AND content_hash=?",
+                             (article_id,content_hash)).fetchone()
+            return json.loads(row["sample"]) if row else None
+
     def get_manifest_by_version(self, corpus_version: str) -> dict[str, Any] | None:
         with self._connect() as conn:
             row = conn.execute(

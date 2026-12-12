@@ -1,3 +1,4 @@
+import { yearsOf, yearChoice } from './archive-tools.js';
 // 主题星图（参考 ①）。
 // 全景：中心核 = 语料，第一圈 = 主类别，第二圈 = 关键词；每条连线背后都是一组可回查的文章 id。
 // 选中节点后：镜头从全景沿选中连线推进到节点 → 节点滑到左侧成为锚点 → 相关报道沿曲线扇出 →
@@ -38,7 +39,7 @@ export class Atlas {
     const article = this.level === 'article' ? this.curArticle : null;
     const card = article || this.chips?.find(c => c === document.activeElement)?.dataset.id
       || this.chips?.[0]?.dataset.id;
-    this.build(this.articles, true);
+    this.build(this.source, true);
     if (nodeId) {
       this.focus(nodeId, card);
       if (article) this.openArticle(article);
@@ -52,7 +53,21 @@ export class Atlas {
    */
   build(articles, keepLit = false) {
     if (this.level !== 'overview') this.reset();
+    this.source=articles;
+    const years=yearsOf(articles);
+    if(!years.includes(this.year)) this.year='';
+    const picker=document.getElementById('topicYears');
+    picker.replaceChildren();
+    if(years.length>1){
+      picker.append(yearChoice(years,this.year,value=>{
+        this.year=value;
+        this.build(this.source,true);
+        picker.firstChild.focus({preventScroll:true});
+      }));
+    }
+    articles=articles.filter(a=>!this.year||a.publication_date?.startsWith(this.year));
     this.articles = articles;
+    this.byId = new Map(articles.map(a=>[a.article_id,a]));
     const W = this.W = this.svg.clientWidth, H = this.H = this.svg.clientHeight;
     const cx = W / 2, cy = H / 2;
     const R2 = Math.min(W * .36, H * .40);
@@ -75,6 +90,12 @@ export class Atlas {
     for (const a of articles) for (const k of a.keywords || []) {
       if (!kw.has(k)) kw.set(k, []);
       kw.get(k).push(a);
+    }
+    // The outer ring is a frequency overview. Every report remains available
+    // under its primary topic, even if a rare word is outside this ring.
+    if(kw.size>28){
+      const entries=[...kw].sort((a,b)=>b[1].length-a[1].length || a[0].localeCompare(b[0]));
+      for(const [word] of entries.slice(28)) kw.delete(word);
     }
     const byTopic = {};
     for (const [k, arts] of kw) {
@@ -350,7 +371,7 @@ export class Atlas {
   async fanOut(n, page = 0, entering = false, resumeId = null) {
     if (this.level === 'article') this.closeArticle();
     const generation = ++this.fanGeneration;
-    const allArts = n.ids.map(id => this.articles.find(a => a.article_id === id)).filter(Boolean)
+    const allArts = n.ids.map(id => this.byId.get(id)).filter(Boolean)
       .sort((a, b) => String(b.publication_date || '').localeCompare(String(a.publication_date || '')));
     const compact = this.compact;
     const pageSize = compact ? 4 : Math.max(3, Math.min(7, Math.floor((this.H - 130) / 82)));

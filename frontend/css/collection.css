@@ -303,3 +303,25 @@ html[data-motion=reduce] :is(.river-cursor,.river path,.wire g,.dual-ranks butto
   color:#294932;box-shadow:0 3px 8px #152a2340;clip-path:polygon(0 0,100% 0,100% 100%,51% 82%,0 100%)
 }
 #atlas .first-light circle {transform-box:fill-box;transform-origin:center}
+
+/* All dates on the site refer to publication, not the event in the text. */
+.result-pages {min-width:0}
+.result-pages .list,.month-results .timeline {scroll-margin-top:calc(var(--head) + 14px)}
+.archive-pages {display:flex;align-items:center;justify-content:center;gap:clamp(6px,2vw,18px);
+  padding-block:18px;font-size:14px;font-variant-numeric:tabular-nums}
+.archive-pages button,.year-filter {min-height:42px;padding:7px 14px;border:1px solid #779989;
+  background:#152e27;color:#f9f7e9;border-radius:22px;font-size:14px;cursor:pointer}
+.archive-pages button:disabled {background:none;opacity:.58;color:inherit;cursor:default}
+.archive-pages button:enabled:hover {background:#305647}
+#topicYears {margin-left:auto}
+#topicYears:empty {display:none}
+.lake-caption .year-filter {margin:0 9px 0 0;background:#fffef6e6;color:#153a31;border-color:#68a090}
+.year-filter {max-width:100%;padding-inline:12px}
+@media(max-width:760px){
+ .atlas-head:has(#topicYears select) {display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:3px}
+ .atlas-head:has(#topicYears select) h2 {font-size:clamp(22px,6.8vw,32px)}
+ #topicYears {grid-area:1/2}
+ .atlas-head p {grid-column:1/-1}
+ .year-filter {min-height:44px;padding-inline:8px}
+ .archive-pages button {padding-inline:9px;min-height:44px}
+}

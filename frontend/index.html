@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- 接真实后端时在 content 填 API 根地址，例如 /api；加 ?demo=1 可切回演示数据 -->
 <meta name="scut-api" content="/api">
-<title>SCUT Insight 2.0 · 华工英文新闻检索与证据阅读</title>
+<title>SCUT Insight 2.1 · 华工英文新闻检索与证据阅读</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/edition.css">
@@ -72,7 +72,7 @@
       </div>
       <div id="askBox" class="ask"></div>
       <div class="cols">
-        <ol id="list" class="list"></ol>
+        <div class="result-pages"><ol id="list" class="list"></ol></div>
         <aside id="readerPane" class="reader-pane" aria-label="证据阅读"></aside>
       </div>
     </section>
@@ -83,7 +83,7 @@
   </section>
 
   <section id="v-atlas" class="view atlas-page" hidden>
-    <header class="atlas-head"><h2>按主题找新闻</h2><p>点一颗星，查看相关报道。</p></header>
+    <header class="atlas-head"><h2>按主题找新闻</h2><p>点一颗星，查看相关报道。</p><div id="topicYears"></div></header>
     <div class="stage" id="stage">
       <canvas id="stars" aria-hidden="true"></canvas>
       <svg id="atlas" role="group" aria-label="按主题找新闻，选择主题或关键词查看相关报道"></svg>

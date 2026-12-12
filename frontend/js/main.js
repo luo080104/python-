@@ -1,3 +1,4 @@
+import { yearsOf, yearChoice, paginate } from './archive-tools.js';
 import { intaglio } from './scene-studies.js';
 import { stopCollectionMotion, lightAtlas } from './collection-motion.js';
 // 入口：启动加载、共享查询上下文、检索结果、视图切换与键盘操作。
@@ -310,18 +311,25 @@ function renderResults() {
   const f = $('filters');
   const focused = f.contains(document.activeElement) ? document.activeElement : null;
   const months = [...new Set(api.articles().map(a => a.publication_date?.slice(0,7)).filter(Boolean))].sort().reverse();
+  const years=yearsOf(api.articles());
+  const selectedYear=state.month?.slice(0,4)||'';
+  const year=yearChoice(years,selectedYear,value=>{
+    state.month=value||null;
+    runSearch({scroll:false});
+  });
   const month = h('select', {class:'chip month-filter','aria-label':'按报道发布日期筛选月份',
-    onchange: e => { state.month = e.target.value || null; runSearch({scroll:false}); }},
-    h('option',{value:''}, '全部月份'), months.map(m => h('option',{value:m}, m)));
-  month.value = state.month || '';
+    onchange: e => { state.month = e.target.value || selectedYear || null; runSearch({scroll:false}); }},
+    h('option',{value:''}, '全部月份'), months.filter(m=>m.startsWith(selectedYear)).map(m => h('option',{value:m}, m)));
+  month.value = state.month?.length===7 ? state.month : '';
   f.replaceChildren(
     ...[null, ...TOPICS].map(t => h('button', { class: 'chip', 'aria-pressed': String(state.topic === t), onclick: () => { state.topic = t; runSearch({ scroll: false }); } }, t || '全部类别')),
-    month);
-  if (focused) (focused.tagName === 'SELECT' ? month : f.querySelector('[aria-pressed=true]'))?.focus({preventScroll:true});
+    ...(years.length>1 ? [year,month] : [month]));
+  if (focused) (focused.classList.contains('year-filter') ? year : focused.tagName === 'SELECT' ? month : f.querySelector('[aria-pressed=true]'))?.focus({preventScroll:true});
 
   $('askBox').replaceChildren(res.results.length ? h('button', { class: 'secondary', onclick: e => runAsk(e.currentTarget) }, api.readOnly() ? '汇总相关原句' : '归纳回答 · 每条结论附原句') : '');
 
   const list = $('list');
+  list.nextElementSibling?.remove();
   if (!res.results.length) {
     paneReader.renderEmpty();
     const arts = api.articles();
@@ -333,7 +341,9 @@ function renderResults() {
         ...EXAMPLES.slice(0, 3).map(x => h('button', { class: 'chip', onclick: () => goSearch(x) }, x)))));
     return;
   }
-  list.replaceChildren(...res.results.map(r => {
+  state.revealResult=paginate(list,res.results,(rows,page)=>{
+    list.start=page*10+1;
+    list.replaceChildren(...rows.map(r => {
     const a = api.article(r.article_id);
     const best = a.passages.find(p => p.passage_id === r.best);
     const quote = best && (excerptRange(best, r.excerpt) ? r.excerpt.text : best.text);
@@ -351,7 +361,8 @@ function renderResults() {
           h('span', {}, '官网原文 ↗'), h('span', {class:'result-url'}, a.source_url))
         : h('span', {class:'result-source'}, '演示数据 · 无官网链接'));
   }));
-  select(state.sel, false);
+    select(rows[0].article_id, false);
+  });
 }
 
 /**
@@ -495,6 +506,7 @@ function renderError(err) {
   $('askBox').replaceChildren();
   $('filters').replaceChildren();
   paneReader.renderEmpty();
+  $('list').nextElementSibling?.remove();
   $('list').replaceChildren(h('li', { class: 'empty' }, h('h3', {}, '请求没有完成'), h('p', {}, '检查后端是否启动，或稍后重试。已收录数据不受影响。')));
 }
 
@@ -553,9 +565,10 @@ addEventListener('keydown', e => {
     atlas.drawLink();
     return;
   }
-  if (state.view === 'search' && state.res?.results.length && (e.key === 'j' || e.key === 'k')) {
+  if (state.view === 'search' && !drawer.isOpen() && state.res?.results.length && (e.key === 'j' || e.key === 'k')) {
     const ids = state.res.results.map(r => r.article_id);
     const i = Math.max(0, Math.min(ids.length - 1, ids.indexOf(state.sel) + (e.key === 'j' ? 1 : -1)));
+    state.revealResult?.(i);
     select(ids[i], false);
     document.querySelector(`#list .res[data-id="${ids[i]}"]`)?.focus();
   }

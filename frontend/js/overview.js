@@ -1,3 +1,4 @@
+import { yearsOf, yearChoice, paginate } from './archive-tools.js';
 import { lakeLight } from './scene-studies.js';
 import { dockBoat } from './collection-motion.js';
 // 总览（参考 ③）：网格大字给出语料篇数、覆盖期、类别与缺失；月度柱图共享基线并写清分母；
@@ -25,8 +26,27 @@ export class Overview {
   }
 
   /** 全量重绘（启动、导入新文章后）。 */
+  articles(){
+    return api.articles().filter(a=>!this.year || a.publication_date?.startsWith(this.year));
+  }
+
   render() {
-    const arts = api.articles();
+    const years=yearsOf(api.articles());
+    this.year=years.length>1 ? (years.includes(this.year)?this.year:years[0]) : '';
+    const caption=this.root.querySelector('.lake-caption');
+    caption.querySelector('.year-filter')?.remove();
+    if(this.year){
+      const picker=yearChoice(years,this.year,value=>{
+        this.year=value;
+        this.month=null;
+        this.heights=null;
+        this.dotX=null;
+        this.render();
+        caption.querySelector('.year-filter').focus({preventScroll:true});
+      },false);
+      caption.querySelector('h2').after(picker);
+    }
+    const arts = this.articles();
     const dated = arts.filter(a => a.publication_date).map(a => a.publication_date).sort();
     // 月份范围：从最早到最晚发布月，中间无报道的月份也保留，保证横轴连续
     const months = [];
@@ -71,7 +91,7 @@ export class Overview {
     const cell = (v, unit, k, d) => h('div', { class: 'num' }, h('div', { class: 'v' }, v, unit && h('small', {}, unit)), h('p', { class: 'k' }, k), h('p', { class: 'd' }, d));
     const n = x => h('span', { dataset: { n: x } }, String(x));
     this.root.querySelector('#ovNumbers').replaceChildren(
-      cell(n(arts.length), '篇', '已收录文章', api.DEMO ? '演示数据，非真实官网新闻' : '当前语料版本'),
+      cell(n(arts.length), '篇', '已收录文章', api.DEMO ? '演示数据，非真实官网新闻' : this.year?this.year+' 年':'当前语料版本'),
       cell(h('span', { style: 'font-size:.62em' }, rangeLabel), '', '覆盖期', '最早至最新发布日期'),
       cell(n(new Set(arts.map(a => a.topic)).size), '类', '主类别', '每篇只归入一个主类别'),
       cell(n(missing), '篇', '缺发布日期', '不计入月度分布'));
@@ -84,7 +104,7 @@ export class Overview {
       fig.replaceChildren(h('h3', {}, '每月发文数'), h('p', { class: 'note' }, '当前语料缺少有效发布日期，无法绘制月度分布。'));
       return;
     }
-    const arts = api.articles().filter(a => a.publication_date);
+    const arts = this.articles().filter(a => a.publication_date);
     const all = this.months.map(m => arts.filter(a => a.publication_date.startsWith(m)).length);
     const cur = this.months.map(m => arts.filter(a => a.publication_date.startsWith(m) && (!this.topic || a.topic === this.topic)).length);
     const max = Math.max(...all, 1);
@@ -143,14 +163,14 @@ export class Overview {
 
 
     const dated = cur.reduce((a, b) => a + b, 0);
-    const missing = api.articles().filter(a => !a.publication_date && (!this.topic || a.topic === this.topic)).length;
+    const missing = this.articles().filter(a => !a.publication_date && (!this.topic || a.topic === this.topic)).length;
     fig.replaceChildren(h('h3', {}, `每月发文数${this.topic ? ` · ${this.topic}` : ''}`), s,
       h('p', { class: 'note' }, `分母：${dated} 篇有发布日期${this.topic ? `（${this.topic}）` : ''}；${missing} 篇缺日期未计入。纵轴刻度固定为全部类别时的最大值，便于筛选前后比较。点击柱子选择月份。`));
   }
 
   /** 类别分布：互斥主类别，横向条形，标注 n / N。 */
   topicsPanel() {
-    const arts = api.articles();
+    const arts = this.articles();
     const N = arts.length;
     const fig = this.root.querySelector('#ovTopics');
     fig.replaceChildren(h('h3', {}, '主类别分布'),
@@ -159,7 +179,7 @@ export class Overview {
         return h('button', { class: 'hbar', style: `--c:${t ? TOPIC_COLOR[t] : 'var(--on-dark-3)'}`, 'aria-pressed': String(this.topic === t), onclick: () => this.pickTopic(t) },
           h('span', {}, t || '全部'), h('span', { class: 'track' }, h('i', { style: `width:${100 * n / N}%` })), h('span', { class: 'n' }, `${n}/${N}`));
       }),
-      h('p', { class: 'note' }, `分母：全部 ${N} 篇。每篇一个主类别，四类之和等于总数。点选类别可同时筛选月份统计与报道列表。`));
+      h('p', { class: 'note' }, `分母：${this.year?this.year+' 年':'全部'} ${N} 篇。每篇一个主类别，四类之和等于总数。点选类别可同时筛选月份统计与报道列表。`));
   }
 
   /**
@@ -197,10 +217,10 @@ export class Overview {
   /** 与当前月份、类别同步的报道时间线；标题行吸顶，滚动时始终知道在看哪一组。 */
   list() {
     this.colorBands?.(this.month,this.topic);
-    const arts = api.articles()
+    const arts = this.articles()
       .filter(a => (!this.topic || a.topic === this.topic) && (!this.month || (a.publication_date || '').startsWith(this.month)))
       .sort((a, b) => String(b.publication_date).localeCompare(String(a.publication_date)));
-    const label = [this.month, this.topic].filter(Boolean).join(' · ') || '全部报道';
+    const label = [this.month, this.topic].filter(Boolean).join(' · ') || (this.year?this.year+' 年报道':'全部报道');
     const box = this.root.querySelector('#ovList');
     // Keep the shelf mounted while results change. Its scroll position, focus
     // and partially folded leaves survive a second press on a small screen.
@@ -239,10 +259,17 @@ export class Overview {
       h('div', { class: 'ovhead' }, h('h3', {}, `${label} · ${arts.length} 篇`),
         (this.month || this.topic) && h('button', { class: 'secondary', onclick: () => { this.month = null; this.topic = null; this.chart(); this.topicsPanel(); this.list(); } }, '清除选择')),
       arts.length
-        ? h('ol', { class: 'timeline' }, arts.map(a => h('li', { style: `--c:${TOPIC_COLOR[a.topic]}` },
+        ? h('ol', {class:'timeline'})
+        : h('p', { class: 'note' }, '这个组合下没有报道。'));
+    if(arts.length){
+      const timeline=this.monthResults.querySelector('.timeline');
+      paginate(timeline,arts,(rows,page)=>{
+        timeline.start=page*12+1;
+        timeline.replaceChildren(...rows.map(a => h('li', {style:'--c:'+TOPIC_COLOR[a.topic]},
           h('button', { onclick: () => this.ctx.openArticle(a.article_id, { note: 'browse' }) },
             h('span', { class: 'dt' }, fmtDate(a.publication_date)),
-            h('span', {}, h('span', { class: 'tt' }, a.title), h('span', { class: 'q' }, `“${a.passages[0]?.text || ''}”`))))))
-        : h('p', { class: 'note' }, '这个组合下没有报道。'));
+            h('span', {}, h('span', { class: 'tt' }, a.title), h('span', { class: 'q' }, `“${a.passages[0]?.text || ''}”`))))));
+      },12);
+    }
   }
 }
