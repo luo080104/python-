@@ -1,0 +1,45 @@
+{
+  "source": "https://www.scut.edu.cn/en/Newsw/list.htm",
+  "snapshot": "2026-12-10T13:41:05.630466+00:00",
+  "articles": 60,
+  "passages": 195,
+  "corpus_sha256": "9c5ca3460d7c4b51fbe203d63d024189d9b7412d3741d857903ac1c855f6b6e9",
+  "detail": "https://www.scut.edu.cn/en/2026/0709/c640a60310/page.htm",
+  "list_date": "六月 29, 2026",
+  "published": "2026-06-29",
+  "html_characters": 76916,
+  "cleaning": {
+    "bs4": {
+      "paragraphs": 4,
+      "chars": 2170,
+      "footer_leak_lines": 0
+    },
+    "trafilatura": {
+      "lines": 10,
+      "chars": 2465,
+      "footer_leak_lines": 6
+    }
+  },
+  "searches": [
+    {
+      "query": "Confucius Institute in Bari",
+      "articles": 8,
+      "rank": 1,
+      "article_id": "c640a60310",
+      "passage_id": "c640a60310-v1-p4",
+      "start": 0,
+      "end": 192,
+      "text": "It is reported that the Confucius Institute in Bari will be the third overseas Confucius Institute co-established by SCUT, following earlier branches in Lancaster, UK, and Ingolstadt, Germany."
+    },
+    {
+      "query": "Which universities established the Confucius Institute in Bari, and in which month was its inauguration scheduled?",
+      "articles": 26,
+      "rank": 1,
+      "article_id": "c640a60310",
+      "passage_id": "c640a60310-v1-p1",
+      "start": 0,
+      "end": 284,
+      "text": "On June 17, the municipal government of Bari held a press conference announcing that the Confucius Institute in Bari—jointly established by South China University of Technology (SCUT) and the Polytechnic University of Bari (POLIBA)—is scheduled to be inaugurated in October this year."
+    }
+  ]
+}

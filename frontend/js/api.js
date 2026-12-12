@@ -71,6 +71,8 @@ export async function loadCorpus(onProgress) {
 export const articles = () => corpus.articles;
 
 /** @returns {string} 当前语料版本号 */
+export const readOnly = () => Boolean(corpus?.read_only);
+export const corpusHash = () => corpus?.corpus_sha256;
 export const corpusVersion = () => corpus?.corpus_version || '';
 
 /**
@@ -95,7 +97,7 @@ export function findPassage(pid) {
 
 /**
  * 检索。返回结构见 engine.js 中 DemoEngine.search 的说明；真实后端须返回同一结构。
- * @param {{q:string, topic?:string|null, month?:string|null, title_weight?:number}} req 查询条件
+ * @param {{q:string, topic?:string|null, month?:string|null, title_weight?:number, method?:"bm25"|"tfidf"}} req 查询条件
  * @returns {Promise<object>} 检索响应
  */
 export async function search(req) {
@@ -126,6 +128,11 @@ export async function ask(req) {
   const r = engine.search(req);
   const evidence = r.results.slice(0, 3).filter(x => x.best).map(x => ({ article_id: x.article_id, passage_id: x.best }));
   return { status: evidence.length ? 'missing_api_key' : 'insufficient_evidence', claims: [], evidence };
+}
+
+export async function labReport() {
+  if (DEMO) return { available: false };
+  return fetchJSON(`${API}/lab/report`, () => {});
 }
 
 /**
@@ -190,12 +197,33 @@ async function importReal(files, onEvent) {
   const { batch_id } = await res.json();
   return new Promise((resolve, reject) => {
     const es = new EventSource(`${API}/import/${batch_id}/events`);
+    // The server replays this job from its first event after a reconnect.
+    // Listen on the same batch and apply each file stage exactly once.
+    const seen = new Set();
+    let disconnectTimer;
+    function stop() { clearTimeout(disconnectTimer); es.close(); }
+    function interrupted() {
+      stop();
+      reject(new Error(`无法继续读取批次 ${batch_id} 的进度。请先在资料室核对已入库的文章。`));
+    }
     es.onmessage = m => {
       const e = JSON.parse(m.data);
-      if (e.stage !== 'done') { onEvent(e); return; }
-      es.close();
+      if (e.stage !== 'done') {
+        const key = e.index + '/' + e.stage;
+        if (!seen.has(key)) {
+          clearTimeout(disconnectTimer);
+          disconnectTimer = undefined;
+          seen.add(key);
+          onEvent(e);
+        }
+        return;
+      }
+      stop();
       fetchJSON(`${API}/corpus`, () => {}).then(c => { corpus = c; resolve(e.summary); }, reject);
     };
-    es.onerror = () => { es.close(); reject(new Error('导入进度连接中断，请重试')); };
+    es.onerror = () => {
+      if (es.readyState === EventSource.CLOSED) { interrupted(); return; }
+      if (!disconnectTimer) disconnectTimer = setTimeout(interrupted, 30000);
+    };
   });
 }

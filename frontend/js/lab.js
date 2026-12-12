@@ -1,8 +1,11 @@
+import { duet } from './scene-studies.js';
 // 实验台（参考 ②）：一枚滚花旋钮调节标题权重 w，紧邻的排名表实时重排；
 // 旋钮待机时沉入，悬停／聚焦时升起，拖动时略压下并亮起红色弧线作短反馈；松手后说明哪篇从第几升到第几。
 // 若后端定版只支持离散算法（如 BM25 / 语义 / 混合），把旋钮换成分段选择器，排名表与说明保持不变。
 
-import { h, svg } from './util.js';
+import { h, svg, motionOK } from './util.js';
+import { signal } from '../studio/art.js';
+import { RankCompare } from './rank-compare.js';
 import * as api from './api.js';
 
 const SAMPLES = ['international cooperation', 'research achievements', 'artificial intelligence', 'engineering education', 'marine nitrogen'];
@@ -17,6 +20,7 @@ export class Lab {
     this.root = root;
     this.ctx = ctx;
     this.q = null;
+    this.method = 'bm25';
     this.built = false;
   }
 
@@ -28,13 +32,46 @@ export class Lab {
     this.sel.replaceChildren(...qs.map(q => h('option', { value: q, selected: q === this.q }, q)));
     this.setValue(Math.round(this.ctx.state.w * 100), false);
     this.base = null;
+    clearTimeout(this.kt);
+    this.finishPending = false;
+    this.summary.textContent = '';
     this.update();
+    duet(document.querySelector('.lab-signal'));
   }
 
   /** 搭建旋钮、刻度、排名表与实验结果区。 */
   build() {
     this.built = true;
+    signal(document.querySelector('.lab-signal canvas'));
+    const shortcut = document.getElementById('traceRanks');
+    shortcut.hidden = api.DEMO;
+    shortcut.onclick = () => {
+      this.compare.lines = true;
+      this.compare.jump = true;
+      if (!this.compare.el.open) this.compare.el.open = true;
+      else this.compare.refresh();
+      const summary = this.compare.el.querySelector('summary');
+      summary.focus({preventScroll:true});
+    };
     this.sel = h('select', { id: 'labQ', onchange: e => { this.q = e.target.value; this.base = null; this.summary.textContent = ''; this.update(); } });
+    const methods = h('div', {class:'rank-method', role:'group', 'aria-label':'实验台检索方法'});
+    for (const [value,label] of [['bm25','BM25'],['tfidf','TF-IDF']]) {
+      const button = h('button', {type:'button', 'aria-pressed':String(value === this.method),
+        onclick: () => {
+          if (value === this.method && this.rows?.length) return;
+          clearTimeout(this.kt);
+          this.base = null;
+          this.begin();
+          this.method = value;
+          duet(document.querySelector('.lab-signal'));
+          for (const choice of methods.children) choice.setAttribute('aria-pressed', String(choice === button));
+          this.finishPending = true;
+          this.update();
+        }}, label);
+      methods.append(button);
+    }
+    this.formula = h('p', {class:'formula'});
+    this.methodLabel = h('span', {class:'rank-active'});
     const scale = svg('svg', { class: 'scale', viewBox: '0 0 230 230' });
     this.ticks = [];
     for (let i = 0; i <= 40; i++) {
@@ -55,29 +92,36 @@ export class Lab {
     this.read = h('span', {}, '30');
     this.knob = h('div', { class: 'knob', tabindex: 0, role: 'slider', 'aria-label': '标题权重', 'aria-valuemin': 0, 'aria-valuemax': 100 },
       h('div', { class: 'well' }), h('div', { class: 'side' }), h('div', { class: 'cap' }, h('div', { class: 'rot' }, h('div', { class: 'ind' }))),
-      h('div', { class: 'read' }, h('small', {}, 'TITLE W'), this.read));
+      h('div', { class: 'read' }, h('small', {}, '标题权重'), this.read));
     this.dial = h('div', { class: 'dial' }, scale, this.knob);
     this.bindKnob();
 
+    if (!api.DEMO) this.compare = new RankCompare(this.ctx);
+    this.report = h('p', { class: 'lab-report', 'aria-live':'polite' });
     this.tbody = h('tbody');
     this.summary = h('p', { class: 'summary', 'aria-live': 'polite' });
     this.root.replaceChildren(
       h('div', { class: 'panel knob-panel' },
-        h('label', { for: 'labQ' }, '同一个查询'), this.sel, this.dial,
-        h('p', { class: 'formula' }, 'score = (1−w)·正文 + w·标题'),
-        h('p', { class: 'knob-help' }, '拖动旋钮，或聚焦后用 ←/→（Shift 步长 10）、Home/End 调节。检索页同步使用这个权重。')),
+        h('label', { for: 'labQ' }, '选择搜索词'), this.sel, !api.DEMO && methods, this.dial,
+        this.formula,
+        h('p', { class: 'knob-help' }, '拖动旋钮，或聚焦后用 ←/→（Shift 步长 10）、Home/End 调节。“搜新闻”也会使用这个设置。')),
       h('div', {},
         h('div', { class: 'panel' },
-          h('h3', {}, '排名（前 8 篇）'),
+          h('h3', {}, '排名（前 8 篇）', this.methodLabel),
           h('table', { class: 'rank' }, h('thead', {}, h('tr', {}, h('th', {}, '排名'), h('th', {}, '变化'), h('th', {}, '文章'), h('th', {}, '归一化分'))), this.tbody),
-          h('div', { class: 'legend' }, h('span', {}, h('i', { style: 'background:#5f9f88' }), '正文最佳原句 BM25'), h('span', {}, h('i', { style: 'background:var(--gold)' }), '标题 BM25')),
-          this.summary),
+          h('div', { class: 'legend' }, h('span', {}, h('i', { style: 'background:#5f9f88' }), '最佳正文段落'), h('span', {}, h('i', { style: 'background:var(--gold)' }), '标题')),
+          this.summary, this.compare?.el),
         h('div', { class: 'panel', style: 'margin-top:20px' },
+          !api.DEMO && h('p', {class:'method-note'}, 'BM25 考虑词频和篇幅，TF-IDF 比较词向量的余弦相似度。切换方法只影响本页，首页使用 BM25。'),
           h('h3', {}, '独立实验结果'),
-          h('p', { class: 'note', style: 'font-size:13px;color:var(--on-dark-2)' },
-            api.DEMO
-              ? '演示模式不显示任何指标数字。接入后，这里并排展示冻结留出集上各方法的 Hit@3（命中数／总数）、nDCG@5、“文章找对、引文找错”计数、无答案查询表现与 P50/P95 延迟，以及逐查询排名差异。'
-              : '读取后端 /lab/report 的实验输出。'))));
+          this.report)));
+    api.labReport().then(report => {
+      this.report.textContent = report.available === false
+        ? '独立留出集尚未发布结果。上方为当前查询的实时排名。'
+        : '已发布的独立评测结果';
+      if (report.available !== false) this.report.append(h('pre', {}, JSON.stringify(report, null, 2)));
+    }).catch(() => { this.report.textContent = '暂时无法读取独立评测报告。'; });
+
   }
 
   /** 绑定旋钮的指针与键盘操作。 */
@@ -86,20 +130,25 @@ export class Lab {
     /** 指针位置换算为 0–100。 @param {PointerEvent} e 事件 */
     const fromPointer = e => {
       const r = this.dial.getBoundingClientRect();
+      // Ignore tiny motions in the spindle centre, where the angle is undefined.
+      if (Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)<11) return this.v;
       let a = Math.atan2(e.clientX - (r.left + r.width / 2), -(e.clientY - (r.top + r.height / 2))) * 180 / Math.PI;
       a = Math.max(A0, Math.min(A1, a));
       return Math.round((a - A0) / (A1 - A0) * 100);
     };
     k.addEventListener('pointerdown', e => {
+      if (!e.isPrimary || e.button !== 0) return;
+      clearTimeout(this.kt);
       k.setPointerCapture(e.pointerId);
       k.classList.add('drag');
       this.begin();
       this.setValue(fromPointer(e), true);
     });
-    k.addEventListener('pointermove', e => { if (k.classList.contains('drag')) this.setValue(fromPointer(e), true); });
+    k.addEventListener('pointermove', e => { if (e.isPrimary && k.classList.contains('drag')) this.setValue(fromPointer(e), true); });
     const end = () => { if (!k.classList.contains('drag')) return; k.classList.remove('drag'); this.finish(); };
     k.addEventListener('pointerup', end);
     k.addEventListener('pointercancel', end);
+    k.addEventListener('lostpointercapture', end);
     k.addEventListener('keydown', e => {
       const step = e.shiftKey ? 10 : 1;
       const map = { ArrowRight: step, ArrowUp: step, ArrowLeft: -step, ArrowDown: -step, PageUp: 10, PageDown: -10, Home: -100, End: 100 };
@@ -114,7 +163,8 @@ export class Lab {
 
   /** 一次调节开始：记下当前排名作为比较基准。 */
   begin() {
-    if (!this.base) this.base = new Map(this.rows.map(r => [r.article_id, r.rank]));
+    this.finishPending = false;
+    if (!this.base) this.base = new Map((this.rows || []).map(r => [r.article_id, r.rank]));
     this.summary.textContent = '';
   }
 
@@ -131,7 +181,7 @@ export class Lab {
     this.knob.style.setProperty('--ang', `${ang}deg`);
     this.knob.setAttribute('aria-valuenow', v);
     this.knob.setAttribute('aria-valuetext', `标题权重 ${(v / 100).toFixed(2)}`);
-    this.read.textContent = v;
+    this.read.textContent = v + '%';
     this.ticks.forEach((t, i) => t.classList.toggle('on', i * 2.5 <= v));
     // 红色弧线：0 到当前值，仅在调节中出现
     const p = a => [115 + 96 * Math.cos((a - 90) * Math.PI / 180), 115 + 96 * Math.sin((a - 90) * Math.PI / 180)];
@@ -143,13 +193,37 @@ export class Lab {
     this.rt = setTimeout(() => this.dial.classList.remove('adjusting'), 450);
     this.ctx.state.w = v / 100;
     cancelAnimationFrame(this.raf);
+    this.revision = (this.revision || 0) + 1;
+    this.pending = true;
     this.raf = requestAnimationFrame(() => this.update());
   }
 
   /** 按当前权重重新检索并用 FLIP 方式重排表格行。 */
   async update() {
-    const res = await api.search({ q: this.q, title_weight: this.v / 100 });
+    const revision = this.revision = (this.revision || 0) + 1;
+    this.pending = true;
+    this.compare?.set(null);
+    let res;
+    try { res = await api.search({ q: this.q, method: this.method, title_weight: this.v / 100 }); }
+    catch {
+      if (this.revision === revision) {
+        this.pending = this.finishPending = false;
+        this.base = null;
+        this.rows = [];
+        if (this.compare) this.compare.output.textContent = '请重新选择查询。';
+        this.methodLabel.textContent = this.formula.textContent = '';
+        this.tbody.replaceChildren();
+        this.summary.textContent = '排名请求未完成，请重新选择查询。';
+      }
+      return;
+    }
+    if (this.revision !== revision) return;
+    this.pending = false;
+    this.methodLabel.textContent = this.method === 'tfidf' ? 'TF-IDF' : 'BM25';
+    this.formula.textContent = '基础分 = (1−w)·正文 + w·标题' +
+      (res.parsed.research_overview ? '。另计发表线索、日期和类别。' : res.parsed.recency ? '。另计发布日期。' : '');
     this.rows = res.results.slice(0, 8);
+    this.compare?.set({ q:this.q, method:this.method, title_weight:this.v/100, rows:this.rows });
     const before = new Map([...this.tbody.children].map(tr => [tr.dataset.id, tr.getBoundingClientRect().top]));
     const old = new Map([...this.tbody.children].map(tr => [tr.dataset.id, tr]));
     const trs = this.rows.map(r => {
@@ -161,35 +235,47 @@ export class Lab {
       const d = b ? b - r.rank : 0;
       tr.children[1].replaceChildren(h('span', { class: d > 0 ? 'up' : d < 0 ? 'down' : 'same' }, !this.base ? '·' : !b ? '新进' : d > 0 ? `↑${d}` : d < 0 ? `↓${-d}` : '—'));
       tr.classList.toggle('moved', d !== 0);
+      tr.children[3].setAttribute('aria-label', '正文 ' + r.body_score.toFixed(3) + '，标题 ' + r.title_score.toFixed(3));
       tr.children[3].children[0].style.width = `${r.body_score * 100}%`;
       tr.children[3].children[1].style.width = `${r.title_score * 100}%`;
       return tr;
     });
     this.tbody.replaceChildren(...(trs.length ? trs : [h('tr', {}, h('td', { colspan: 4, class: 'tt' }, '这个查询没有命中文章。'))]));
-    // FLIP：从旧位置平移到新位置
-    for (const tr of trs) {
-      const t0 = before.get(tr.dataset.id);
-      if (t0 == null) continue;
-      const dy = t0 - tr.getBoundingClientRect().top;
-      if (!dy) continue;
-      tr.style.transition = 'none';
-      tr.style.transform = `translateY(${dy}px)`;
-      requestAnimationFrame(() => { tr.style.transition = ''; tr.style.transform = ''; });
+    // Capture the current visual position before cancelling the previous
+    // reorder. A fast drag may change rank several times in one transition.
+    for (const tr of trs) tr.getAnimations().forEach(a => a.cancel());
+    if (motionOK()) {
+      const next = trs.map(tr => tr.getBoundingClientRect().top);
+      trs.forEach((tr,i) => {
+        const y = before.get(tr.dataset.id);
+        if (y === next[i]) return;
+        tr.animate(y === undefined
+          ? [{opacity:.28}, {opacity:1}]
+          : [{transform:`translateY(${y-next[i]}px)`}, {transform:'translateY(0)'}],
+          {duration:310, easing:'cubic-bezier(.22,.76,.21,1)'});
+      });
     }
+    if (this.finishPending) this.finish();
   }
 
   /** 一次调节结束：说明变化最大的那篇从第几到第几。 */
   finish() {
+    this.finishPending = false;
     if (!this.base) return;
+    if (this.pending) { this.finishPending = true; return; }
     const moves = this.rows.map(r => ({ r, from: this.base.get(r.article_id) })).filter(x => x.from && x.from !== x.r.rank)
       .sort((a, b) => (b.from - b.r.rank) - (a.from - a.r.rank));
     const w = (this.v / 100).toFixed(2);
-    if (!moves.length) this.summary.textContent = `w = ${w}：前 8 名顺序没有变化。`;
+    const incoming = this.rows.filter(r => !this.base.has(r.article_id)).length;
+    if (!moves.length) this.summary.textContent = incoming
+      ? `w = ${w}，前 8 名有 ${incoming} 篇新进报道。`
+      : `w = ${w}，前 8 名顺序没有变化。`;
     else {
       const m = moves[0];
       const t = api.article(m.r.article_id).title;
       this.summary.textContent = `w = ${w}：“${t.length > 48 ? t.slice(0, 46) + '…' : t}” 从第 ${m.from} ${m.from > m.r.rank ? '升' : '降'}到第 ${m.r.rank}${moves.length > 1 ? `，另有 ${moves.length - 1} 篇位置变化` : ''}。`;
     }
+    this.summary.textContent = this.methodLabel.textContent + ' · ' + this.summary.textContent;
     this.base = null;
   }
 }

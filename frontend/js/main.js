@@ -1,11 +1,17 @@
+import { intaglio } from './scene-studies.js';
+import { stopCollectionMotion, lightAtlas } from './collection-motion.js';
 // 入口：启动加载、共享查询上下文、检索结果、视图切换与键盘操作。
 
-import { $, h, highlight, fmtDate, pulse, motionOK } from './util.js';
+import { $, h, highlight, fmtDate, motionOK } from './util.js';
+import { bindShelf, renderShelf } from './bookmarks.js';
+import { bindDesk } from './edition.js';
 import * as api from './api.js';
+import { excerptRange } from './excerpt.js';
 import { Reader, TOPIC_COLOR } from './reader.js';
 import { Atlas } from './atlas.js';
 import { Overview } from './overview.js';
 import { Lab } from './lab.js';
+import { openRoom, showIssue, showCatalog } from './collection.js';
 import { DataCenter } from './data.js';
 
 // 共享查询上下文：检索、星图、总览、实验台共用；切换视图时保留
@@ -18,12 +24,15 @@ const mt = $('motionToggle');
 mt.checked = localStorage.getItem('scut-motion') === 'reduce';
 const applyMotion = () => { document.documentElement.dataset.motion = mt.checked ? 'reduce' : ''; localStorage.setItem('scut-motion', mt.checked ? 'reduce' : ''); };
 mt.addEventListener('change', applyMotion);
+mt.addEventListener('change', stopCollectionMotion);
+matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',stopCollectionMotion);
 applyMotion();
 
 // ── 证据抽屉：星图、总览、手机端结果共用一个阅读器实例 ──
 const drawerEl = $('drawer');
 let drawerReturn = null;
-const drawerReader = new Reader(drawerEl, { onClose: () => closeDrawer() });
+let drawerFrame = 0;
+const drawerReader = new Reader(drawerEl, { openRoom, onClose: () => closeDrawer() });
 const drawer = {
   /**
    * 打开抽屉并显示文章。
@@ -34,16 +43,23 @@ const drawer = {
     drawerReturn = drawerReturn || document.activeElement;
     drawerEl.hidden = false;
     drawerReader.show(id, ctx);
-    requestAnimationFrame(() => drawerEl.classList.add('open'));
+    proofObserver.disconnect();
+    proofObserver.observe(drawerReader.focusBox);
+    drawerEl.scrollTop = 0;
+    drawerEl.querySelector('.close')?.focus({ preventScroll: true });
+    cancelAnimationFrame(drawerFrame);
+    drawerFrame = requestAnimationFrame(() => drawerEl.classList.add('open'));
   },
   /** 关闭抽屉（动画结束后隐藏）。 */
   close() {
     if (drawerEl.hidden) return;
+    cancelAnimationFrame(drawerFrame);
     drawerEl.classList.remove('open');
     setTimeout(() => { if (!drawerEl.classList.contains('open')) drawerEl.hidden = true; }, motionOK() ? 550 : 0);
   },
   isOpen: () => !drawerEl.hidden && drawerEl.classList.contains('open'),
   focusRect: () => drawerReader.focusRect(),
+  passageId: () => drawerReader.focusBox?.dataset.pid,
 };
 
 /** 关闭抽屉：星图打开的交给星图逐级返回，其他来源关闭后把焦点还给打开它的元素。 */
@@ -55,14 +71,54 @@ function closeDrawer() {
 }
 
 const atlas = new Atlas({ stage: $('stage'), svg: $('atlas'), fan: $('fan'), crumbs: $('crumbs'), canvas: $('stars'), drawer, link: $('link') });
-const paneReader = new Reader($('readerPane'));
+drawerEl.addEventListener('scroll', () => atlas.drawLink(), {passive:true});
+const proofObserver = new ResizeObserver(() => atlas.drawLink());
+const paneReader = new Reader($('readerPane'), {openRoom});
 
 /**
  * 从任意视图打开一篇文章的证据（总览、归纳回答、导入结果使用）。
  * @param {string} id article_id
  * @param {object} [ctx] 见 Reader.show
  */
-function openArticle(id, ctx = { note: 'browse' }) { drawerReturn = document.activeElement; drawer.open(id, ctx); }
+function openArticle(id, ctx = { note: 'browse' }) {
+  if (state.view === 'search' && ctx.focus && innerWidth > 900 && !$('results').hidden) {
+    const origin = document.activeElement;
+    state.sel = id;
+    document.querySelectorAll('#list .res').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
+    paneReader.show(id, ctx);
+    paneReader.offerReturn(origin);
+    paneReader.focusBox.focus();
+    return;
+  }
+  drawerReturn = document.activeElement;
+  drawer.open(id, ctx);
+}
+
+bindShelf($('savedShelf'));
+window.addEventListener('scut-bookmarks', () => renderShelf($('savedShelf'), openArticle));
+
+const deskDial = bindDesk({ dial: $('pressDial'), input: $('q'), label: $('dialAction'), submit: q => goSearch(q, { topic: null, month: null }, true) });
+$('skipDial').addEventListener('click', () => {
+  ++searchSequence;
+  deskDial.skip();
+  $('skipDial').hidden = true;
+  $('results').scrollIntoView({block:'start'});
+  $('reviseQuery').focus({preventScroll:true});
+});
+$('reviseQuery').addEventListener('click', () => {
+  $('q').focus({preventScroll:true});
+  $('q').scrollIntoView({block:'center', behavior: motionOK() ? 'smooth' : 'instant'});
+});
+for (const id of ['jumpStats', 'jumpTimeline']) {
+  const link = $(id);
+  link.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(link.hash);
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'start', behavior: motionOK() ? 'smooth' : 'instant'});
+  });
+}
+$('browseMonths').addEventListener('click', () => { show('overview'); window.scrollTo(0, 0); });
 
 const ctx = { state, openArticle, goSearch, refreshCorpus: () => refreshCorpus() };
 const overview = new Overview($('v-overview'), ctx);
@@ -76,13 +132,25 @@ async function boot() {
   const line = $('bootline');
   const rect = $('traceRect');
   const box = $('qform').getBoundingClientRect();
-  rect.setAttribute('width', box.width - 1.2);
-  rect.setAttribute('height', box.height - 1.2);
+  rect.setAttribute('width', Math.max(0, box.width - 1.2));
+  rect.setAttribute('height', Math.max(0, box.height - 1.2));
   const L = rect.getTotalLength();
   rect.style.strokeDasharray = L;
   /** 把 0–1 的真实进度画到描边上。 @param {number} p 进度 */
-  const trace = p => { rect.style.strokeDashoffset = L * (1 - p); };
+  const trace = p => {
+    const phase = Math.min(1, Math.max(0,p));
+    rect.style.strokeDashoffset = L * (1 - phase);
+    document.querySelector('.press-dial').style.setProperty('--progress', phase);
+  };
   trace(0);
+  // Keep the real search screen in place on slow connections. A fast boot
+  // never paints the additional border or interrupts the user's typing.
+  const meter = document.querySelector('.machine-title');
+  const guide = h('span', {class:'load-count'});
+  meter.append(guide);
+  const timer = setTimeout(() => {
+    if (body.classList.contains('booting')) body.classList.add('reading-index');
+  }, 260);
   $('stage').classList.add('bg-ready');
   // 缓存命中：直接进入可交互态，不重放加载动画
   if (warm) body.classList.remove('booting');
@@ -90,31 +158,41 @@ async function boot() {
   let built = false;
   const corpus = await api.loadCorpus(e => {
     if (e.stage === 'download') {
-      const measurable = e.total != null;
+      const measurable = e.total > 0;
+      guide.textContent = measurable ? '下载 ' + Math.min(100, Math.round(100*e.done/e.total)) + '%' : '载入新闻…';
       trace(measurable ? .3 * e.done / e.total : .15);
-      line.replaceChildren('载入语料 ', h('b', {}, measurable ? `${Math.round(100 * e.done / e.total)}%` : '…'));
+      line.replaceChildren('载入新闻 ', h('b', {}, measurable ? `${Math.min(100, Math.round(100 * e.done / e.total))}%` : '…'));
     } else if (e.stage === 'index') {
       if (!built) { atlas.build(api.articles()); built = true; }
-      trace(.3 + .7 * e.done / e.total);
+      trace(e.total ? .3 + .7 * e.done / e.total : 1);
+      guide.textContent = e.done + ' / ' + e.total + ' 篇';
       atlas.light(api.articles().slice(0, e.done).map(a => a.article_id));
-      line.replaceChildren('建立索引 ', h('b', {}, String(e.done)), ` / ${e.total} 篇`);
+      line.replaceChildren(api.DEMO ? '建立索引 ' : '可供检索 ', h('b', {}, String(e.done)), ` / ${e.total} 篇`);
     }
   });
+  clearTimeout(timer);
+  guide.remove();
+  body.classList.remove('reading-index');
   trace(1);
+  if (api.readOnly()) {
+    const tab = document.querySelector('.tabs [data-view=data]');
+    const labels = tab.querySelectorAll('.glass-label,.glass-refraction');
+    if (labels.length) labels.forEach(el => el.textContent = '新闻来源');
+    else tab.textContent = '新闻来源';
+  }
   const last = corpus.articles.map(a => a.publication_date).filter(Boolean).sort().at(-1) || '未知';
-  line.replaceChildren(h('b', {}, '可搜索'), ` · ${corpus.articles.length} 篇 · 语料截至 ${last}${api.DEMO ? '（演示数据）' : ''}`);
+  line.replaceChildren(h('b', {}, '可搜索'), ` · ${corpus.articles.length} 篇 · 最新报道 ${last}${api.DEMO ? '（演示数据）' : ''}`);
   sessionStorage.setItem('scut-warm', corpus.corpus_version);
   body.classList.remove('booting');
   const q = $('q');
   q.disabled = false;
-  $('qbtn').disabled = false;
-  q.placeholder = '用英文或中文主题词提问，如 international cooperation';
+  q.placeholder = api.DEMO ? '输入英文问题或中文主题词' : '英文问题、中文主题词或“精确短语”';
+  $('pressDial').disabled = false;
+  deskDial.paint();
   updateBadge();
   $('examples').replaceChildren(...EXAMPLES.map(x => h('button', { class: 'chip', type: 'button', onclick: () => { q.value = x; goSearch(x); } }, x)));
-  q.focus({ preventScroll: true });
+
   overview.render();
-  lab.render();
-  dataCenter.render();
   route();
 }
 
@@ -123,13 +201,17 @@ function updateBadge() {
   const arts = api.articles();
   const dates = arts.map(a => a.publication_date).filter(Boolean).sort();
   const latest = dates.at(-1) || '未知';
+  deskDial.setCorpus(arts.length);
   const b = $('corpusBadge');
-  b.textContent = `${api.DEMO ? '演示数据 · ' : ''}${arts.length} 篇 · 截至 ${latest}`;
+  b.textContent = `${api.DEMO ? '演示数据 · ' : api.readOnly() ? '在线版 · ' : ''}${arts.length} 篇 · 截至 ${latest}`;
   b.classList.toggle('demo', api.DEMO);
   b.title = api.DEMO ? '虚构英文文本，非华南理工大学真实新闻。接入真实语料见 README。' : `真实华工英文新闻冻结语料（${api.corpusVersion()}）`;
   $('footNote').textContent = api.DEMO ? '演示数据：虚构英文文本，非华工真实新闻，无官网链接。' : `真实语料 · ${api.corpusVersion()} · 截至 ${latest}`;
-  $('stage').querySelector('.lede').textContent = `用一句话提问，在已收录的 ${arts.length} 篇英文新闻里找到相关报道，读到支持判断的原句，再打开官网核对。`;
-  $('bootline').replaceChildren(h('b', {}, '可搜索'), ` · ${arts.length} 篇 · 语料截至 ${latest}${api.DEMO ? '（演示数据）' : ''}`);
+  $('rangeLabel').textContent = dates.length ? dates[0].slice(0,7).replace('-','.') + ' — ' + latest.slice(0,7).replace('-','.') : '';
+  showIssue(arts);
+  if (dataCenter.flow) showCatalog(arts);
+  renderShelf($('savedShelf'), openArticle);
+  $('bootline').replaceChildren(h('b', {}, '可搜索'), ` · ${arts.length} 篇 · 最新报道 ${latest}${api.DEMO ? '（演示数据）' : ''}`);
 }
 
 /** 导入新文章后：星图重绘并保持点亮，检索与各视图重新计算。 */
@@ -138,7 +220,7 @@ function refreshCorpus() {
   atlas.light(api.articles().map(a => a.article_id));
   updateBadge();
   overview.render();
-  lab.render();
+  if (state.view === 'lab') lab.render();
   if (state.q) runSearch({ scroll: false });
 }
 
@@ -149,32 +231,50 @@ function refreshCorpus() {
  * @param {string} q 查询
  * @param {{topic?:string|null, month?:string|null}} [filters] 可选筛选；不传则保留当前筛选
  */
-function goSearch(q, filters) {
+function goSearch(q, filters, fromDial = false) {
   state.q = q.trim();
   if (filters) Object.assign(state, filters);
   $('q').value = state.q;
+  deskDial.paint();
   show('search');
-  runSearch({ scroll: true });
+  runSearch({ scroll: true, fromDial });
 }
 
 /**
  * 执行检索并渲染结果。主按钮即时回应，结果就绪即展示。
  * @param {{scroll:boolean}} opt scroll 为 true 时把视线带到结果区
  */
-async function runSearch({ scroll }) {
-  const btn = $('qbtn');
+let searchSequence = 0;
+let askSequence = 0;
+async function runSearch({ scroll, fromDial = false }) {
+  $('skipDial').hidden = true;
+  const request = ++searchSequence;
+  ++askSequence;
+  const btn = $('pressDial');
   btn.setAttribute('aria-busy', 'true');
+  deskDial.search(state.q, '检索中');
   try {
     const res = await api.search({ q: state.q, topic: state.topic, month: state.month, title_weight: state.w });
+    if (request !== searchSequence) return;
+    deskDial.search(state.q, '本次返回 · 篇', res.results.length);
     state.res = res;
     state.sel = res.results[0]?.article_id || null;
     renderResults();
     atlas.match(res.results.length ? new Set(res.results.map(r => r.article_id)) : null);
-    if (scroll) $('results').scrollIntoView({ behavior: motionOK() ? 'smooth' : 'auto', block: 'start' });
-  } catch (err) {
-    renderError(err);
-  } finally {
     btn.removeAttribute('aria-busy');
+    if (fromDial && motionOK()) {
+      $('skipDial').hidden = false;
+      await deskDial.untilSettled();
+      if (request === searchSequence) $('skipDial').hidden = true;
+    }
+    if (scroll && state.view === 'search' && request === searchSequence && $('q').value.trim() === state.q) $('results').scrollIntoView({ behavior: motionOK() ? 'smooth' : 'auto', block: 'start' });
+  } catch (err) {
+    if (request === searchSequence) {
+      deskDial.search(state.q, '检索失败');
+      renderError(err);
+    }
+  } finally {
+    if (request === searchSequence) btn.removeAttribute('aria-busy');
   }
 }
 
@@ -184,24 +284,42 @@ function renderResults() {
   const sec = $('results');
   sec.hidden = false;
   const { parsed } = res;
-  $('resTitle').textContent = res.status === 'blank' ? '请输入问题' : `“${res.query}” · ${res.results.length} 篇`;
+  $('resTitle').textContent = res.status === 'blank' ? (res.query.trim() ? '没有识别出可检索的词' : '请输入问题') : `“${parsed.phrase || res.query}” · ${res.results.length} 篇`;
 
   // 查询解释：用户能看到系统实际用了哪些词、是否扩展、是否按新近程度调整
   const ex = [];
   if (res.status === 'no_reliable_evidence') ex.push('找到相关报道，但没有足够可靠的支持原句，请打开原文核对。');
-  if (parsed.own.length) ex.push('检索词 ', h('code', {}, parsed.own.join(' ')));
-  if (parsed.added.length) ex.push('；词表扩展 ', h('code', {}, parsed.added.join(' ')));
-  if (parsed.recency) ex.push(`；识别到“最新”：仅在命中集合内参考发布时间，语料截至 ${res.cutoff}`);
-  if (res.results.length) ex.push(`。按相关度排序：正文原句 BM25 为主，标题权重 ${state.w.toFixed(2)}。`);
+  if (parsed.phrase) ex.push('精确检索 · 仅匹配标题或同一句中的连续短语，忽略大小写和空白差异。');
+  if (parsed.own.length && !parsed.phrase) ex.push('检索词 ', h('code', {}, parsed.own.join(' ')), '。');
+  if (parsed.added.length) ex.push('扩展词 ', h('code', {}, parsed.added.join(' ')), '。');
+  if (parsed.research_overview) {
+    ex.push('优先展示近期论文与研究发现，按报道发布日期计算，最新报道 ' + res.cutoff + '。');
+  } else {
+    if (parsed.recency) ex.push('排序参考报道发布日期，最新报道 ' + res.cutoff + '。');
+    if (res.results.length) ex.push('按相关度排序，正文按 BM25 计分，标题权重 ' + state.w.toFixed(2) + '。');
+  }
+  if (res.evidence_notice) {
+    const reason = res.evidence_notice === 'numbers_only'
+      ? '只识别到数字，试试补充英文主题词。'
+      : '前四篇的重点段落缺少所问的具体信息。';
+    ex.unshift(h('strong', {class:'evidence-warning'}, '证据不足 · ' + reason + '下列报道仅供查阅。'));
+  }
   $('resExplain').replaceChildren(...ex);
 
-  // 筛选：主类别 + 来自总览的月份
+  // Use article publication dates, independent of event dates in the text.
   const f = $('filters');
+  const focused = f.contains(document.activeElement) ? document.activeElement : null;
+  const months = [...new Set(api.articles().map(a => a.publication_date?.slice(0,7)).filter(Boolean))].sort().reverse();
+  const month = h('select', {class:'chip month-filter','aria-label':'按报道发布日期筛选月份',
+    onchange: e => { state.month = e.target.value || null; runSearch({scroll:false}); }},
+    h('option',{value:''}, '全部月份'), months.map(m => h('option',{value:m}, m)));
+  month.value = state.month || '';
   f.replaceChildren(
     ...[null, ...TOPICS].map(t => h('button', { class: 'chip', 'aria-pressed': String(state.topic === t), onclick: () => { state.topic = t; runSearch({ scroll: false }); } }, t || '全部类别')),
-    ...(state.month ? [h('button', { class: 'chip', 'aria-pressed': 'true', title: '移除月份筛选', onclick: () => { state.month = null; runSearch({ scroll: false }); } }, `${state.month} ×`)] : []));
+    month);
+  if (focused) (focused.tagName === 'SELECT' ? month : f.querySelector('[aria-pressed=true]'))?.focus({preventScroll:true});
 
-  $('askBox').replaceChildren(res.results.length ? h('button', { class: 'secondary', onclick: e => runAsk(e.currentTarget) }, '归纳回答 · 每条结论附原句') : '');
+  $('askBox').replaceChildren(res.results.length ? h('button', { class: 'secondary', onclick: e => runAsk(e.currentTarget) }, api.readOnly() ? '汇总相关原句' : '归纳回答 · 每条结论附原句') : '');
 
   const list = $('list');
   if (!res.results.length) {
@@ -209,7 +327,7 @@ function renderResults() {
     const arts = api.articles();
     const dates = arts.map(a => a.publication_date).filter(Boolean).sort();
     list.replaceChildren(h('li', { class: 'empty' },
-      h('h3', {}, res.status === 'blank' ? '还没有输入问题' : `没有找到与 “${res.query}” 相关的已收录新闻`),
+      h('h3', {}, res.status === 'blank' ? (res.query.trim() ? '试试英文关键词或已支持的中文主题词' : '还没有输入问题') : `没有找到与 “${res.query}” 相关的已收录新闻`),
       h('p', {}, `当前收录 ${arts.length} 篇（${dates[0]} 至 ${dates.at(-1)}）${state.topic || state.month ? '，且启用了筛选条件' : ''}。可以换个英文说法，或从下面的主题开始。`),
       h('div', { class: 'chips' }, ...(state.topic || state.month ? [h('button', { class: 'chip', onclick: () => { state.topic = null; state.month = null; runSearch({ scroll: false }); } }, '清除筛选')] : []),
         ...EXAMPLES.slice(0, 3).map(x => h('button', { class: 'chip', onclick: () => goSearch(x) }, x)))));
@@ -218,13 +336,20 @@ function renderResults() {
   list.replaceChildren(...res.results.map(r => {
     const a = api.article(r.article_id);
     const best = a.passages.find(p => p.passage_id === r.best);
+    const quote = best && (excerptRange(best, r.excerpt) ? r.excerpt.text : best.text);
+    // If the excerpt already serves as the description, show it only once.
+    const repeated = quote && a.brief && quote.slice(0, 64) === a.brief.slice(0, 64);
     return h('li', {}, h('button', { class: 'res', 'aria-pressed': String(r.article_id === state.sel), dataset: { id: r.article_id }, onclick: () => select(r.article_id, true) },
       h('span', { class: 'rk' }, String(r.rank).padStart(2, '0')),
-      h('span', { class: 'm', style: `--c:${TOPIC_COLOR[a.topic]}` }, h('span', { class: 'tp' }, a.topic), ` · ${fmtDate(a.publication_date)}${r.evidence.length ? ` · 命中 ${r.evidence.length} 处原句` : ' · 仅标题命中'}`),
+      h('span', { class: 'm', style: `--c:${TOPIC_COLOR[a.topic]}` }, h('span', { class: 'tp' }, a.topic), ` · ${fmtDate(a.publication_date)}${r.evidence.length ? ` · 命中 ${r.evidence.length} 段` : ' · 仅标题命中'}`),
       h('span', { class: 'tt' }, highlight(a.title, r.hit)),
-      a.brief && h('span', { class: 'br' }, a.brief),
-      best && h('span', { class: 'sn' }, highlight(best.text, r.hit)),
-      h('span', { class: 'u' }, a.source_url || '演示数据 · 无官网链接')));
+      a.brief && !repeated && h('span', { class: 'br', lang:'en' }, a.brief),
+      quote && h('span', { class: 'sn', lang:'en' }, highlight(quote, r.hit))),
+      a.source_url
+        ? h('a', {class:'result-source', href:a.source_url, target:'_blank', rel:'noopener',
+          'aria-description':`打开《${a.title}》`},
+          h('span', {}, '官网原文 ↗'), h('span', {class:'result-url'}, a.source_url))
+        : h('span', {class:'result-source'}, '演示数据 · 无官网链接'));
   }));
   select(state.sel, false);
 }
@@ -238,7 +363,7 @@ function select(id, user) {
   state.sel = id;
   document.querySelectorAll('#list .res').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
   const r = state.res.results.find(x => x.article_id === id);
-  const c = { terms: r.hit, evidence: r.evidence, focus: r.best };
+  const c = { terms: r.hit, evidence: r.evidence, focus: r.best, excerpt:r.excerpt };
   if (innerWidth <= 900) { if (user) openArticle(id, c); return; }
   paneReader.show(id, c);
 }
@@ -249,24 +374,28 @@ function select(id, user) {
  * @param {{stub_cited?:boolean}} [opts] stub_cited=true 用于在无外部生成服务时用固定响应验收引用跳转
  */
 async function runAsk(btn, opts = {}) {
+  const request = ++askSequence;
   if (btn) btn.disabled = true;
   try {
     const reqPayload = { q: state.q, topic: state.topic, month: state.month };
     if (opts.stub_cited !== undefined) reqPayload.stub_cited = Boolean(opts.stub_cited);
     const r = await api.ask(reqPayload);
+    if (request !== askSequence) return;
     const msgMap = {
       cited_answer: r.stub
         ? '以下为固定接口验收响应（未调用外部大模型 API），点击每个编号可打开对应报道并定位支持原句。'
         : '以下结论均来自已收录新闻，点击每个编号可打开对应报道并定位支持原句。',
       insufficient_evidence: '已收录新闻中没有足够证据回答这个问题。',
-      missing_api_key: '未配置生成服务，暂不生成归纳。以下是检索到的支持原句，可逐条核对：',
+      missing_api_key: '未配置生成服务。以下是相关原文摘录，点击核对上下文。',
     };
     const msg = msgMap[r.status] || '已返回证据核对结果。';
     const terms = state.res?.parsed?.terms || [];
 
     // 建立 passage_id -> article_id 映射（优先使用接口返回的 evidence / citations，兜底查语料）
+    const excerpts = new Map();
     const pidToArt = new Map();
     for (const ev of r.evidence || []) {
+      if (ev.excerpt) excerpts.set(ev.passage_id, ev.excerpt);
       if (ev.passage_id && ev.article_id) pidToArt.set(ev.passage_id, ev.article_id);
     }
     for (const c of r.claims || []) {
@@ -302,7 +431,7 @@ async function runAsk(btn, opts = {}) {
         disabled: !target,
         onclick: () => {
           if (!target) return;
-          openArticle(target.aid, { terms, evidence: [target.pid], focus: target.pid });
+          openArticle(target.aid, { terms, evidence: [target.pid], focus: target.pid, excerpt: r.stub ? excerpts.get(target.pid) : null });
         },
       }, `[${num}]`);
     };
@@ -312,8 +441,8 @@ async function runAsk(btn, opts = {}) {
       const pas = art?.passages.find(p => p.passage_id === pid);
       return h('button', {
         type: 'button',
-        onclick: () => openArticle(aid, { terms, evidence: [pid], focus: pid }),
-      }, h('span', { class: 'cite' }, `[${i + 1}]`), pas ? pas.text : pid);
+        onclick: () => openArticle(aid, { terms, evidence: [pid], focus: pid, excerpt:excerpts.get(pid) }),
+      }, h('span', { class: 'cite' }, `[${i + 1}]`), pas && excerptRange(pas, excerpts.get(pid)) ? excerpts.get(pid).text : pas?.text || pid);
     };
 
     const listEl = r.claims?.length
@@ -351,6 +480,7 @@ async function runAsk(btn, opts = {}) {
 
     $('askBox').replaceChildren(h('div', { class: 'box' }, h('p', { class: 'st' }, msg), listEl, extraBar));
   } catch (err) {
+    if (request !== askSequence) return;
     if (btn) btn.disabled = false;
     $('askBox').replaceChildren(h('div', { class: 'box' }, h('p', { class: 'st' }, `归纳回答请求失败：${err.message}`)));
   }
@@ -361,35 +491,52 @@ function renderError(err) {
   $('results').hidden = false;
   $('resTitle').textContent = '检索服务暂时不可用';
   $('resExplain').textContent = String(err.message || err);
+  state.res = null;
+  $('askBox').replaceChildren();
+  $('filters').replaceChildren();
+  paneReader.renderEmpty();
   $('list').replaceChildren(h('li', { class: 'empty' }, h('h3', {}, '请求没有完成'), h('p', {}, '检查后端是否启动，或稍后重试。已收录数据不受影响。')));
 }
 
 $('qform').addEventListener('submit', e => {
   e.preventDefault();
-  pulse($('qbtn'));
-  goSearch($('q').value, { topic: null, month: null });
+  if (!$('pressDial').disabled) deskDial.activate();
 });
 
 // ── 视图切换（地址栏 #overview 等可直达）──
 
-/** @param {'search'|'overview'|'lab'|'data'} v 视图名 */
+/** @param {'search'|'atlas'|'overview'|'lab'|'data'} v 视图名 */
 function show(v) {
-  if (state.view !== v) { atlas.reset(); drawer.close(); }
+  const changed = state.view !== v;
+  if (changed) {
+    if (state.view === 'data') dataCenter.stopPreview?.();
+    atlas.reset();
+    drawerReturn = null;
+  }
   state.view = v;
-  for (const s of ['search', 'overview', 'lab', 'data']) $('v-' + s).hidden = s !== v;
+  for (const s of ['search', 'atlas', 'overview', 'lab', 'data']) $('v-' + s).hidden = s !== v;
   document.querySelectorAll('.tabs button').forEach(b => (b.dataset.view === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
-  if (v === 'search') paneReader.relayout();
+  if (v === 'atlas' && atlas.articles && (changed || !atlas.W)) atlas.build(api.articles(), true);
+  if (changed && v === 'atlas') lightAtlas(atlas);
+  if (changed) window.scrollTo(0, 0);
   if (v === 'overview') overview.enter();
-  if (v === 'lab') lab.render();
+  if (v === 'lab' && !$('pressDial').disabled) lab.render();
+  if (v === 'data' && !dataCenter.flow && !$('pressDial').disabled) { dataCenter.render(); showCatalog(api.articles()); }
+  if (changed && v==='data' && $('catalog').querySelector('.card-stack')) intaglio($('catalog').querySelector('.card-stack'));
   if (location.hash.slice(1) !== v) history.replaceState(null, '', v === 'search' ? location.pathname + location.search : '#' + v);
 }
 /** 按地址栏 hash 打开视图。 */
-const route = () => show(['overview', 'lab', 'data'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'search');
-document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => show(b.dataset.view)));
+const route = () => show(['atlas', 'overview', 'lab', 'data'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'search');
+const tabs = document.querySelector('.tabs');
+tabs.querySelectorAll('button').forEach(b => b.addEventListener('click', () => show(b.dataset.view)));
+import('./glass-nav.js').then(glass => {
+  if (window.gsap) glass.mountGlassNav(tabs,window.gsap);
+}).catch(() => {}); // Native navigation stays usable if the material enhancement cannot load.
 addEventListener('hashchange', route);
 
 // ── 键盘 ──
 addEventListener('keydown', e => {
+  if ($('room').open) return;
   const typing = e.target.closest?.('input, select, textarea, .knob');
   if (e.key === 'Escape') {
     if (atlas.escape()) return;
@@ -414,7 +561,12 @@ addEventListener('keydown', e => {
   }
 });
 
+if (location.hash === '#atlas') show('atlas');
 boot().catch(err => {
+  document.body.classList.remove('booting','reading-index');
+  document.querySelector('.load-count')?.remove();
+  deskDial.loadError();
   $('bootline').textContent = `语料载入失败：${err.message}。请确认用 HTTP 服务打开本页（见 README）。`;
+  if (state.view === 'atlas') $('atlasHint').textContent = $('bootline').textContent;
   console.error(err);
 });

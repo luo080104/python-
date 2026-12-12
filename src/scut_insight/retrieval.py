@@ -10,13 +10,16 @@ import re
 import time
 from collections import Counter
 from dataclasses import dataclass
+from datetime import date
 from typing import Any
 
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import linear_kernel
 
 from .cleaner import normalize_for_search
+from .excerpts import missing_fact_anchor, select_excerpt, sentence_spans
 from .models import Article, Passage
+from .topics import for_reading
 
 STOPWORDS = set(
     "a an the of to in on for and or with by at from as is are was were be been "
@@ -40,6 +43,16 @@ QUERY_EXPAND: dict[str, list[str]] = {
     "交流": ["exchange", "visiting", "delegation"],
     "人才培养": ["student", "education", "talent", "training", "engineer"],
     "校园活动": ["campus", "festival", "culture", "choir", "art"],
+    "合唱": ["choir", "choral"],
+    "艺术": ["art", "artistic"],
+    "展演": ["showcase", "recital"],
+    "剧院": ["theatre", "theater"],
+    "音乐": ["music", "musical"],
+    "演唱": ["singing", "singers"],
+    "比赛": ["competition", "contest"],
+    "奖学金": ["scholarship"],
+    "毕业": ["graduation", "graduate"],
+    "讲座": ["lecture", "seminar"],
     "人工智能": ["artificial", "intelligence", "ai", "network"],
     "能源": ["energy", "battery", "solar", "hydrogen", "carbon"],
     "储能": ["energy", "storage", "battery"],
@@ -65,8 +78,43 @@ def tokenize(text: str) -> list[str]:
     return tokens
 
 
+# Only broad, time-sensitive overviews should favour publications. Keep
+# subject-specific searches (e.g. a named award) on the regular ranking path.
+_RESEARCH_WORDS = {"research", "scientific", "achievement", "finding", "advance",
+                   "breakthrough", "result", "paper", "progress", "discovery", "update"}
+_OUTCOME = re.compile(
+    r"\b(?:publish(?:ed|es)?|findings?|breakthrough|discover(?:y|ed|s)?|"
+    r"develop(?:ed|s)|research paper|new (?:method|strategy|approach))\b", re.I
+)
+
+
+def _research_overview(bare: str, own: list[str]) -> bool:
+    if own:
+        return "research" in own and set(own) <= _RESEARCH_WORDS
+    return bool(re.fullmatch(r"(?:华工|华南理工大学)?(?:有哪些|的)?(?:科研|研究)(?:成果|进展|发现)?(?:有哪些|有什么)?[？?]?", bare.strip()))
+
+
+def _research_score(article: Article, cutoff: str, relevance: float) -> float:
+    """Balance retrieval, publication signals and age relative to this snapshot."""
+    lead = article.passages[0].text if article.passages else ""
+    publication = bool(_OUTCOME.search(article.title + " " + lead[:650]))
+    recent = 0.0
+    if article.publication_date and cutoff:
+        days = (date.fromisoformat(cutoff) - date.fromisoformat(article.publication_date)).days
+        recent = 2 ** (-days / 45)
+    return .25 * relevance + .35 * publication + .3 * recent + .1 * (article.topic == "科研进展")
+
+
 def parse_query(q: str) -> dict[str, Any]:
     """Parse natural-language query into original terms, transparent expansions, and recency flag."""
+    stripped = q.strip()
+    if len(stripped) >= 2 and (stripped[0], stripped[-1]) in {('"', '"'), ('“', '”')}:
+        phrase = " ".join(stripped[1:-1].split())
+        terms = list(dict.fromkeys(tokenize(phrase)))
+        return {
+            "terms": terms, "own": terms, "added": [], "phrase": phrase,
+            "recency": False, "research_overview": False,
+        }
     recency = bool(RECENCY_RE.search(q or ""))
     bare = RECENCY_RE.sub(" ", q or "")
     own = list(dict.fromkeys(tokenize(bare)))
@@ -77,6 +125,10 @@ def parse_query(q: str) -> dict[str, Any]:
         if key in lower:
             added_raw.extend(tokenize(" ".join(vals)))
 
+    digest = recency and _research_overview(bare, own)
+    if digest:
+        # Avoid treating a generic "achievement" as a request for prizes.
+        added_raw = tokenize("research paper study findings published developed breakthrough")
     own_set = set(own)
     added = [t for t in dict.fromkeys(added_raw) if t not in own_set]
     return {
@@ -84,6 +136,7 @@ def parse_query(q: str) -> dict[str, Any]:
         "own": own,
         "added": added,
         "recency": recency,
+        "research_overview": digest,
     }
 
 
@@ -151,7 +204,7 @@ class SearchEngine:
     def build(self, articles: list[Article], corpus_version: str | None = None) -> None:
         if corpus_version is not None:
             self.corpus_version = corpus_version
-        self.articles = list(articles)
+        self.articles = [for_reading(a) for a in articles]
         self.by_id = {a.article_id: a for a in self.articles}
         self.passages = [(a, p) for a in self.articles for p in a.passages]
 
@@ -212,7 +265,8 @@ class SearchEngine:
             "granularity": "passage+title",
             "title_weight": round(min(1.0, max(0.0, float(title_weight))), 4),
         }
-        if not parsed["terms"]:
+        phrase = parsed.get("phrase")
+        if not parsed["terms"] and not phrase:
             base["latency_ms"] = round((time.perf_counter() - t0) * 1000, 2)
             return {**base, "status": "blank", "results": []}
 
@@ -227,66 +281,72 @@ class SearchEngine:
         per_art: dict[str, dict[str, Any]] = {}
         title_scores: dict[str, tuple[float, list[str]]] = {}
 
-        if method == "tfidf":
-            if self._p_tfidf is not None and self._t_tfidf is not None:
-                q_str = " ".join(parsed["terms"])
-                q_p = self._p_tfidf.transform([q_str])
-                p_sims = linear_kernel(q_p, self._p_matrix).ravel()
-                for i, (art, pas) in enumerate(self.passages):
-                    if art.article_id not in allowed:
-                        continue
-                    sc = float(p_sims[i])
-                    if sc <= 0:
-                        continue
-                    toks = set(tokenize(pas.text))
-                    hits = [t for t in parsed["terms"] if t in toks]
-                    sc += self._phrase_bonus(pas.text, parsed["own"]) * sc
-                    entry = per_art.setdefault(
-                        art.article_id, {"body": 0.0, "ev": [], "hit": set(), "best": None}
-                    )
-                    if sc > entry["body"]:
-                        entry["body"] = sc
-                        entry["best"] = pas.passage_id
-                    entry["ev"].append(pas)
-                    entry["hit"].update(hits)
+        # Filter both channels before normalization. Each quote must
+        # appear in a title or within one sentence, not across a boundary.
+        exact = {}
+        pattern = None
+        if phrase:
+            literal = r"\s+".join(map(re.escape, phrase.split()))
+            pattern = re.compile(
+                (r"(?<!\w)" if phrase[0].isalnum() else "") + literal
+                + (r"(?!\w)" if phrase[-1].isalnum() else ""), re.IGNORECASE
+            )
 
-                q_t = self._t_tfidf.transform([q_str])
-                t_sims = linear_kernel(q_t, self._t_matrix).ravel()
-                for i, art in enumerate(self.articles):
-                    if art.article_id not in allowed:
-                        continue
-                    sc = float(t_sims[i])
-                    if sc <= 0:
-                        continue
-                    toks = set(tokenize(art.title))
-                    hits = [t for t in parsed["terms"] if t in toks]
-                    sc += self._phrase_bonus(art.title, parsed["own"]) * sc
-                    title_scores[art.article_id] = (sc, hits)
-        elif method == "bm25":
-            # Default: BM25 passage + title scoring
-            for i, (art, pas) in enumerate(self.passages):
-                if art.article_id not in allowed:
-                    continue
-                sc, hits = self._p_bm25.score_doc(i, parsed["terms"])
-                if sc <= 0:
-                    continue
-                sc += self._phrase_bonus(pas.text, parsed["own"]) * sc
-                entry = per_art.setdefault(
-                    art.article_id, {"body": 0.0, "ev": [], "hit": set(), "best": None}
-                )
-                if sc > entry["body"]:
-                    entry["body"] = sc
-                    entry["best"] = pas.passage_id
-                entry["ev"].append(pas)
-                entry["hit"].update(hits)
+        terms = parsed["terms"]
 
-            for i, art in enumerate(self.articles):
-                if art.article_id not in allowed:
+        def similarities(vectorizer, matrix):
+            if method != "tfidf" or vectorizer is None:
+                return None
+            query = vectorizer.transform([" ".join(terms)])
+            return linear_kernel(query, matrix).ravel()
+
+        def score(index, sims, i, text):
+            if method == "bm25":
+                value, hits = index.score_doc(i, terms)
+            else:
+                value = float(sims[i]) if sims is not None else 0.0
+                tokens = set(tokenize(text)) if value else set()
+                hits = [term for term in terms if term in tokens]
+            # A literal can consist entirely of unindexed stop words.
+            if pattern:
+                return max(1e-9, value), hits
+            if value > 0:
+                value += self._phrase_bonus(text, parsed["own"]) * value
+            return value, hits
+
+        p_sims = similarities(self._p_tfidf, self._p_matrix)
+        for i, (art, pas) in enumerate(self.passages):
+            if art.article_id not in allowed:
+                continue
+            if pattern:
+                for start, end in sentence_spans(pas.text):
+                    text = pas.text[start:end]
+                    if pattern.search(text):
+                        exact[pas.passage_id] = {
+                            "passage_id": pas.passage_id, "start": start,
+                            "end": end, "text": text,
+                        }
+                        break
+                else:
                     continue
-                sc, hits = self._t_bm25.score_doc(i, parsed["terms"])
-                if sc <= 0:
-                    continue
-                sc += self._phrase_bonus(art.title, parsed["own"]) * sc
+            sc, hits = score(self._p_bm25, p_sims, i, pas.text)
+            if sc <= 0:
+                continue
+            entry = per_art.setdefault(
+                art.article_id, {"body": 0.0, "ev": [], "hit": set(), "best": None}
+            )
+            if sc > entry["body"]:
+                entry["body"] = sc
+                entry["best"] = pas.passage_id
+            entry["ev"].append(pas)
+            entry["hit"].update(hits)
+
+        t_sims = similarities(self._t_tfidf, self._t_matrix)
+        for i, art in enumerate(self.articles):
+            if art.article_id not in allowed or (pattern and not pattern.search(art.title)):
+                continue
+            sc, hits = score(self._t_bm25, t_sims, i, art.title)
+            if sc > 0:
                 title_scores[art.article_id] = (sc, hits)
 
         matched_ids = set(per_art.keys()) | set(title_scores.keys())
@@ -311,7 +371,9 @@ class SearchEngine:
             score = (1.0 - w) * body_norm + w * title_norm
 
             # Recency only adjusts ordering within already-matched set
-            if parsed["recency"] and art.publication_date and art.publication_date in date_rank:
+            if parsed["research_overview"]:
+                score = _research_score(art, cutoff, score)
+            elif parsed["recency"] and art.publication_date and art.publication_date in date_rank:
                 rec_val = date_rank[art.publication_date] / n_dates
                 score = score * 0.8 + 0.2 * rec_val
 
@@ -337,22 +399,6 @@ class SearchEngine:
         rows.sort(
             key=lambda r: (
                 -r["score"],
-                self.by_id[r["article_id"]].publication_date or "0000-00-00",
-            ),
-            reverse=False,
-        )
-        # Fix date descending cleanly:
-        rows.sort(
-            key=lambda r: (
-                r["score"],
-                self.by_id[r["article_id"]].publication_date or "",
-            ),
-            reverse=True,
-        )
-        # Secondary deterministic tie-break by article_id ascending
-        rows.sort(
-            key=lambda r: (
-                -r["score"],
                 -(int((self.by_id[r["article_id"]].publication_date or "0000-00-00").replace("-", ""))),
                 r["article_id"],
             )
@@ -361,12 +407,29 @@ class SearchEngine:
         if top_k is not None and top_k > 0:
             rows = rows[:top_k]
 
+        unique_terms = set(terms)
         for idx, row in enumerate(rows, 1):
             row["rank"] = idx
+            matches = per_art.get(row["article_id"])
+            excerpt = exact.get(row["best"]) or (select_excerpt(
+                matches["ev"], preferred_pid=matches["best"], query=q, terms=unique_terms, tokenize=tokenize,
+            ) if matches else None)
+            row["excerpt"] = excerpt
+            if excerpt:
+                row["best"] = excerpt["passage_id"]
 
         # Check whether any result actually has body passage evidence
         has_any_evidence = any(bool(r["evidence"]) for r in rows)
         status = "ok" if has_any_evidence else "no_reliable_evidence"
 
+        # Flag limited evidence separately. Retain related search results for inspection.
+        samples = [
+            p.text for row in rows[:4] for p in self.by_id[row["article_id"]].passages
+            if p.passage_id == row["best"]
+        ]
+        if not phrase and not any(any(c.isalpha() for c in term) for term in terms):
+            base["evidence_notice"] = "numbers_only"
+        elif missing_fact_anchor(q, samples):
+            base["evidence_notice"] = "missing_detail"
         base["latency_ms"] = round((time.perf_counter() - t0) * 1000, 2)
         return {**base, "status": status, "results": rows}

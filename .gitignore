@@ -28,3 +28,7 @@ Thumbs.db
 # Runtime temp files
 *.tmp
 *.log
+
+# Classroom launcher and local copies
+.scut-local/
+wheels/

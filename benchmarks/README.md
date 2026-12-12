@@ -4,7 +4,7 @@ This directory implements the reproducible, strictly offline E1–E5 retrieval e
 
 > **Important Separation Policy**
 > - `benchmarks/dev/` is a **public development set** for sanity-checking code, edge cases, and failure modes.
-> - Independent holdout queries and labels are held separately by the reviewer (Codex) and run in an isolated checkout.
+> - Independent holdout queries and labels are held separately by the independent evaluator and run in an isolated checkout.
 > - `benchmarks/latest_report.json` is intentionally **not** populated from dev-set runs; `/api/lab/report` continues to return `available=false` until real holdout results are produced and signed off.
 
 ## 1. Bound Frozen Corpus Baseline
@@ -67,7 +67,7 @@ python benchmarks/run_eval.py score \
   --out runs/dev/score
 ```
 
-### Independent Holdout Set (Reviewer / Codex)
+### Independent Holdout Set (Independent evaluator)
 
 ```bash
 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \

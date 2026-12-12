@@ -1,0 +1,158 @@
+{
+  "snapshot": "2026-12-10T13:41:05.630466+00:00",
+  "corpus_sha256": "9c5ca3460d7c4b51fbe203d63d024189d9b7412d3741d857903ac1c855f6b6e9",
+  "listed": 60,
+  "first_50_present": true,
+  "records": 60,
+  "summary_lengths": {
+    "2": 59,
+    "1": 1
+  },
+  "verified_quotes": 119,
+  "examples": [
+    {
+      "query": "What are the latest research achievements at SCUT?",
+      "candidates": 45,
+      "top_five": [
+        {
+          "title": "Collaborative Research Involving SCUT Published in Science, Advancing Research on the Global Marine Nitrogen Cycle",
+          "publication_date": "2026-11-28",
+          "topic": "科研进展",
+          "source_url": "https://www.scut.edu.cn/en/2026/1201/c640a61053/page.htm"
+        },
+        {
+          "title": "SCUT Develops Injectable Coacervate Materials, Offering a New Strategy for Osteoarthritis Treatment",
+          "publication_date": "2026-11-09",
+          "topic": "科研进展",
+          "source_url": "https://www.scut.edu.cn/en/2026/1130/c640a61024/page.htm"
+        },
+        {
+          "title": "SCUT Research Team Reports New Findings on Cobalt-Mediated Metalloimmunotherapy, Effectively Reprogramming the Tumor Microenvironment",
+          "publication_date": "2026-09-25",
+          "topic": "科研进展",
+          "source_url": "https://www.scut.edu.cn/en/2026/1010/c640a60650/page.htm"
+        },
+        {
+          "title": "SCUT Center for Electron Microscopy Publishes Another Paper in Nature, Bringing Its Nature and Science Publications to Seven over Three Years",
+          "publication_date": "2026-07-24",
+          "topic": "科研进展",
+          "source_url": "https://www.scut.edu.cn/en/2026/0730/c640a60403/page.htm"
+        },
+        {
+          "title": "SCUT Overcomes a Major Challenge in Methanol-Based Biomanufacturing, Setting a New Record for Microbial Methanol Tolerance",
+          "publication_date": "2026-07-06",
+          "topic": "科研进展",
+          "source_url": "https://www.scut.edu.cn/en/2026/0717/c640a60360/page.htm"
+        }
+      ]
+    },
+    {
+      "query": "Find news related to international cooperation",
+      "candidates": 36,
+      "top_five": [
+        {
+          "title": "A New Chapter in Advancing Cooperation in Education, Sci-Tech Innovation, and Talent Development: SCUT President Yang Zhongmin Leads Delegation to Hong Kong",
+          "publication_date": "2026-07-30",
+          "topic": "国际合作",
+          "source_url": "https://www.scut.edu.cn/en/2026/0818/c640a60430/page.htm"
+        },
+        {
+          "title": "SCUT Visits Singapore for Collaboration Council Meeting to Deepen China-Singapore Cooperation in Science, Education and Technology",
+          "publication_date": "2026-08-31",
+          "topic": "国际合作",
+          "source_url": "https://www.scut.edu.cn/en/2026/0924/c640a60606/page.htm"
+        },
+        {
+          "title": "SCUT Delegation Visits Europe to Strengthen International Cooperation and Advance High-Level Opening-Up",
+          "publication_date": "2026-06-02",
+          "topic": "国际合作",
+          "source_url": "https://www.scut.edu.cn/en/2026/0612/c640a60177/page.htm"
+        },
+        {
+          "title": "SCUT President Yang Zhongmin Leads a Delegation to Hong Kong to Deepen Cross-Border Cooperation in Education, Science and Technology, and Talent Development",
+          "publication_date": "2026-09-21",
+          "topic": "国际合作",
+          "source_url": "https://www.scut.edu.cn/en/2026/0924/c640a60609/page.htm"
+        },
+        {
+          "title": "SCUT Delegation Visits Three European Confucius Institutes for Anniversary Celebrations and an Unveiling Ceremony",
+          "publication_date": "2026-10-21",
+          "topic": "国际合作",
+          "source_url": "https://www.scut.edu.cn/en/2026/1030/c640a60790/page.htm"
+        }
+      ]
+    },
+    {
+      "query": "最新科研成果",
+      "candidates": 38,
+      "top_five": [
+        {
+          "title": "Collaborative Research Involving SCUT Published in Science, Advancing Research on the Global Marine Nitrogen Cycle",
+          "publication_date": "2026-11-28",
+          "topic": "科研进展",
+          "source_url": "https://www.scut.edu.cn/en/2026/1201/c640a61053/page.htm"
+        },
+        {
+          "title": "SCUT Develops Injectable Coacervate Materials, Offering a New Strategy for Osteoarthritis Treatment",
+          "publication_date": "2026-11-09",
+          "topic": "科研进展",
+          "source_url": "https://www.scut.edu.cn/en/2026/1130/c640a61024/page.htm"
+        },
+        {
+          "title": "SCUT Research Team Reports New Findings on Cobalt-Mediated Metalloimmunotherapy, Effectively Reprogramming the Tumor Microenvironment",
+          "publication_date": "2026-09-25",
+          "topic": "科研进展",
+          "source_url": "https://www.scut.edu.cn/en/2026/1010/c640a60650/page.htm"
+        },
+        {
+          "title": "SCUT Center for Electron Microscopy Publishes Another Paper in Nature, Bringing Its Nature and Science Publications to Seven over Three Years",
+          "publication_date": "2026-07-24",
+          "topic": "科研进展",
+          "source_url": "https://www.scut.edu.cn/en/2026/0730/c640a60403/page.htm"
+        },
+        {
+          "title": "SCUT Overcomes a Major Challenge in Methanol-Based Biomanufacturing, Setting a New Record for Microbial Methanol Tolerance",
+          "publication_date": "2026-07-06",
+          "topic": "科研进展",
+          "source_url": "https://www.scut.edu.cn/en/2026/0717/c640a60360/page.htm"
+        }
+      ]
+    },
+    {
+      "query": "国际合作",
+      "candidates": 36,
+      "top_five": [
+        {
+          "title": "SCUT Visits Singapore for Collaboration Council Meeting to Deepen China-Singapore Cooperation in Science, Education and Technology",
+          "publication_date": "2026-08-31",
+          "topic": "国际合作",
+          "source_url": "https://www.scut.edu.cn/en/2026/0924/c640a60606/page.htm"
+        },
+        {
+          "title": "A New Chapter in Advancing Cooperation in Education, Sci-Tech Innovation, and Talent Development: SCUT President Yang Zhongmin Leads Delegation to Hong Kong",
+          "publication_date": "2026-07-30",
+          "topic": "国际合作",
+          "source_url": "https://www.scut.edu.cn/en/2026/0818/c640a60430/page.htm"
+        },
+        {
+          "title": "SCUT Delegation Visits Europe to Strengthen International Cooperation and Advance High-Level Opening-Up",
+          "publication_date": "2026-06-02",
+          "topic": "国际合作",
+          "source_url": "https://www.scut.edu.cn/en/2026/0612/c640a60177/page.htm"
+        },
+        {
+          "title": "SCUT President Yang Zhongmin Leads a Delegation to Hong Kong to Deepen Cross-Border Cooperation in Education, Science and Technology, and Talent Development",
+          "publication_date": "2026-09-21",
+          "topic": "国际合作",
+          "source_url": "https://www.scut.edu.cn/en/2026/0924/c640a60609/page.htm"
+        },
+        {
+          "title": "SCUT Delegation Visits Three European Confucius Institutes for Anniversary Celebrations and an Unveiling Ceremony",
+          "publication_date": "2026-10-21",
+          "topic": "国际合作",
+          "source_url": "https://www.scut.edu.cn/en/2026/1030/c640a60790/page.htm"
+        }
+      ]
+    }
+  ]
+}

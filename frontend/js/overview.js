@@ -1,7 +1,11 @@
+import { lakeLight } from './scene-studies.js';
+import { dockBoat } from './collection-motion.js';
 // 总览（参考 ③）：网格大字给出语料篇数、覆盖期、类别与缺失；月度柱图共享基线并写清分母；
 // 选中月份时红点移到该月标签下，柱高从旧值过渡到新值，下方报道列表同步更新。
 
 import { h, svg, tween, easeOut, fmtDate } from './util.js';
+import { lake } from '../studio/art.js';
+import { spectrum } from './spectrum.js';
 import * as api from './api.js';
 import { TOPIC_COLOR } from './reader.js';
 
@@ -31,6 +35,7 @@ export class Overview {
       for (let y = y0, m = m0; y < y1 || (y === y1 && m <= m1); m === 12 ? (y++, m = 1) : m++) months.push(`${y}-${String(m).padStart(2, '0')}`);
     }
     this.months = months;
+    this.colorBands=spectrum(this.root.querySelector('#spectrum'),arts,months,TOPICS,m=>this.pick(m, 'spectrum'));
     this.numbers(arts, dated);
     this.chart();
     this.topicsPanel();
@@ -39,9 +44,18 @@ export class Overview {
 
   /** 进入视图时数字从 0 走到真实值（结束后为准确读数；减少动效时直接显示）。 */
   enter() {
+    if (!this.drawn) {
+      lake(this.root.querySelector('.lake canvas'),true);
+      this.drawn=true;
+    }
+    lakeLight(this.root.querySelector('.lake'));
+    this.colorBands?.(this.month,this.topic);
+    const entry = this.entry = (this.entry || 0) + 1;
     this.root.querySelectorAll('.num .v [data-n]').forEach(el => {
       const n = Number(el.dataset.n);
-      tween(700, p => { el.textContent = String(Math.round(n * p)); }, easeOut);
+      tween(540, p => {
+        if (this.entry === entry) el.textContent = String(Math.round(n * p));
+      }, easeOut);
     });
   }
 
@@ -92,15 +106,15 @@ export class Overview {
     const bars = [], vals = [];
     this.months.forEach((m, i) => {
       const x = L + i * bw;
-      const g = svg('g', { class: 'm', tabindex: 0, role: 'button', 'aria-pressed': String(this.month === m), 'aria-label': `${m}：${cur[i]} 篇` });
+      const g = svg('g', { class: 'm', tabindex: 0, role: 'button', 'aria-pressed': String(this.month === m), 'aria-label': `${Number(m.slice(5))}月 ${cur[i]} 篇，${m.slice(0,4)} 年` });
       const bar = svg('rect', { class: 'bar' + (this.month === m ? ' sel' : ''), x: x + bw * .2, width: bw * .6, rx: 2 });
       const val = svg('text', { class: 'val', x: x + bw / 2 });
       const lab = svg('text', { class: 'mlab' + (this.month === m ? ' sel' : ''), x: x + bw / 2, y: H - B + 16 });
       lab.textContent = `${Number(m.slice(5))}月`;
-      g.append(svg('rect', { class: 'hit', x, y: T, width: bw, height: H - B - T }), bar, val, lab);
-      g.addEventListener('click', () => this.pick(m));
+      g.append(svg('rect', { class: 'hit', x, y: T, width: bw, height: H - B - T }), bar, lab, val);
+      g.addEventListener('click', () => this.pick(m, 'chart'));
       g.addEventListener('keydown', e => {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.pick(m); }
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.pick(m, 'chart'); }
         if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); (e.key === 'ArrowRight' ? g.nextElementSibling : g.previousElementSibling)?.focus?.(); }
       });
       s.append(g);
@@ -112,19 +126,21 @@ export class Overview {
     s.append(dot);
     const fromX = this.dotX ?? (this.month ? dotX(this.month) : -20);
     const toX = this.month ? dotX(this.month) : -20;
-    this.dotX = toX;
-
-    tween(600, p => {
+    const revision = this.revision = (this.revision || 0) + 1;
+    const live = this.heights = prev.slice();
+    tween(this.root.hidden ? 0 : 440, p => {
+      if (revision !== this.revision) return;
       cur.forEach((v, i) => {
-        const hv = prev[i] + (v - prev[i]) * p;
+        const hv = live[i] = prev[i] + (v - prev[i]) * p;
         bars[i].setAttribute('y', yOf(hv));
         bars[i].setAttribute('height', Math.max(0, yOf(0) - yOf(hv)));
         vals[i].setAttribute('y', yOf(hv) - 6);
         vals[i].textContent = v ? (p < 1 ? Math.round(hv) : v) : '';
       });
-      dot.setAttribute('cx', fromX < 0 || toX < 0 ? toX : fromX + (toX - fromX) * p);
+      this.dotX = fromX < 0 || toX < 0 ? toX : fromX + (toX - fromX) * p;
+      dot.setAttribute('cx', this.dotX);
     });
-    this.heights = cur;
+
 
     const dated = cur.reduce((a, b) => a + b, 0);
     const missing = api.articles().filter(a => !a.publication_date && (!this.topic || a.topic === this.topic)).length;
@@ -143,18 +159,28 @@ export class Overview {
         return h('button', { class: 'hbar', style: `--c:${t ? TOPIC_COLOR[t] : 'var(--on-dark-3)'}`, 'aria-pressed': String(this.topic === t), onclick: () => this.pickTopic(t) },
           h('span', {}, t || '全部'), h('span', { class: 'track' }, h('i', { style: `width:${100 * n / N}%` })), h('span', { class: 'n' }, `${n}/${N}`));
       }),
-      h('p', { class: 'note' }, `分母：全部 ${N} 篇。每篇一个主类别，四类之和等于总数。点击类别筛选上方柱图与下方报道。`));
+      h('p', { class: 'note' }, `分母：全部 ${N} 篇。每篇一个主类别，四类之和等于总数。点选类别可同时筛选月份统计与报道列表。`));
   }
 
   /**
    * 选择或取消月份。
    * @param {string} m 形如 2026-04
    */
-  pick(m) {
+  pick(m, origin) {
+    // On phones the timeline sits above the graph. Keep the touched month
+    // in place even when the new result set adds or removes many rows.
+    const graph = origin === 'spectrum' && this.root.querySelector('#spectrum');
+    const top = graph && graph.getBoundingClientRect().top;
+    const dir = this.month && m < this.month ? -1 : 1;
+    this.monthResults.style.setProperty('--from', (dir*10)+'px');
     this.month = this.month === m ? null : m;
     this.chart();
     this.list();
-    this.root.querySelector(`#ovMonths g.m:nth-of-type(${this.months.indexOf(m) + 1})`)?.focus({ preventScroll: true });
+    if (graph) {
+      const delta = graph.getBoundingClientRect().top - top;
+      if (Math.abs(delta) > 1) window.scrollBy({top:delta, behavior:'instant'});
+    }
+    if (origin === 'chart') this.root.querySelectorAll('#ovMonths g.m')[this.months.indexOf(m)]?.focus({ preventScroll: true });
   }
 
   /**
@@ -170,12 +196,46 @@ export class Overview {
 
   /** 与当前月份、类别同步的报道时间线；标题行吸顶，滚动时始终知道在看哪一组。 */
   list() {
+    this.colorBands?.(this.month,this.topic);
     const arts = api.articles()
       .filter(a => (!this.topic || a.topic === this.topic) && (!this.month || (a.publication_date || '').startsWith(this.month)))
       .sort((a, b) => String(b.publication_date).localeCompare(String(a.publication_date)));
     const label = [this.month, this.topic].filter(Boolean).join(' · ') || '全部报道';
     const box = this.root.querySelector('#ovList');
-    box.replaceChildren(
+    // Keep the shelf mounted while results change. Its scroll position, focus
+    // and partially folded leaves survive a second press on a small screen.
+    if (!this.shelf) {
+      this.shelf = h('nav', {class:'month-shelf', 'aria-label':'按发布日期翻阅月份'});
+      this.monthResults = h('div', {class:'month-results'});
+      this.root.querySelector('.lake-caption').append(this.shelf);
+      box.replaceChildren(this.monthResults);
+    }
+    if (this.shelfMonths !== this.months) {
+      this.shelfMonths = this.months;
+      const leaves = this.months.map(m => {
+        const [year, month] = m.split('-');
+        return h('button', {class:'month-leaf', type:'button', dataset:{month:m},
+          'aria-label':`${year} ${month} 月，按发布日期浏览`,
+          onclick:() => this.pick(m) },
+          h('small', {}, year), ' ', h('strong', {}, month));
+      });
+      this.shelf.replaceChildren(...leaves);
+    }
+    for (const leaf of this.shelf.children) {
+      leaf.setAttribute('aria-pressed', String(leaf.dataset.month === this.month));
+    }
+    const index = this.months.indexOf(this.month);
+    const dock = index < 0 ? 67 : 21 + 58 * (index + .5) / this.months.length;
+    dockBoat(this.root.querySelector('.sail'),dock);
+    if (!this.root.hidden) lakeLight(this.root.querySelector('.lake'),false);
+    const selected = this.shelf.querySelector('[aria-pressed=true]');
+    if (selected && this.shelf.scrollWidth > this.shelf.clientWidth) {
+      const b = selected.getBoundingClientRect(), rail = this.shelf.getBoundingClientRect();
+      if (b.left < rail.left || b.right > rail.right) this.shelf.scrollBy({
+        left:b.left - rail.left - (rail.width - b.width)/2, behavior:'auto'
+      });
+    }
+    this.monthResults.replaceChildren(
       h('div', { class: 'ovhead' }, h('h3', {}, `${label} · ${arts.length} 篇`),
         (this.month || this.topic) && h('button', { class: 'secondary', onclick: () => { this.month = null; this.topic = null; this.chart(); this.topicsPanel(); this.list(); } }, '清除选择')),
       arts.length

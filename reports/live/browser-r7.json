@@ -1,0 +1,390 @@
+{
+  "1440": [
+    {
+      "query_id": "dev-exact-equis",
+      "answerable": true,
+      "article_hit_at_3": true,
+      "evidence_supported": true,
+      "search_candidates": 25,
+      "rendered_top_three": [
+        "c640a60684",
+        "c640a60746",
+        "c640a60431"
+      ]
+    },
+    {
+      "query_id": "dev-exact-gassb",
+      "answerable": true,
+      "article_hit_at_3": true,
+      "evidence_supported": true,
+      "search_candidates": 53,
+      "rendered_top_three": [
+        "c640a60052",
+        "c640a60403",
+        "c640a60447"
+      ]
+    },
+    {
+      "query_id": "dev-exact-korre",
+      "answerable": true,
+      "article_hit_at_3": true,
+      "evidence_supported": true,
+      "search_candidates": 48,
+      "rendered_top_three": [
+        "c640a60393",
+        "c640a60850",
+        "c640a60431"
+      ]
+    },
+    {
+      "query_id": "dev-exact-usnews-subjects",
+      "answerable": true,
+      "article_hit_at_3": true,
+      "evidence_supported": true,
+      "search_candidates": 48,
+      "rendered_top_three": [
+        "c640a60253",
+        "c640a61178",
+        "c640a60396"
+      ]
+    },
+    {
+      "query_id": "dev-para-bio-methanol",
+      "answerable": true,
+      "article_hit_at_3": true,
+      "evidence_supported": true,
+      "search_candidates": 25,
+      "rendered_top_three": [
+        "c640a60360",
+        "c640a60179",
+        "c640a60403"
+      ]
+    },
+    {
+      "query_id": "dev-para-green-binder",
+      "answerable": true,
+      "article_hit_at_3": true,
+      "evidence_supported": true,
+      "search_candidates": 16,
+      "rendered_top_three": [
+        "c640a60789",
+        "c640a60176",
+        "c640a61177"
+      ]
+    },
+    {
+      "query_id": "dev-para-joint-lubrication",
+      "answerable": true,
+      "article_hit_at_3": true,
+      "evidence_supported": true,
+      "search_candidates": 16,
+      "rendered_top_three": [
+        "c640a61024",
+        "c640a61036",
+        "c640a60359"
+      ]
+    },
+    {
+      "query_id": "dev-para-tumor-peptide",
+      "answerable": true,
+      "article_hit_at_3": true,
+      "evidence_supported": true,
+      "search_candidates": 20,
+      "rendered_top_three": [
+        "c640a60447",
+        "c640a60403",
+        "c640a60052"
+      ]
+    },
+    {
+      "query_id": "dev-para-zh-choir",
+      "answerable": true,
+      "article_hit_at_3": true,
+      "evidence_supported": true,
+      "search_candidates": 3,
+      "rendered_top_three": [
+        "c640a61176",
+        "c640a60551",
+        "c640a60431"
+      ]
+    },
+    {
+      "query_id": "dev-public-bari",
+      "answerable": true,
+      "article_hit_at_3": true,
+      "evidence_supported": true,
+      "search_candidates": 26,
+      "rendered_top_three": [
+        "c640a60310",
+        "c640a60790",
+        "c640a60746"
+      ]
+    },
+    {
+      "query_id": "dev-time-flash-drought",
+      "answerable": true,
+      "article_hit_at_3": true,
+      "evidence_supported": true,
+      "search_candidates": 5,
+      "rendered_top_three": [
+        "c640a60178",
+        "c640a60308",
+        "c640a60332"
+      ]
+    },
+    {
+      "query_id": "dev-time-hk-nov",
+      "answerable": true,
+      "article_hit_at_3": true,
+      "evidence_supported": true,
+      "search_candidates": 6,
+      "rendered_top_three": [
+        "c640a61039",
+        "c640a60851",
+        "c640a61027"
+      ]
+    },
+    {
+      "query_id": "dev-time-nature-jul",
+      "answerable": true,
+      "article_hit_at_3": true,
+      "evidence_supported": true,
+      "search_candidates": 6,
+      "rendered_top_three": [
+        "c640a60359",
+        "c640a60403",
+        "c640a60360"
+      ]
+    },
+    {
+      "query_id": "dev-unans-nobel",
+      "answerable": false,
+      "article_hit_at_3": false,
+      "evidence_supported": false,
+      "search_candidates": 39,
+      "rendered_top_three": [
+        "c640a60361",
+        "c640a61055",
+        "c640a60814"
+      ]
+    },
+    {
+      "query_id": "dev-unans-tuition",
+      "answerable": false,
+      "article_hit_at_3": false,
+      "evidence_supported": false,
+      "search_candidates": 40,
+      "rendered_top_three": [
+        "c640a60433",
+        "c640a61175",
+        "c640a60850"
+      ]
+    },
+    {
+      "query_id": "dev-unans-zh-shuttle",
+      "answerable": false,
+      "article_hit_at_3": false,
+      "evidence_supported": false,
+      "search_candidates": 20,
+      "rendered_top_three": [
+        "c640a61037",
+        "c640a61036",
+        "c640a60431"
+      ]
+    }
+  ],
+  "390": [
+    {
+      "query_id": "dev-exact-equis",
+      "answerable": true,
+      "article_hit_at_3": true,
+      "evidence_supported": true,
+      "search_candidates": 25,
+      "rendered_top_three": [
+        "c640a60684",
+        "c640a60746",
+        "c640a60431"
+      ]
+    },
+    {
+      "query_id": "dev-exact-gassb",
+      "answerable": true,
+      "article_hit_at_3": true,
+      "evidence_supported": true,
+      "search_candidates": 53,
+      "rendered_top_three": [
+        "c640a60052",
+        "c640a60403",
+        "c640a60447"
+      ]
+    },
+    {
+      "query_id": "dev-exact-korre",
+      "answerable": true,
+      "article_hit_at_3": true,
+      "evidence_supported": true,
+      "search_candidates": 48,
+      "rendered_top_three": [
+        "c640a60393",
+        "c640a60850",
+        "c640a60431"
+      ]
+    },
+    {
+      "query_id": "dev-exact-usnews-subjects",
+      "answerable": true,
+      "article_hit_at_3": true,
+      "evidence_supported": true,
+      "search_candidates": 48,
+      "rendered_top_three": [
+        "c640a60253",
+        "c640a61178",
+        "c640a60396"
+      ]
+    },
+    {
+      "query_id": "dev-para-bio-methanol",
+      "answerable": true,
+      "article_hit_at_3": true,
+      "evidence_supported": true,
+      "search_candidates": 25,
+      "rendered_top_three": [
+        "c640a60360",
+        "c640a60179",
+        "c640a60403"
+      ]
+    },
+    {
+      "query_id": "dev-para-green-binder",
+      "answerable": true,
+      "article_hit_at_3": true,
+      "evidence_supported": true,
+      "search_candidates": 16,
+      "rendered_top_three": [
+        "c640a60789",
+        "c640a60176",
+        "c640a61177"
+      ]
+    },
+    {
+      "query_id": "dev-para-joint-lubrication",
+      "answerable": true,
+      "article_hit_at_3": true,
+      "evidence_supported": true,
+      "search_candidates": 16,
+      "rendered_top_three": [
+        "c640a61024",
+        "c640a61036",
+        "c640a60359"
+      ]
+    },
+    {
+      "query_id": "dev-para-tumor-peptide",
+      "answerable": true,
+      "article_hit_at_3": true,
+      "evidence_supported": true,
+      "search_candidates": 20,
+      "rendered_top_three": [
+        "c640a60447",
+        "c640a60403",
+        "c640a60052"
+      ]
+    },
+    {
+      "query_id": "dev-para-zh-choir",
+      "answerable": true,
+      "article_hit_at_3": true,
+      "evidence_supported": true,
+      "search_candidates": 3,
+      "rendered_top_three": [
+        "c640a61176",
+        "c640a60551",
+        "c640a60431"
+      ]
+    },
+    {
+      "query_id": "dev-public-bari",
+      "answerable": true,
+      "article_hit_at_3": true,
+      "evidence_supported": true,
+      "search_candidates": 26,
+      "rendered_top_three": [
+        "c640a60310",
+        "c640a60790",
+        "c640a60746"
+      ]
+    },
+    {
+      "query_id": "dev-time-flash-drought",
+      "answerable": true,
+      "article_hit_at_3": true,
+      "evidence_supported": true,
+      "search_candidates": 5,
+      "rendered_top_three": [
+        "c640a60178",
+        "c640a60308",
+        "c640a60332"
+      ]
+    },
+    {
+      "query_id": "dev-time-hk-nov",
+      "answerable": true,
+      "article_hit_at_3": true,
+      "evidence_supported": true,
+      "search_candidates": 6,
+      "rendered_top_three": [
+        "c640a61039",
+        "c640a60851",
+        "c640a61027"
+      ]
+    },
+    {
+      "query_id": "dev-time-nature-jul",
+      "answerable": true,
+      "article_hit_at_3": true,
+      "evidence_supported": true,
+      "search_candidates": 6,
+      "rendered_top_three": [
+        "c640a60359",
+        "c640a60403",
+        "c640a60360"
+      ]
+    },
+    {
+      "query_id": "dev-unans-nobel",
+      "answerable": false,
+      "article_hit_at_3": false,
+      "evidence_supported": false,
+      "search_candidates": 39,
+      "rendered_top_three": [
+        "c640a60361",
+        "c640a61055",
+        "c640a60814"
+      ]
+    },
+    {
+      "query_id": "dev-unans-tuition",
+      "answerable": false,
+      "article_hit_at_3": false,
+      "evidence_supported": false,
+      "search_candidates": 40,
+      "rendered_top_three": [
+        "c640a60433",
+        "c640a61175",
+        "c640a60850"
+      ]
+    },
+    {
+      "query_id": "dev-unans-zh-shuttle",
+      "answerable": false,
+      "article_hit_at_3": false,
+      "evidence_supported": false,
+      "search_candidates": 20,
+      "rendered_top_three": [
+        "c640a61037",
+        "c640a61036",
+        "c640a60431"
+      ]
+    }
+  ]
+}

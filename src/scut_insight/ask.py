@@ -14,12 +14,12 @@ Modes:
 from __future__ import annotations
 
 import json
-import re
 from typing import Any
 
 import httpx
 
 from .config import DEEPSEEK_API_KEY, DEEPSEEK_BASE_URL, DEEPSEEK_MODEL
+from .excerpts import sentence_spans
 from .retrieval import SearchEngine
 
 
@@ -60,9 +60,10 @@ def answer_query(
     topic: str | None = None,
     month: str | None = None,
     stub_cited: bool = False,
+    allow_external: bool = True,
 ) -> dict[str, Any]:
     res = engine.search(q, topic=topic, month=month, title_weight=0.3)
-    evidence: list[dict[str, str]] = []
+    evidence: list[dict[str, Any]] = []
     allowed_map: dict[str, str] = {}
 
     for row in res["results"][:4]:
@@ -70,10 +71,11 @@ def answer_query(
         if not pid:
             continue
         aid = row["article_id"]
-        evidence.append({"article_id": aid, "passage_id": pid})
+        evidence.append({"article_id": aid, "passage_id": pid, "excerpt": row.get("excerpt")})
         allowed_map[pid] = aid
 
-    if not evidence:
+    # The same evidence check powers the visible search notice.
+    if not evidence or res.get("evidence_notice"):
         return {
             "status": "insufficient_evidence",
             "stub": False,
@@ -88,9 +90,12 @@ def answer_query(
         for ev in evidence[:3]:
             art = engine.by_id[ev["article_id"]]
             pas = next(p for p in art.passages if p.passage_id == ev["passage_id"])
-            # Lead sentence from the verified real passage
-            m = re.match(r"^(.+?[.!?])(?:\s+|$)", pas.text)
-            lead = m.group(1) if m else pas.text[:180]
+            excerpt = ev["excerpt"]
+            if excerpt:
+                lead = excerpt["text"]
+            else:
+                spans = sentence_spans(pas.text)
+                lead = pas.text[slice(*spans[0])] if spans else pas.text
             claims.append(
                 {
                     "text": f"According to \"{art.title}\" ({art.publication_date or 'date unknown'}), {lead}",
@@ -113,7 +118,7 @@ def answer_query(
         }
 
     # No API key -> clean degraded mode preserving real evidence list
-    if not DEEPSEEK_API_KEY:
+    if not allow_external or not DEEPSEEK_API_KEY:
         return {
             "status": "missing_api_key",
             "stub": False,

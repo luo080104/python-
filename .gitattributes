@@ -8,3 +8,5 @@ tests/fixtures/*.html linguist-vendored
 runs/dev/* linguist-generated
 runs/dev/score/* linguist-generated
 docs/assets/*.svg linguist-generated
+
+*.cmd text eol=crlf

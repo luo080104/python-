@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "scut-insight"
-version = "0.1.0"
+version = "2.0.0"
 description = "SCUT English News Retrieval and Evidence-Grounded Reading System"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -29,7 +29,7 @@ scut-insight = "scut_insight.cli:main"
 where = ["src"]
 
 [tool.pytest.ini_options]
-pythonpath = ["src"]
+pythonpath = ["src", "."]
 testpaths = ["tests"]
 
 [tool.ruff.lint]

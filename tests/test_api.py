@@ -238,3 +238,38 @@ def test_same_second_four_valid_html_import_no_collision_and_all_searchable_s3(t
             res = client.get("/api/search", params={"q": unique_token}).json()
             assert res["status"] == "ok"
             assert res["results"][0]["article_id"] == expected_aid
+
+
+def test_raw_preview_finds_real_body_after_long_navigation(tmp_path: Path):
+    db = tmp_path / "preview.db"
+    store = CorpusStore(db)
+    html = (Path(__file__).parents[1] / "data/raw/articles/c640a60310.html").read_text(
+        encoding="utf-8"
+    )
+    article = parse_article_html(
+        html, source_url="https://www.scut.edu.cn/en/2026/0709/c640a60310/page.htm"
+    )
+    store.upsert_article(article, raw_html=html)
+    with TestClient(create_app(db_path=db)) as client:
+        response = client.get(f"/api/articles/{article.article_id}/raw")
+    data = response.json()
+    start = data["raw_html_start"]
+    assert start > 3500
+    assert html[start:start + 3500] == data["raw_html_excerpt"]
+    assert "On June 17" in data["raw_html_excerpt"]
+    assert data["cleaner_comparison"]["bs4"]["paragraphs"] == len(data["passages"]) == 4
+    assert data["cleaner_comparison"]["bs4"]["footer_leak_lines"] == 0
+
+
+def test_read_only_blocks_import_and_live_inference(tmp_path, monkeypatch):
+    _build_test_client(tmp_path)
+    monkeypatch.setattr("scut_insight.ask.DEEPSEEK_API_KEY", "unused")
+    app = create_app(db_path=tmp_path / "api_test.db", read_only=True)
+    client = TestClient(app)
+    assert client.get("/api/corpus").json()["read_only"]
+    status = client.get("/api/status").json()
+    assert status["app_version"] == "2.0.0" and not status["llm_available"]
+    assert client.post("/api/import", files={"files": ("test.html", b"hello")}).status_code in {404, 405}
+    assert client.get("/api/import/id/events").status_code == 404
+    assert client.post("/api/ask", json={"q": "UNU"}).json()["status"] == "missing_api_key"
+    assert client.get("/api/search", params={"q": '"Global AI Network"'}).json()["results"]

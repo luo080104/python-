@@ -277,10 +277,12 @@ def cmd_stats(args: argparse.Namespace) -> int:
     store = CorpusStore(db_path=args.db)
     manifest = store.get_active_manifest()
     arts = store.list_articles()
+    from .topics import PROFILE, for_reading
+
     topic_counts: dict[str, int] = {}
-    for a in arts:
+    for a in map(for_reading, arts):
         topic_counts[a.topic] = topic_counts.get(a.topic, 0) + 1
-    out = {**manifest, "topics": topic_counts}
+    out = {**manifest, "topics": topic_counts, "topic_profile": PROFILE}
     print(json.dumps(out, ensure_ascii=False, indent=2))
     return 0
 

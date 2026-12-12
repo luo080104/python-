@@ -76,7 +76,7 @@ export function tween(ms, step, ease = easeInOut) {
   return new Promise(resolve => {
     const t0 = performance.now();
     const frame = now => {
-      const t = Math.min(1, (now - t0) / ms);
+      const t = motionOK() ? Math.max(0, Math.min(1, (now - t0) / ms)) : 1;
       step(ease(t));
       if (t < 1) requestAnimationFrame(frame); else resolve();
     };

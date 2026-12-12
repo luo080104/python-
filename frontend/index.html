@@ -5,20 +5,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- 接真实后端时在 content 填 API 根地址，例如 /api；加 ?demo=1 可切回演示数据 -->
 <meta name="scut-api" content="/api">
-<title>SCUT Insight · 华工英文新闻检索与证据阅读</title>
+<title>SCUT Insight 2.0 · 华工英文新闻检索与证据阅读</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/edition.css">
+<link rel="stylesheet" href="css/motion.css">
+<link rel="stylesheet" href="css/collection.css">
 </head>
 <body class="booting">
 <a class="skip" href="#q">跳到搜索框</a>
 
 <header class="top">
   <div class="brand"><span class="mark" aria-hidden="true"></span>SCUT <i>Insight</i><small>课程项目 · 非官方</small></div>
-  <nav class="tabs" aria-label="视图">
-    <button data-view="search" aria-current="page">检索</button>
-    <button data-view="overview">总览</button>
-    <button data-view="lab">实验台</button>
-    <button data-view="data">数据</button>
+  <nav class="tabs" aria-label="新闻导航">
+    <button data-view="search" aria-current="page">搜新闻</button>
+    <button data-view="atlas">按主题找</button>
+    <button data-view="overview">按月份找</button>
+    <button data-view="lab">比较排名</button>
+    <button data-view="data">导入新闻</button>
   </nav>
   <div class="status">
     <span id="corpusBadge" class="badge">载入中</span>
@@ -29,32 +33,38 @@
 <main>
   <!-- 检索：星图场景 + 搜索框 + 结果与证据 -->
   <section id="v-search" class="view">
-    <div class="stage" id="stage">
-      <canvas id="stars" aria-hidden="true"></canvas>
-      <svg id="atlas" role="group" aria-label="主题星图：选择主题或关键词查看相关报道"></svg>
-      <div id="fan" class="fan"></div>
-      <nav id="crumbs" class="crumbs" aria-label="星图路径" hidden></nav>
-      <p id="atlasHint" class="atlas-hint">点击主题或关键词，沿连线看到相关报道与原句</p>
-
-      <div class="intro" id="intro">
-        <p class="kicker">华南理工大学英文新闻 · 检索与原句核对</p>
-        <h1>Find the news.<br><em>Read the sentence.</em></h1>
-        <p class="lede">用一句话提问，找到相关报道，读到支持判断的英文原句，再打开官网核对。</p>
+    <div class="edition">
+      <div class="edition-head"><span>SCUT NEWS ARCHIVE</span><span id="rangeLabel"></span></div>
+      <div class="desk">
+      <div class="search-copy" id="intro">
+        <p class="kicker">华南理工大学 · 英文新闻档案</p>
+        <h1>华工新闻<br><em>检索室</em></h1>
+        <p class="lede">输入问题，或点下方示例查看新闻原句。</p>
         <form id="qform" class="qbox" role="search">
           <svg class="trace" aria-hidden="true"><rect id="traceRect" rx="12" ry="12"/></svg>
           <label for="q" class="sr">搜索问题</label>
           <span class="glyph" aria-hidden="true">⌕</span>
-          <input id="q" name="q" autocomplete="off" disabled placeholder="正在准备检索…">
-          <button class="primary" id="qbtn" disabled><span>搜索</span></button>
+          <input id="q" name="q" enterkeyhint="search" autocomplete="off" disabled placeholder="正在准备检索…">
         </form>
         <p id="bootline" class="bootline" aria-live="polite">读取语料清单</p>
-        <div class="chips" id="examples"></div>
+        <div class="chips" id="examples" aria-label="示例查询"></div>
+        <a class="atlas-entry" href="#atlas">按主题找新闻 <span aria-hidden="true">↗</span></a>
+      </div>
+        <button type="submit" form="qform" id="pressDial" class="press-dial" disabled>
+          <span class="machine-title">检索控制台<span class="dial-count" hidden></span></span>
+          <span class="dial-model" aria-hidden="true">
+            <span class="dial-ink"><span class="dial-number">搜索</span><span class="dial-unit">载入中</span></span>
+          </span>
+          <span class="dial-caption"><i aria-hidden="true"></i><span id="dialAction">载入语料中</span><span aria-hidden="true">↵</span></span>
+        </button>
+      <button id="skipDial" type="button" hidden>直接看结果 ↓</button>
       </div>
     </div>
 
     <section class="results" id="results" hidden aria-label="检索结果">
       <div class="resbar">
         <div>
+          <button type="button" class="revise-query" id="reviseQuery">← 修改检索词</button>
           <h2 id="resTitle">检索结果</h2>
           <p id="resExplain" class="explain"></p>
         </div>
@@ -66,37 +76,82 @@
         <aside id="readerPane" class="reader-pane" aria-label="证据阅读"></aside>
       </div>
     </section>
+    <section id="issue" hidden aria-label="华工月刊"></section>
+    <section class="dispatch"><header><h2>更多报道</h2><button id="browseMonths">按月浏览 ↗</button></header><ol id="dispatchList"></ol></section>
+    <section class="dispatch saved-shelf" id="savedShelf" hidden><header><h2>收藏的原句 <small id="savedCount"></small></h2>
+      <button id="shelfTie" type="button" aria-expanded="true" aria-controls="savedEntries"><video muted playsinline preload="none" poster="assets/knot-loose.webp" src="assets/knot-save.mp4" aria-hidden="true"></video><span>束起收藏</span></button></header><ol id="savedEntries"></ol></section>
+  </section>
+
+  <section id="v-atlas" class="view atlas-page" hidden>
+    <header class="atlas-head"><h2>按主题找新闻</h2><p>点一颗星，查看相关报道。</p></header>
+    <div class="stage" id="stage">
+      <canvas id="stars" aria-hidden="true"></canvas>
+      <svg id="atlas" role="group" aria-label="按主题找新闻，选择主题或关键词查看相关报道"></svg>
+      <div id="fan" class="fan"></div>
+      <nav id="crumbs" class="crumbs" aria-label="当前主题和报道" hidden></nav>
+      <p id="atlasHint" class="atlas-hint">大星代表主题，小星代表关键词</p>
+
+    </div>
   </section>
 
   <!-- 总览：数据覆盖与分布 -->
   <section id="v-overview" class="view" hidden>
+    <header class="lake">
+      <canvas aria-hidden="true"></canvas>
+      <div class="sail" aria-hidden="true"><svg viewBox="0 0 90 100">
+        <path fill="#163d40" d="M2 84Q44 90 88 83L72 94H19Z"/>
+        <path stroke="#163d40" stroke-width="2" d="M45 88V4"/>
+        <path fill="#ae4026" d="M48 6Q60 25 72 41L78 79H48Z"/>
+        <path fill="#fffbed" d="M41 24 12 75 40 78Z"/>
+      </svg></div>
+      <div class="lake-caption"><p class="imprint">按月份找新闻　 /　 CHRONICLE</p>
+      <h2>湖畔拾光</h2>
+      <a id="jumpStats" href="#ovStats">查看每月新闻数量 ↓</a></div>
+    </header>
     <div class="wrap">
-      <header class="vhead"><p class="kicker">Explore · 数据总览</p><h2>收录了什么，分布在哪里</h2></header>
-      <div class="grid" id="ovNumbers"></div>
-      <div class="grid two">
-        <figure class="panel" id="ovMonths"></figure>
-        <figure class="panel" id="ovTopics"></figure>
+      <div class="archive-columns">
+        <section class="panel" id="ovList" tabindex="-1" aria-label="按月浏览报道"></section>
+        <aside id="ovStats" tabindex="-1" aria-label="收录统计">
+          <section id="spectrum" aria-label="发文光谱"></section>
+          <div class="grid" id="ovNumbers"></div>
+          <figure class="panel" id="ovMonths"></figure>
+          <figure class="panel" id="ovTopics"></figure>
+          <a href="#ovList" id="jumpTimeline">返回当前报道列表 ↑</a>
+        </aside>
       </div>
-      <section class="panel" id="ovList"></section>
     </div>
   </section>
 
   <!-- 实验台：同一查询在不同标题权重下的排名变化 -->
   <section id="v-lab" class="view" hidden>
     <div class="wrap">
-      <header class="vhead"><p class="kicker">Search Lab · 实验台</p><h2>标题权重如何改变排名</h2></header>
+      <header class="vhead lab-signal"><canvas aria-hidden="true"></canvas>
+      <div class="imprint">比较新闻排名　 /　 RANK LAB</div>
+      <h2>同题，两种排序</h2>
+      <button type="button" id="traceRanks">看看哪些报道换了位置 ↓</button></header>
       <div class="lab" id="lab"></div>
     </div>
   </section>
 
   <!-- 数据：覆盖摘要与批量导入 -->
   <section id="v-data" class="view" hidden>
+    <section id="catalog" aria-label="分类卡柜"></section>
     <div class="wrap">
-      <header class="vhead"><p class="kicker">Data Center · 数据</p><h2>覆盖范围与批量导入</h2></header>
+      <header class="vhead import-title"><h2>导入与核对</h2><p>导入本地 HTML，核对清洗后的原句和日期。</p></header>
       <div class="grid two" id="dataGrid"></div>
     </div>
   </section>
 </main>
+<dialog id="room" aria-label="书院阅览室">
+  <div class="room-bar"><span class="imprint">SCUT　 /　 READING ROOM</span><button type="button" autofocus>返回　×</button></div>
+  <div class="room-in">
+    <header class="engraved"><div><p class="imprint">华南理工大学　 /　 英文新闻文库</p>
+    <h2>书院阅览室<small>華<br>工</small></h2></div>
+      <canvas class="morning" aria-hidden="true"></canvas>
+      <canvas class="roofline" aria-hidden="true"></canvas></header>
+    <div class="room-columns"><div id="roomReader"></div><aside id="related"></aside></div>
+  </div>
+</dialog>
 
 <!-- 全局证据抽屉：星图与总览共用；手机端检索结果也用它 -->
 <aside id="drawer" class="drawer" aria-label="证据阅读" hidden></aside>
@@ -104,6 +159,7 @@
 
 <footer class="foot"><span id="footNote"></span><span>键盘：/ 搜索 · J/K 切换结果 · ←/→ 切换原句 · Esc 返回</span></footer>
 
+<script defer src="vendor/gsap/gsap.min.js"></script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

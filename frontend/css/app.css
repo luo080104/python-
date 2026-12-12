@@ -5,9 +5,9 @@
 :root {
   --field-0: #050d0b; --field-1: #0a1a16; --field-2: #10291f; --field-3: #183a2f;
   --line: rgba(196, 226, 206, .13); --line-2: rgba(196, 226, 206, .24);
-  --on-dark: #e7eee4; --on-dark-2: #a6b8ad; --on-dark-3: #73887c;
+  --on-dark: #e7eee4; --on-dark-2: #a6b8ad; --on-dark-3: #8da397;
   --gold: #d8b468; --gold-hi: #f4dc9c; --gold-lo: #8a6f35;
-  --paper: #f5f0e3; --paper-2: #ece5d2; --ink: #1b2823; --ink-2: #4c5c55; --ink-3: #7b8780;
+  --paper: #f5f0e3; --paper-2: #ece5d2; --ink: #1b2823; --ink-2: #4c5c55; --ink-3: #5c6a64;
   --mark: rgba(232, 196, 92, .42);
   --red: #e5484d; --ok: #46c27a;
   --t-research: #66d1cb; --t-partner: #b39cff; --t-edu: #a6d97d; --t-campus: #f0a86c;
@@ -199,7 +199,7 @@ body:not(.booting) .trace rect { opacity: 0 }
 
 /* ── 证据阅读器（参考 ⑤）：标题与来源固定，原句经过固定焦点 ── */
 .reader { background: var(--paper); color: var(--ink); border-radius: 14px; padding: 22px 24px 20px; box-shadow: 0 20px 60px rgba(0, 0, 0, .45), 0 0 0 1px rgba(255, 255, 255, .5) inset }
-.reader .eb { display: flex; justify-content: space-between; gap: 10px; font: 600 10.5px var(--mono); letter-spacing: .12em; color: #8a6c2c; text-transform: uppercase }
+.reader .eb { display: flex; justify-content: space-between; gap: 10px; font: 600 10.5px var(--mono); letter-spacing: .12em; color: #805f22; text-transform: uppercase }
 .reader .close { font: 13px var(--sans); color: var(--ink-2); letter-spacing: 0; text-transform: none; padding: 2px 6px; border-radius: 6px }
 .reader .close:hover { background: var(--paper-2) }
 .reader .close kbd { font: 11px var(--mono); color: var(--ink-3); margin-left: 4px }

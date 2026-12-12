@@ -1,0 +1,135 @@
+{
+  "corpus_sha256": "9c5ca3460d7c4b51fbe203d63d024189d9b7412d3741d857903ac1c855f6b6e9",
+  "checked_source_spans": 395,
+  "display_budget": "One sentence per article in the first three results",
+  "public_dev": [
+    {
+      "query_id": "dev-exact-equis",
+      "answerable": true,
+      "article_hit_at_3": true,
+      "evidence_supported": true,
+      "search_candidates": 25,
+      "ask_status": "cited_answer"
+    },
+    {
+      "query_id": "dev-exact-gassb",
+      "answerable": true,
+      "article_hit_at_3": true,
+      "evidence_supported": true,
+      "search_candidates": 53,
+      "ask_status": "cited_answer"
+    },
+    {
+      "query_id": "dev-exact-korre",
+      "answerable": true,
+      "article_hit_at_3": true,
+      "evidence_supported": true,
+      "search_candidates": 48,
+      "ask_status": "cited_answer"
+    },
+    {
+      "query_id": "dev-exact-usnews-subjects",
+      "answerable": true,
+      "article_hit_at_3": true,
+      "evidence_supported": true,
+      "search_candidates": 48,
+      "ask_status": "cited_answer"
+    },
+    {
+      "query_id": "dev-para-bio-methanol",
+      "answerable": true,
+      "article_hit_at_3": true,
+      "evidence_supported": true,
+      "search_candidates": 25,
+      "ask_status": "cited_answer"
+    },
+    {
+      "query_id": "dev-para-green-binder",
+      "answerable": true,
+      "article_hit_at_3": true,
+      "evidence_supported": true,
+      "search_candidates": 16,
+      "ask_status": "cited_answer"
+    },
+    {
+      "query_id": "dev-para-joint-lubrication",
+      "answerable": true,
+      "article_hit_at_3": true,
+      "evidence_supported": true,
+      "search_candidates": 16,
+      "ask_status": "cited_answer"
+    },
+    {
+      "query_id": "dev-para-tumor-peptide",
+      "answerable": true,
+      "article_hit_at_3": true,
+      "evidence_supported": true,
+      "search_candidates": 20,
+      "ask_status": "cited_answer"
+    },
+    {
+      "query_id": "dev-para-zh-choir",
+      "answerable": true,
+      "article_hit_at_3": true,
+      "evidence_supported": true,
+      "search_candidates": 3,
+      "ask_status": "cited_answer"
+    },
+    {
+      "query_id": "dev-public-bari",
+      "answerable": true,
+      "article_hit_at_3": true,
+      "evidence_supported": true,
+      "search_candidates": 26,
+      "ask_status": "cited_answer"
+    },
+    {
+      "query_id": "dev-time-flash-drought",
+      "answerable": true,
+      "article_hit_at_3": true,
+      "evidence_supported": true,
+      "search_candidates": 5,
+      "ask_status": "cited_answer"
+    },
+    {
+      "query_id": "dev-time-hk-nov",
+      "answerable": true,
+      "article_hit_at_3": true,
+      "evidence_supported": true,
+      "search_candidates": 6,
+      "ask_status": "cited_answer"
+    },
+    {
+      "query_id": "dev-time-nature-jul",
+      "answerable": true,
+      "article_hit_at_3": true,
+      "evidence_supported": true,
+      "search_candidates": 6,
+      "ask_status": "cited_answer"
+    },
+    {
+      "query_id": "dev-unans-nobel",
+      "answerable": false,
+      "article_hit_at_3": false,
+      "evidence_supported": false,
+      "search_candidates": 39,
+      "ask_status": "insufficient_evidence"
+    },
+    {
+      "query_id": "dev-unans-tuition",
+      "answerable": false,
+      "article_hit_at_3": false,
+      "evidence_supported": false,
+      "search_candidates": 40,
+      "ask_status": "insufficient_evidence"
+    },
+    {
+      "query_id": "dev-unans-zh-shuttle",
+      "answerable": false,
+      "article_hit_at_3": false,
+      "evidence_supported": false,
+      "search_candidates": 20,
+      "ask_status": "insufficient_evidence"
+    }
+  ]
+}

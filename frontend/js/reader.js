@@ -1,7 +1,9 @@
+import { foldQuote } from './collection-motion.js';
 // 证据阅读器：检索结果、星图、总览、归纳回答共用。
-// 设计（参考 ⑤）：标题、日期、来源入口固定不动；全文段落排成一条带子，当前原句被移入固定焦点框，
-// 上下相邻段落半透明露出。切换原句只移动带子，阅读区高度不变，页面不跳动。
+// 所选原句固定在展开控件顶部；同段续文与邻段在其下方按需展开。
 
+import { excerptRange, firstSentence } from './excerpt.js';
+import { saved, toggleSaved } from './bookmarks.js';
 import { h, highlight, fmtDate } from './util.js';
 import { article } from './api.js';
 
@@ -17,6 +19,7 @@ export class Reader {
   constructor(host, opts = {}) {
     this.host = host;
     this.onClose = opts.onClose;
+    this.openRoom = opts.openRoom;
     this.a = null;
     this.renderEmpty();
   }
@@ -34,7 +37,8 @@ export class Reader {
    *   terms 用于高亮的检索词；evidence 命中段落 id（原文顺序）；focus 首先放入焦点的段落 id；
    *   note 为 browse 表示从类别／时间浏览进入，无命中段属于正常情况
    */
-  show(id, { terms = [], evidence = [], focus = null, note = null } = {}) {
+  show(id, { terms = [], evidence = [], focus = null, note = null, excerpt = null } = {}) {
+    this.excerpt = excerpt;
     const a = article(id);
     this.a = a;
     this.terms = terms;
@@ -47,8 +51,23 @@ export class Reader {
       ? [h('a', { class: 'go', href: a.source_url, target: '_blank', rel: 'noopener' }, '打开官网原文 ↗'), h('span', { class: 'url' }, a.source_url)]
       : [h('span', { class: 'nolink', title: '演示数据没有官网地址；接入真实语料后这里是官网链接' }, '演示数据 · 无官网链接'), h('span', { class: 'url' }, `article_id: ${a.article_id}`)];
 
-    this.strip = h('div', { class: 'strip' }, a.passages.map(p => h('p', { dataset: { pid: p.passage_id } }, highlight(p.text, terms))));
-    this.focusBox = h('div', { class: 'focus', 'aria-live': 'polite' }, this.strip);
+    this.quote = h('span', { class: 'proof-quote', lang: 'en' });
+    this.hint = h('span', { class: 'proof-hint' });
+    this.context = h('div', { class: 'proof-context', inert: true, 'aria-hidden': 'true' });
+    this.contextId = this.host.id + '-context';
+    this.context.id = this.contextId;
+    this.focusBox = h('button', { type: 'button', class: 'proof', 'aria-expanded': 'false',
+      'aria-controls': this.contextId, onclick: () => this.toggleContext() }, this.quote, this.hint);
+    this.pin = h('button', { class: 'save-quote', type: 'button', onclick: () => {
+      try {
+        const active = toggleSaved(this.focusBox.dataset.pid, this.currentExcerpt);
+        this.showPin(active);
+        if (active) foldQuote(this.pin,this.quote);
+        else this.pin.querySelector(".paper-slip")?.remove();
+      } catch {
+        this.pin.textContent = '未能保存，点此重试';
+      }
+    } });
     this.count = h('span', { class: 'count' });
     this.prevB = h('button', { onclick: () => this.step(-1), 'aria-label': '上一处原句' }, '← 上一处');
     this.nextB = h('button', { onclick: () => this.step(1), 'aria-label': '下一处原句' }, '下一处 →');
@@ -58,33 +77,64 @@ export class Reader {
       a.passages.map((p, i) => h('p', { onclick: () => this.go(i), dataset: { pid: p.passage_id } }, highlight(p.text, terms))));
 
     this.host.replaceChildren(h('article', { class: 'reader', style: `--c2:${TOPIC_INK[a.topic] || '#555'}` },
-      h('div', { class: 'eb' }, h('span', {}, 'Evidence · 原句核对'), this.onClose && h('button', { class: 'close', onclick: this.onClose, 'aria-label': '关闭阅读器' }, '← 返回', h('kbd', {}, 'Esc'))),
+      h('div', { class: 'eb' }, h('span', {}, 'Evidence · 原句核对'), this.onClose && h('button', { class: 'close', onclick: this.onClose, 'aria-label': '返回 Esc，关闭阅读器' }, '← 返回', h('kbd', {}, 'Esc'))),
       h('p', { class: 'meta' }, h('span', { class: 'tp' }, a.topic), ' · ', fmtDate(a.publication_date)),
       h('h3', {}, a.title),
+      a.topic_source === 'student-competition' && h('p',{class:'meta'},'标题与导语指向学生竞赛，阅读分类已从科研进展调整为人才培养。'),
       // 无命中段：从类别或时间进入属于正常浏览，其余情况提示“正文无支持原句”
       !evidence.length && (note === 'browse'
         ? h('p', { class: 'meta' }, '按原文顺序阅读全部段落。')
         : h('p', { class: 'noev' }, '正文没有找到包含检索词的段落（仅标题或筛选条件命中）；以下按原文顺序展示。')),
-      this.focusBox,
+      this.focusBox, this.context,
       h('div', { class: 'nav-ev' }, this.count, this.prevB, this.nextB),
-      this.ticks,
+      this.ticks, this.pin, this.summary(a),
       h('div', { class: 'src' }, source),
+      this.openRoom && h('button', {class:'enter-room', type:'button', onclick:() => this.openRoom(id, {
+        focus:this.focusBox.dataset.pid, excerpt:this.currentExcerpt, terms:this.terms, evidence:this.ev, note
+      }, this)}, '进入书院阅览室　↗'),
       this.full));
-    this.relayout();
+    this.go(this.idx);
   }
 
-  /**
-   * 重新测量并定位：焦点框高度按本篇最长段落确定（同一篇内切换原句时高度不变，长段落也不会被裁掉），
-   * 再把当前段放回焦点。容器隐藏时无法测量，视图重新显示后由调用方再调一次。
-   */
-  relayout() {
-    if (!this.a || !this.host.getClientRects().length) return; // 容器 display:none 时没有布局框
-    const tallest = Math.max(...[...this.strip.children].map(p => p.offsetHeight));
-    this.focusBox.style.height = `${Math.max(172, tallest + 76)}px`;
-    // 定位不做过渡，避免打开时带子从顶部滑下
-    this.strip.style.transition = 'none';
-    this.go(this.idx);
-    requestAnimationFrame(() => requestAnimationFrame(() => { this.strip.style.transition = ''; }));
+
+  // A digest is article-wide. Each sentence must pass the same exact range
+  // verification as a query quotation before it can be displayed or saved.
+  summary(article) {
+    const items = [];
+    for (const quote of article.summary || []) {
+      const i = article.passages.findIndex(p => p.passage_id === quote.passage_id);
+      if (i < 0 || !excerptRange(article.passages[i], quote)) continue;
+      items.push(h('li', {},
+        h('span', {lang:'en'}, quote.text),
+        h('button', {type:'button', 'aria-label':'第 ' + (i+1) + ' 段 ↑ 核对摘要第 ' + (items.length+1) + ' 句', onclick: () => {
+          this.go(i, quote);
+          this.focusBox.focus({preventScroll:true});
+          this.focusBox.scrollIntoView({block:'center',behavior:'instant'});
+        }}, '第 ' + (i+1) + ' 段 ↑')));
+    }
+    if (!items.length) return null;
+    return h('details', {class:'digest'},
+      h('summary', {}, '新闻摘要', h('span', {}, '自动摘录 · ' + items.length + ' 句')),
+      h('ol', {}, items));
+  }
+
+  showPin(active) {
+    this.pin.setAttribute('aria-pressed', String(active));
+    this.pin.textContent = active ? '已收藏 · 取消' : '收藏原句';
+  }
+
+  offerReturn(origin) {
+    if (!origin) return;
+    this.host.querySelector('.eb').append(h('button', { class: 'close', onclick: () => origin.focus() }, '返回引用 ↑'));
+  }
+
+  toggleContext() {
+    const open = this.focusBox.getAttribute('aria-expanded') !== 'true';
+    this.focusBox.setAttribute('aria-expanded', String(open));
+    this.context.classList.toggle('open', open);
+    this.context.inert = !open;
+    this.context.setAttribute('aria-hidden', String(!open));
+    this.hint.textContent = open ? '−  收回上下文' : '＋ 展开上下文';
   }
 
   /**
@@ -97,7 +147,11 @@ export class Reader {
     const cur = this.a.passages[this.idx].passage_id;
     let pos = order.indexOf(this.idx);
     // 当前在非命中段时，找方向上最近的命中段
-    if (pos < 0) pos = dir > 0 ? order.findIndex(i => i > this.idx) - 1 : order.findLastIndex(i => i < this.idx) + 1;
+    if (pos < 0) {
+      const nearest = dir > 0 ? order.find(i => i > this.idx) : order.findLast(i => i < this.idx);
+      if (nearest !== undefined) this.go(nearest);
+      return;
+    }
     const next = order[pos + dir];
     if (next == null || this.a.passages[next].passage_id === cur) return;
     this.go(next);
@@ -107,15 +161,44 @@ export class Reader {
    * 把第 i 段移入焦点框，同步计数、刻度与全文高亮。
    * @param {number} i 段落下标
    */
-  go(i) {
+  go(i, excerpt = this.excerpt) {
     const a = this.a;
+    const direction = Math.sign(i - this.idx);
     this.idx = i;
-    const ps = [...this.strip.children];
-    ps.forEach((p, k) => p.classList.toggle('cur', k === i));
-    const p = ps[i];
-    // 让当前段中心对齐焦点框中线
-    const y = p.offsetTop + p.offsetHeight / 2 - this.focusBox.clientHeight / 2;
-    this.strip.style.transform = `translateY(${-y}px)`;
+    if (direction) {
+      this.quote.style.setProperty('--from', (direction*9)+'px');
+      this.quote.classList.remove('turn');
+      void this.quote.offsetWidth;
+      this.quote.classList.add('turn');
+    }
+    const passage = a.passages[i];
+    const text = passage.text;
+    let end = firstSentence(text).length;
+    const selected = excerptRange(passage, excerpt);
+    const start = selected?.start ?? 0;
+    end = selected?.end ?? end;
+    this.currentExcerpt = selected ? excerpt : {
+      passage_id:passage.passage_id, start:0, end:Array.from(text.slice(0,end)).length, text:text.slice(0,end)
+    };
+    this.quote.replaceChildren(highlight(text.slice(start, end), this.terms));
+    this.focusBox.dataset.pid = passage.passage_id;
+    this.showPin(saved(passage.passage_id, this.currentExcerpt));
+    this.focusBox.setAttribute('aria-expanded', 'false');
+    this.hint.textContent = '＋ 展开上下文';
+    const excerpts = [];
+    const add = (label, content) => {
+      if (content) excerpts.push(h('div', {}, h('small', {}, label), h('p', {lang:'en'}, highlight(content, this.terms))));
+    };
+    add('上段', a.passages[i - 1]?.text);
+    add('本段前文', text.slice(0, start).trimEnd());
+    add('本段续文', text.slice(end).trimStart());
+    add('下段', a.passages[i + 1]?.text);
+    this.focusBox.disabled = !excerpts.length;
+    if (!excerpts.length) this.hint.textContent = '本段已完整展示';
+    this.context.replaceChildren(h('div', {}, excerpts));
+    this.context.classList.remove('open');
+    this.context.inert = true;
+    this.context.setAttribute('aria-hidden', 'true');
     [...this.ticks.children].forEach((t, k) => t.classList.toggle('cur', k === i));
     this.full.querySelectorAll('p').forEach((q, k) => q.classList.toggle('cur', k === i));
 

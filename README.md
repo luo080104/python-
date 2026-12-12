@@ -15,7 +15,7 @@
     <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10+" />
     <img src="https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white" alt="FastAPI" />
     <img src="https://img.shields.io/badge/SQLite-Offline--First-003B57?logo=sqlite&logoColor=white" alt="SQLite Offline-First" />
-    <img src="https://img.shields.io/badge/Tests-37%20Passed-2da44e?logo=pytest&logoColor=white" alt="37 Tests Passed" />
+    <img src="https://img.shields.io/badge/Tests-64%20Passed-2da44e?logo=pytest&logoColor=white" alt="64 Tests Passed" />
     <img src="https://img.shields.io/badge/Code%20Style-Ruff-D7FF64?logo=ruff&logoColor=black" alt="Ruff" />
     <a href="./LICENSE">
       <img src="https://img.shields.io/badge/License-MIT-d4af6a.svg" alt="MIT License" />
@@ -27,6 +27,8 @@
   </p>
 
   <p>
+    <a href="https://scut-insight.snowy-bloom-8698.chatgpt.site/"><strong>在线搜新闻</strong></a> ·
+    <a href="docs/V2.md">2.0 使用指南</a> ·
     <a href="#界面预览">界面预览</a> ·
     <a href="#核心亮点">核心亮点</a> ·
     <a href="#系统架构">系统架构</a> ·
@@ -42,11 +44,41 @@
 > **项目定位**：*Information Processing – Final Project* 课程项目（非官方服务）
 > **数据来源**：华南理工大学英文新闻网（https://www.scut.edu.cn/en/Newsw/list.htm），当前冻结语料 `scut-2026-12-10-v2`（**60 篇真实新闻 · 195 个清洗段落 · 2026-05-27 至 2026-12-04 · 0 缺日期 · 0 缺链接**）。
 
+## SCUT Insight 2.0
+
+[在线搜新闻](https://scut-insight.snowy-bloom-8698.chatgpt.site/)　·　[按主题找](https://scut-insight.snowy-bloom-8698.chatgpt.site/#atlas)　·　[按月份找](https://scut-insight.snowy-bloom-8698.chatgpt.site/#overview)　·　[比较排名](https://scut-insight.snowy-bloom-8698.chatgpt.site/#lab)　·　[新闻来源](https://scut-insight.snowy-bloom-8698.chatgpt.site/#data)
+
+**先试一句。** 搜索 “Confucius Institute in Bari” 时，保留双引号即可限定整段短语。打开报道，展开原句，收藏后可下载 JSON，用 [Python 脚本](reports/course/verify_evidence.py) 回查。公开链接在浏览器内检索 60 篇新闻。完整采集、清洗、导入与离线实验使用 Python 课堂版。详见 [两种运行方式与验证记录](docs/V2.md)。
+
+**先从解压后的项目根目录启动。** Windows x64 安装 Python 3.12 后运行 `Start-Windows.cmd`，macOS 或 Linux 使用 `python3.12 start.py`。出现 Uvicorn 启动提示后打开 [本机首页](http://127.0.0.1:8000/)。终端保持开启，按 Ctrl+C 停止。端口占用时可运行 `python start.py --port 8010`。启动器在项目下建立独立的 `.scut-local` 环境和可写课堂库，原库保持原样。轻量包首次运行需联网安装依赖。含 wheels 目录的 Windows x64 离线包按 windows.lock 验证依赖，需预装 64 位 Python 3.12。
+
+**R13 书院日出**　打开书院阅览室，红日从屋檐后升起。正文可以直接阅读。切换同主题报道时保留天空，退出后重新进入才重播。开启「减少动效」时直接显示日出的最终画面。
+
+**R12 动效**　横拖首页月刊封面，短拖松手会回弹。进入阅览室看版画、落印与原句标记。到「新闻来源」或「导入新闻」切换分类抽卡，也能从「史莱姆与灯板」试看原片。「按月份找」中点月份看红帆转向，点发文光谱切换数据。「比较排名」打开「看看哪些报道换了位置」，点「追踪名次」查看同一篇报道在两侧的位置。勾选「减少动效」可直接查看结果。[触控回归测试](reports/live/gesture_check.py)覆盖翻页、连续切换与图表定位。
+
+**课堂入口**　[真实报道演示与节点](reports/course/README.md) · [分别查看公开集、网页、留出](reports/course/Results.md) · [R11 六个正式入口与史莱姆](docs/R11.md) · [R10 内页提案和复测](docs/R10.md) · [R9 课程核查与评分](docs/R9.md) · [R8 旋钮与动效试看](docs/R8.md) · [R7 动效与双端验收](docs/R7.md) · [R6 记录](docs/R6.md) · [R5 星图基线](docs/R5.md)
+
+执行 `python start.py --check` 会从随包 HTML 在临时库重新构建语料、核对哈希，输出 Bari 的两次检索和原文区间。「新闻来源」支持选中全部报道中的任意一篇，查看正文 HTML 与两种清洗器统计。结果页支持按报道发布月份筛选。
+
+首页默认读取包内的 60 篇、195 段真实新闻。用 **Confucius Institute in Bari** 试按黑色检索键，顶盖初始刻着“搜索”，按下后显示本次实际返回的篇数；在输入框按回车也能检索。点“直接看结果”可跳过动效。选中原句能就地展开上下文，点“收藏原句”后可从首页收藏夹回到同一句；双色绳用于束起或解开收藏。顶部“按主题找”可按主题逐页浏览报道。设置“减少动效”可以直接切换状态。
+
+先试老师的示例问题 **What are the latest research achievements at SCUT?**。阅读器中展开“新闻摘要”，点击段号可定位原句。同段不同句可以分别收藏。「比较排名」可展开 BM25 与 TF-IDF 的名次对照，点一行核对原句。首页保持 BM25。
+
+正式版中，首页检索台下方是华工月刊，可以翻页进入书院阅览室。检索选中的原句也能带进阅览室。在「比较排名」顶部点“看看哪些报道换了位置”，可追踪同一篇报道的名次。「按月份找」的红帆随月份移动，发文光谱与下方报道共用筛选条件。课堂版「导入新闻」提供分类卡柜和导入入口。
+
+[六个原创内页提案](http://127.0.0.1:8000/studio/)可切换统一色板。用 `python reports/course/studio.py --out SCUT-Design.html` 可以生成独立版。
+
+旋钮的指针显示本次返回篇数占当前语料的比例。「新闻来源」顶部点“史莱姆与灯板”，再选“试看灯板”或“试看史莱姆”，可以暂停、慢放、拖动时间条。选择文件后，试看会自动退出。
+
+电脑和手机共用这套网页。宽屏并排展示排名与证据，窄屏使用全屏阅读面板。两端都可以在每条结果上直接打开官网网址。如果要用自己的手机实测，可将手机与电脑接入同一局域网，在电脑上把下方启动命令的 `--host` 设置为电脑的局域网 IPv4 地址（例如 `192.168.1.20`），再用手机浏览器访问该地址的 8000 端口。
+
+线上界面使用本地词法检索。证据摘句保留原段 ID 和字符位置。单独复跑公开开发题可在服务启动后执行 `python reports/live/check.py`。逐题记录见 [公开网页诊断](reports/live/public-r7.json)。冻结 E1–E5 评测和私有留出成绩单独管理。
+
 ## 界面预览
 
 <div align="center">
-  <img src="./docs/assets/ui-atlas.png" alt="SCUT Insight Topic Atlas 首页星图" width="100%" />
-  <sub><strong>主题星图首页（Topic Atlas）</strong>：基于 60 篇真实语料自动构建主题与关键词连线，支持无 API Key 完全离线搜索</sub>
+  <img src="./docs/assets/ui-atlas.png" alt="SCUT Insight Topic Atlas 国际合作主题" width="100%" />
+  <sub><strong>主题星图（Topic Atlas）</strong>：基于 60 篇真实语料自动构建主题与关键词连线，支持无 API Key 完全离线搜索</sub>
 </div>
 
 <br />
@@ -73,7 +105,7 @@
 - **真数据、真清洗、零页脚污染**：内置 `LegacyTLSAdapter` 兼容校园网 `TLSv1.2 / AES256-SHA`（保持证书校验开启）；在 60 篇真实华工新闻上对比实测，定制规则 `BeautifulSoup (bs4-scut-v1.1)` 产出 **195 段 / 0 行页脚泄漏**，显著优于 `Trafilatura`（560 行含 360 行页脚/地址/版权污染）。
 - **版本安全段落引用与不可变语料快照**：段落 ID 采用 `{article_id}-v{body_version}-p{ordinal}`，跨快照绑定规范化内容哈希 `corpus_sha256`（`9c5ca346...`），防止同版本号静默覆盖不同内容。
 - **完全离线、零外部 CDN 依赖**：首次装完 Python 依赖后，无需任何 LLM API Key、**完全断网**即可启动 Web 界面、检索、阅读支持原句与测试本地 HTML 批量导入（SSE 解耦后台任务 + 断线可回放）。
-- **可独立复现的 E1–E5 离线检索评测框架**：提供严格断网的 `benchmarks/run_eval.py`（支持 Article TF-IDF、Article BM25、Passage BM25、本地 `intfloat/multilingual-e5-small` 与全量 RRF 混合检索），含预测摘要/冻结语料强制完整性校验与 37 项自动化测试。
+- **可独立复现的 E1–E5 离线检索评测框架**：提供严格断网的 `benchmarks/run_eval.py`（支持 Article TF-IDF、Article BM25、Passage BM25、本地 `intfloat/multilingual-e5-small` 与全量 RRF 混合检索），含预测摘要/冻结语料强制完整性校验与 64 项自动化测试。
 
 ---
 
@@ -96,12 +128,13 @@ flowchart LR
 
 仓库已附带冻结的真实华工英文新闻 SQLite 数据库（[`data/processed/scut_insight.db`](./data/processed/scut_insight.db)）与冻结 JSON 快照（[`data/samples/corpus_frozen.json`](./data/samples/corpus_frozen.json)）。
 
+以下是手动安装路径，已经使用快速启动器时可跳过。手动启动默认使用随包数据库，做导入实验前请将 SCUT_DB_PATH 指向副本。
+
 ### 1. 安装轻量运行环境（Python 3.10+，推荐 3.12）
 
 **Windows (PowerShell)：**
 ```powershell
-git clone https://github.com/luo080104/python-.git
-cd python-
+# 在解压后含 pyproject.toml 的 2.0 目录运行
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
@@ -110,8 +143,7 @@ python -m pip install --no-deps -e .
 
 **macOS / Linux：**
 ```bash
-git clone https://github.com/luo080104/python-.git
-cd python-
+# 在解压后含 pyproject.toml 的 2.0 目录运行
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
@@ -188,18 +220,18 @@ python -m scut_insight.cli search "What are the latest research achievements at 
 python -m scut_insight.cli search "marine nitrogen" --method tfidf --top-k 5
 
 # 3. 低频合规重新采集华工英文官网（遵守 robots.txt 与 1.2s+ 请求间隔；默认跳过已缓存 HTML）
-python -m scut_insight.cli fetch --max-articles 60 --max-pages 6 --delay 1.2
+python -m scut_insight.cli fetch --raw-dir build/next-raw --max-articles 60 --max-pages 6 --delay 1.2
 
 # 4. 从本地原始 HTML 快照重建 SQLite 数据库、输出 BeautifulSoup vs Trafilatura 清洗对照与 manifest
-python -m scut_insight.cli build --version scut-2026-12-10-v2
+python -m scut_insight.cli build --raw-dir build/next-raw --db build/next.db --out-dir build/next-samples --version scut-next-local
 ```
 
 ### 自动化测试与代码检查
 
 ```bash
-python -m pytest -v                         # 37 项 Python 单元/契约/集成/评测回归测试
+python -m pytest -v                         # 64 项 Python 单元/契约/集成/评测回归测试
 ruff check src tests benchmarks             # 代码风格与静态检查
-node --test frontend/tests/engine.test.mjs  # 7 项前端演示引擎测试（可选，需 Node.js 18+）
+node --test frontend/tests/*.test.mjs       # 25 项引擎与动效测试，建议 Node.js 22.7+
 ```
 
 <details>
@@ -223,12 +255,18 @@ DEEPSEEK_MODEL=deepseek-chat
 <summary><strong>点击展开完整仓库结构</strong></summary>
 
 ```text
+├── web/                              # 公开只读站的导出、检索与一致性检查
 ├── frontend/                         # 零外部 CDN 纯 HTML/CSS/ES Module 前端（主题星图 + 证据阅读器）
 ├── src/scut_insight/
 │   ├── collector.py                  # 低频合规采集器（LegacyTLSAdapter + robots.txt 核验）
 │   ├── cleaner.py                    # BeautifulSoup v1.1 正文清洗、Trafilatura 对照与日期解析
 │   ├── storage.py                    # SQLite 事务存储、版本安全 passage_id、corpus_sha256 与历史版号不可变约束
 │   ├── retrieval.py                  # Python BM25 / TF-IDF 多粒度检索与段落证据定位
+│   ├── excerpts.py                   # 连续原句、字符区间和证据不足检查
+│   ├── topics.py                     # 可追溯的阅读分类
+│   ├── summary.py                    # 抽取式摘要
+│   ├── config.py                     # 路径与环境设置
+│   ├── models.py                     # 新闻与段落数据结构
 │   ├── ask.py                        # 引用式问答、确定性引用校验与无 Key 优雅降级
 │   ├── importer.py                   # 真实 HTML 多文件上传与解耦可回放 SSE 流
 │   ├── app.py                        # FastAPI 接口服务与静态前端托管
@@ -243,7 +281,7 @@ DEEPSEEK_MODEL=deepseek-chat
 │   ├── raw/                          # 60 篇原始 HTML 快照与采集索引（支持离线重洗）
 │   ├── samples/                      # 冻结语料 JSON 与 manifest.json
 │   └── processed/                    # 冻结 SQLite 数据库（scut_insight.db）
-├── tests/                            # 37 项单元、契约、集成与评测边界回归测试
+├── tests/                            # 64 项单元、契约、集成与评测边界回归测试
 ├── docs/                             # API 契约、视觉精修记录与 README 视觉素材
 ├── DECISIONS.md                      # 基于真实官网与实测数据的工程决策日志
 ├── requirements.txt                  # 轻量离线运行依赖（Windows 友好，零 PyTorch）

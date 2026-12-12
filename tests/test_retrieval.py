@@ -75,3 +75,30 @@ def test_unsupported_method_raises_s4():
     eng = SearchEngine(_sample_articles(), corpus_version="test-v1")
     with pytest.raises(ValueError, match="Unsupported retrieval method"):
         eng.search("marine nitrogen", method="dense")
+
+
+def test_campus_arts_terms_are_explicit_without_matching_scientific_performance():
+    parsed = parse_query("大学合唱团的艺术展演")
+    assert {"choir", "choral", "showcase"}.issubset(parsed["added"])
+    assert "performance" not in parsed["terms"]
+    assert parsed["own"] == []
+    assert "seminar" in parse_query("学生讲座")["added"]
+
+
+def test_exact_query_keeps_only_the_matching_sentence_and_respects_filters():
+    articles = _sample_articles()
+    art = articles[1]
+    art.passages[1].text = "Sample sites differed. Samples from the South China Sea were analysed."
+    engine = SearchEngine(articles)
+    for method in ("tfidf", "bm25"):
+        hit = engine.search('“sOuTh  china SEA”', method=method)
+        assert hit["parsed"]["added"] == []
+        row, = hit["results"]
+        assert row["excerpt"]["text"] == "Samples from the South China Sea were analysed."
+        assert row["excerpt"]["start"] == 23
+        assert not engine.search('"South China Sea"', method=method, month="2026-11")["results"]
+        assert not engine.search('"South China Se"', method=method)["results"]
+        assert not engine.search('"global nitrogen"', method=method)["results"]
+        assert engine.search('"Quantum Photonics"', method=method)["results"][0]["best"] is None
+        assert engine.search('"the"', method=method)["results"]
+        assert engine.search('"  "', method=method)["status"] == "blank"

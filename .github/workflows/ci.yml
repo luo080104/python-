@@ -35,8 +35,8 @@ jobs:
       - name: Lint with Ruff
         run: ruff check src tests benchmarks
 
-      - name: Run Python test suite (37 tests)
+      - name: Run Python test suite
         run: python -m pytest -v
 
-      - name: Run frontend engine tests
-        run: node --test frontend/tests/engine.test.mjs
+      - name: Run frontend tests
+        run: node --test frontend/tests/*.test.mjs

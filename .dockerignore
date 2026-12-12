@@ -1,0 +1,12 @@
+**
+!requirements.txt
+!src/
+!src/scut_insight/
+!src/scut_insight/*.py
+!frontend/
+!frontend/**
+!data/
+!data/processed/
+!data/processed/scut_insight.db
+**/__pycache__/
+**/.env*
