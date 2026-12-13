@@ -136,3 +136,52 @@ export function renderShelf(root, open) {
   root.querySelector('#savedCount').textContent = items.length + ' 条';
   root.querySelector('ol').replaceChildren(...items);
 }
+
+// A new host has a different localStorage. Import only quotations verifiable
+// against this host's current article, URL, revision and Unicode interval.
+export function bindTransfer(root) {
+  const status=h('span',{role:'status'});
+  const file=h('input',{type:'file',accept:'.json,application/json',hidden:true});
+  const apply=h('button',{type:'button',hidden:true,id:'mergeQuotes'},'确认合并');
+  const reset=()=>{apply.hidden=true;apply.onclick=null;};
+  let seq=0;
+  file.onchange=async()=>{
+    const version=++seq;
+    reset();
+    const f=file.files[0];file.value='';
+    if(!f)return;
+    try{
+      if(f.size>4*1024*1024)throw Error();
+      const data=JSON.parse(await f.text());
+      if(version!==seq)return;
+      if(data?.format!=='scut-evidence-v1'||!Array.isArray(data.quotes)||data.quotes.length>3000)throw Error();
+      const fresh=new Map(), existing=readBookmarks();
+      let invalid=0,duplicate=0;
+      for(const item of data.quotes){
+        const q=item?.article_id && typeof item.text==='string' && resolve(item,false);
+        if(!q){invalid++;continue;}
+        const key=keyOf(q.passage_id,q);
+        if(existing.has(key)||fresh.has(key)){duplicate++;continue;}
+        fresh.set(key,q);
+      }
+      status.textContent='可合并 '+fresh.size+' 条 · 重复 '+duplicate+' 条 · 无法核实 '+invalid+' 条';
+      if(!fresh.size)return;
+      apply.hidden=false;
+      apply.onclick=()=>{
+        const all=readBookmarks();
+        let count=0;
+        for(const [key,item] of fresh){
+          if(!all.has(key)&&resolve(item,false)){all.set(key,item);count++;}
+        }
+        try{
+          localStorage.setItem(storageKey(),JSON.stringify([...all.values()]));
+          window.dispatchEvent(new Event('scut-bookmarks'));
+          status.textContent='已加入 '+count+' 条，原有收藏已保留。';
+        }catch{status.textContent='浏览器未能保存，请检查可用空间。';}
+        reset();
+      };
+    }catch{status.textContent='请选择原先导出的 SCUT-Evidence.json 文件，最大 4 MB。';}
+  };
+  root.append(h('div',{class:'quote-import'},file,
+    h('button',{type:'button',onclick:()=>file.click()},'从文件恢复收藏'),status,apply));
+}

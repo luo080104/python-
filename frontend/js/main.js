@@ -5,7 +5,7 @@ import { stopCollectionMotion, lightAtlas } from './collection-motion.js';
 // 入口：启动加载、共享查询上下文、检索结果、视图切换与键盘操作。
 
 import { $, h, highlight, fmtDate, motionOK } from './util.js';
-import { bindShelf, renderShelf } from './bookmarks.js';
+import { bindShelf, renderShelf, bindTransfer } from './bookmarks.js';
 import { bindDesk } from './edition.js';
 import * as api from './api.js';
 import { excerptRange } from './excerpt.js';
@@ -187,6 +187,7 @@ async function boot() {
   sessionStorage.setItem('scut-warm', corpus.corpus_version);
   body.classList.remove('booting');
   const q = $('q');
+  if (!api.DEMO) bindTransfer($('transfer'));
   if (!api.DEMO) bindHints(q,corpus,term=>goSearch(term,{topic:null,month:null}));
   q.disabled = false;
   q.placeholder = api.DEMO ? '输入英文问题或中文主题词' : '英文问题、中文主题词或“精确短语”';

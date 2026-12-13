@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- 接真实后端时在 content 填 API 根地址，例如 /api；加 ?demo=1 可切回演示数据 -->
 <meta name="scut-api" content="/api">
-<title>SCUT Insight 2.2 · 华工英文新闻检索与证据阅读</title>
+<title>SCUT Insight 2.3 · 华工英文新闻检索与证据阅读</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/edition.css">
@@ -81,6 +81,7 @@
     <section class="dispatch"><header><h2>更多报道</h2><button id="browseMonths">按月浏览 ↗</button></header><ol id="dispatchList"></ol></section>
     <section class="dispatch saved-shelf" id="savedShelf" hidden><header><h2>收藏的原句 <small id="savedCount"></small></h2>
       <button id="shelfTie" type="button" aria-expanded="true" aria-controls="savedEntries"><video muted playsinline preload="none" poster="assets/knot-loose.webp" src="assets/knot-save.mp4" aria-hidden="true"></video><span>束起收藏</span></button></header><ol id="savedEntries"></ol></section>
+    <div id="transfer"></div>
   </section>
 
   <section id="v-atlas" class="view atlas-page" hidden>

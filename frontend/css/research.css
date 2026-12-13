@@ -5,3 +5,6 @@
 .index-hints small{color:#506251;text-align:right;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:no-preference){html:not([data-motion=reduce]) .index-hints:not([hidden]){animation:index-slip .18s ease-out}}
 @keyframes index-slip{from{transform:translateY(-6px);opacity:0}}
+.quote-import{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:12px auto 30px;max-width:1200px;font-size:14px}
+.quote-import button{border:1px solid currentColor;border-radius:8px;padding:10px 16px;color:inherit;background:transparent}
+.quote-import button:hover{background:#7f9d7930}
