@@ -27,6 +27,7 @@ export async function loadCorpus(progress){
   }catch{}
   corpus=wanted?await remote:await Promise.race([remote,new Promise(resolve=>setTimeout(()=>resolve(saved),150))]);
   corpus.index.expand=snapshot.index.expand;
+  corpus.index.intent=snapshot.index.intent;
   try{run=indexCorpus(corpus);}
   catch{corpus=snapshot;run=indexCorpus(corpus);}
   for(const a of corpus.articles){

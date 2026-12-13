@@ -15,7 +15,7 @@
     <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10+" />
     <img src="https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white" alt="FastAPI" />
     <img src="https://img.shields.io/badge/SQLite-Offline--First-003B57?logo=sqlite&logoColor=white" alt="SQLite Offline-First" />
-    <img src="https://img.shields.io/badge/Tests-67%20Passed-2da44e?logo=pytest&logoColor=white" alt="67 Tests Passed" />
+    <img src="https://img.shields.io/badge/Tests-72%20Passed-2da44e?logo=pytest&logoColor=white" alt="72 Tests Passed" />
     <img src="https://img.shields.io/badge/Code%20Style-Ruff-D7FF64?logo=ruff&logoColor=black" alt="Ruff" />
     <a href="./LICENSE">
       <img src="https://img.shields.io/badge/License-MIT-d4af6a.svg" alt="MIT License" />
@@ -44,7 +44,9 @@
 > **项目定位**：*Information Processing – Final Project* 课程项目（非官方服务）
 > **数据来源**：华南理工大学英文新闻网（https://www.scut.edu.cn/en/Newsw/list.htm），课堂评测用冻结语料 `scut-2026-12-10-v2`（**60 篇真实新闻 · 195 个清洗段落 · 2026-05-27 至 2026-12-04 · 0 缺日期 · 0 缺链接**）。
 
-## SCUT Insight 2.6 本地候选版
+## SCUT Insight 2.6.1 本地候选版
+
+[2.6.1 动效、搜索调整与开发者实测](docs/V261.md)
 
 [先看运行方法、检索示例与验收边界](docs/V26.md)。公开站仍为 2.1。源码发行包另带 117 篇数据库，可用 `python start.py --extended --semantic` 启用本地多语检索。
 

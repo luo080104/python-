@@ -92,6 +92,31 @@ function selectSentence(q,terms,tokenize) {
     return best;
   };
 }
+// Regexes come from the locally bundled Python configuration, never the query.
+function queryIntent(q,rules){
+  if(!rules)return null;
+  const matches=([pattern])=>new RegExp(pattern,'i').test(q);
+  const cue=rules.cues.find(matches);
+  if(!cue)return null;
+  const active=rows=>rows.filter(matches).map(([,expr])=>new RegExp(expr,'i'));
+  const exclude=cue[3]&&new RegExp(cue[3],'i');
+  const action=new RegExp(cue[1],'i'),subjects=active(rules.subjects),modifiers=active(rules.modifiers);
+  return {name:cue[2],pick(title,pool,byId,terms){
+    let best=null,top=-1;
+    for(const {quote,words} of pool){
+      if(quote.text.trim().split(/\s+/).length<14&&!/[.!?]/.test(quote.text))continue;
+      if(!action.test(quote.text)||exclude?.test(quote.text)||!modifiers.every(m=>m.test(quote.text)))continue;
+      if(!subjects.every(m=>m.test(title)||m.test(byId.get(quote.passage_id))))continue;
+      const overlap=terms.filter(t=>words.includes(t)).length;
+      if(!overlap)continue;
+      const bonus=rules=>rules.filter(m=>m.test(quote.text)).length;
+      const key=bonus(subjects)*(terms.length+1)+overlap;
+      if(key>top){top=key;best=quote;}
+    }
+    return best;
+  }};
+}
+
 export function indexCorpus({articles,index,corpus_version}){
   const stop=new Set(index.stop);
   const tokenize=s=>(norm(s).match(/[a-z0-9]+/g)||[]).filter(w=>!stop.has(w))
@@ -129,6 +154,9 @@ export function indexCorpus({articles,index,corpus_version}){
     const finish=(status,results=[])=>({...base,status,results,latency_ms:Math.round((performance.now()-start)*100)/100});
     if(!pattern&&!parsed.terms.length) return finish('blank');
     const rankTitle=titles(parsed,method),rankBody=bodies(parsed,method),rows=[];
+    const intent=pattern?null:queryIntent(q,index.intent);
+    if(intent)base.intent=intent.name;
+    const preferred=new Set();
     const select=selectSentence(q,parsed.terms,tokenize);
     for(const a of articles){
       const {article_id,publication_date:date}=a;
@@ -148,7 +176,9 @@ export function indexCorpus({articles,index,corpus_version}){
         pool.push(...spans);
       }
       if(!body&&!title.score) continue;
-      excerpt=excerpt||select(pool,best);
+      const specific=intent?.pick(a.title+' '+(a.passages[0]?.text||'').slice(0,480),pool,byId,parsed.terms);
+      if(specific)preferred.add(article_id);
+      excerpt=excerpt||specific||select(pool,best);
       rows.push({date,article_id,title_score:title.score,body_score:body,hit:unique(hit).sort(),
         best:excerpt?.passage_id||best,excerpt,evidence});
     }
@@ -163,12 +193,19 @@ export function indexCorpus({articles,index,corpus_version}){
         const research=articles.find(a=>a.article_id===r.article_id).topic==='科研进展';
         score=.25*score+.35*Number(index.outcomes.includes(r.article_id))+.3*2**(-days/45)+.1*Number(research);
       }else if(parsed.recency) score=.8*score+.2*(dates.lastIndexOf(r.date)+1)/dates.length;
+      if(intent)score=.56*score+(preferred.has(r.article_id) ? .44 : 0);
       r.score=round(score);
     }
     rows.sort((a,b)=>b.score-a.score||b.date.localeCompare(a.date)||a.article_id.localeCompare(b.article_id));
     rows.forEach((r,i)=>{r.rank=i+1;delete r.date;});
     if(!pattern&&!parsed.terms.some(t=>/[a-z]/i.test(t))) base.evidence_notice='numbers_only';
-    else if(missingDetail(q,rows.slice(0,4).map(r=>byId.get(r.best)).join(' '))) base.evidence_notice='missing_detail';
+    else if(intent&&!preferred.size) base.evidence_notice='missing_action';
+    else {
+      const context=rows.slice(0,4).map(r=>byId.get(r.best)).join(' ');
+      if(!pattern&&index.intent?.day_query&&new RegExp(index.intent.day_query,'i').test(q)
+          && !new RegExp(index.intent.day_proof,'i').test(context))base.evidence_notice='missing_day';
+      else if(missingDetail(q,context))base.evidence_notice='missing_detail';
+    }
     return finish(rows.some(r=>r.best)?'ok':'no_reliable_evidence',rows);
   };
 }

@@ -334,6 +334,13 @@ export class Atlas {
       this.edges.find(e => e.from === path[i - 1] && e.to === path[i])?.el.classList.add('on');
     }
     n.el.classList.add('sel');
+    // Keep the short diffraction cross in world space, centred on the actual
+    // selected bead. It must leave with that bead on escape or re-selection.
+    const burst=svg('g', {class:'star-burst',transform:`translate(${n.x},${n.y})`,
+      'aria-hidden':'true','pointer-events':'none'});
+    burst.append(svg('circle',{r:n.radius+1,class:'star-wave'}),
+      svg('path',{class:'star-flare',d:'M-31 0 -2 -1 0 -18 2 -1 31 0 2 1 0 18 -2 1 Z'}));
+    n.el.append(burst);
     this.nodes.forEach(node => node.el.setAttribute('tabindex', '-1'));
     this.svg.classList.add('dim');
     this.anchor = svg('g', {class:'anchor', 'aria-hidden':'true'});
@@ -413,8 +420,10 @@ export class Atlas {
       const line = svg('path',{d,class:'fanpath',pathLength:1,'stroke-dasharray':'1 1','stroke-dashoffset':1});
       const tail = svg('path',{d,class:'ray-tail',pathLength:1,opacity:0});
       const tip = svg('path',{d,class:'ray-tip',pathLength:1,opacity:0});
-      branches.append(line, tail, tip);
-      const ray = {line, tail, tip, chip, junction, path, length:line.getTotalLength()};
+      // A thin afterglow between the travelling head and its tail.
+      const core=svg('path',{d,class:'ray-core',pathLength:1,opacity:0});
+      branches.append(line, tail, core, tip);
+      const ray = {line, tail, tip, core, chip, junction, path, length:line.getTotalLength()};
       rays.push(ray);
       return ray;
     };
@@ -461,18 +470,18 @@ export class Atlas {
       if (moving) {
         for (const ray of compact ? [trunk] : rays) {
           const d = ray.path(this.projection);
-          for (const path of [ray.line,ray.tail,ray.tip]) path.setAttribute('d',d);
+          for (const path of [ray.line,ray.tail,ray.tip,ray.core]) path.setAttribute('d',d);
         }
         moving = this.flight < 1;
       }
       branches.style.visibility = '';
-      rays.forEach(({line,tail,tip,chip,length}, i) => {
+      rays.forEach(({line,tail,tip,core,chip,length}, i) => {
         const {start, travel} = plan[i];
         const elapsed = ms - launch - start;
         if (elapsed < 0) return;
         const state = pulse(elapsed, travel, length);
         line.setAttribute('stroke-dashoffset', 1 - state.distance);
-        for (const [path,visible] of [[tail,state.tail],[tip,state.tip]]) {
+        for (const [path,visible] of [[tail,state.tail],[core,Math.min(state.distance,12/length)],[tip,state.tip]]) {
           path.setAttribute('stroke-dasharray', visible + ' 2');
           path.setAttribute('stroke-dashoffset', visible - state.distance);
           path.setAttribute('opacity', state.opacity);
@@ -602,6 +611,7 @@ export class Atlas {
     this.fan.replaceChildren();
     this.fan.classList.remove('picked', 'receding');
     this.fan.inert = false;
+    this.sel?.el?.querySelector('.star-burst')?.remove();
     this.anchor?.remove();
     this.overlay?.replaceChildren();
     this.svg.classList.remove('dim', 'locked');

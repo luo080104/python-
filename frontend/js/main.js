@@ -305,6 +305,7 @@ function renderResults() {
   if (parsed.phrase) ex.push('精确检索 · 仅匹配标题或同一句中的连续短语，忽略大小写和空白差异。');
   if (parsed.own.length && !parsed.phrase) ex.push('检索词 ', h('code', {}, parsed.own.join(' ')), '。');
   if (parsed.added.length) ex.push('扩展词 ', h('code', {}, parsed.added.join(' ')), '。');
+  if (res.intent) ex.push(h('strong',{class:'intent-label'},'优先查找'+res.intent+'的原句。'));
   if (res.fallback==='unavailable') ex.push('语义索引暂不可用，已使用关键词搜索。');
   if (res.method==='hybrid') {
     ex.push('本机 E5 语义候选与关键词排名合并。相似原句仅供核查。');
@@ -315,7 +316,11 @@ function renderResults() {
     if (res.results.length) ex.push('按相关度排序，正文按 BM25 计分，标题权重 ' + state.w.toFixed(2) + '。');
   }
   if (res.evidence_notice) {
-    const reason = res.evidence_notice === 'numbers_only'
+    const reason = res.evidence_notice === 'missing_day'
+      ? '报道中的发布时间和出访区间无法确定揭牌的具体日期。'
+      : res.evidence_notice === 'missing_action'
+      ? '当前范围内未找到能直接核实这项进展的原句。'
+      : res.evidence_notice === 'numbers_only'
       ? '只识别到数字，试试补充英文主题词。'
       : '前四篇的重点段落缺少所问的具体信息。';
     ex.unshift(h('strong', {class:'evidence-warning'}, '证据不足 · ' + reason + '下列报道仅供查阅。'));

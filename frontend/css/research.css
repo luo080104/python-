@@ -27,7 +27,7 @@ body:has(.folio[open]){overflow:hidden}
 .folio-rail button{position:relative;flex:1;max-width:240px;display:grid;justify-items:center;color:#b9c7b6;gap:7px;font-size:14px}
 .folio-rail button::before{content:"";position:absolute;left:0;top:24px;width:100%;height:1px;background:#80917a}
 .folio-rail button:first-child::before{width:50%;left:50%}
-.folio-rail button:last-child::before{width:50%}
+.folio-rail button:last-of-type::before{width:50%}
 .folio-rail button[aria-pressed=true]{color:#f5d697}
 .folio-rail time{font:12px/14px var(--mono)}
 .folio-rail time::after{content:"";display:block;position:relative;height:9px;width:9px;border-radius:50%;background:currentColor;margin:6px auto 0;box-shadow:0 0 0 4px #122c25}
@@ -65,7 +65,7 @@ body:has(.folio[open]){overflow:hidden}
 }
 @media(prefers-reduced-motion:no-preference){
  html:not([data-motion=reduce]) .folio[open]{animation:folio-open .36s var(--ease-out)}
- html:not([data-motion=reduce]) .folio-page mark{animation:folio-underline .7s .16s both var(--ease-out)}
+ html:not([data-motion=reduce]) .folio-spread{perspective:1800px}
 }
 @keyframes folio-open{from{opacity:0;transform:translateY(19px) scale(.98)}}
 @keyframes folio-underline{from{background-size:0 100%}to{background-size:100% 100%}}
@@ -80,3 +80,68 @@ body:has(.folio[open]){overflow:hidden}
  .folio-tabs button{font-size:11px}
  .folio-page{padding:13px}
 }
+
+/* Keep the rail fixed as the open spread moves below it. */
+.folio-head{position:sticky;top:0;z-index:4;box-shadow:0 5px 10px #1a301921}
+.folio-head header{position:relative}
+.folio-rail{position:relative;isolation:isolate}
+.folio-rail button{transition:color .2s;min-height:48px}
+.folio-rail [aria-pressed=true] time::after{background:#ffedba}
+.rail-cursor{position:absolute;top:34.5px;left:50%;width:17px;height:17px;pointer-events:none;
+ border-radius:50%;border:1px solid #e7c67e;box-shadow:0 0 9px #ecb85766;
+ transform:translate(-50%,-50%);transition:left .38s var(--settle)}
+.folio-page{position:relative;isolation:isolate;scroll-margin-top:185px;
+ background:linear-gradient(var(--direction),#5e3a1438,transparent 4%,#fefcef33 6%,transparent 11%),
+ repeating-linear-gradient(96deg,#8e663604 0 1px,transparent 1px 4px),
+ linear-gradient(156deg,#fffdf2,#f6efdb)}
+.folio-page::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;pointer-events:none;
+ background:linear-gradient(90deg,#a36221,#eabe60,#a6641e);transform-origin:center;transform:scaleX(0);transition:transform .35s var(--settle)}
+.folio-page.target-page::before{transform:scaleX(1)}
+.folio-page::after{content:"";position:absolute;pointer-events:none;top:0;right:8px;width:14px;height:48px;transform:scaleY(0);transform-origin:top;
+ background:linear-gradient(90deg,#732513,#bf4b2a 24%,#a7351d 70%,#752d16);clip-path:polygon(0 0,100% 0,100% 100%,50% 79%,0 100%);transition:transform .33s cubic-bezier(.22,.76,.4,1.32)}
+.folio-page.kept::after{transform:scaleY(1)}
+.folio-ref b{font-variant-numeric:tabular-nums}
+.folio-turn button:not(:disabled):hover{background:#21442c22}
+.folio-turn button:active,.folio-pin:active,.folio-export:active{transform:translateY(1px)}
+.folio-ref select:focus-visible,.folio-pin:focus-visible,.folio-turn button:focus-visible{outline:2px solid #944323}
+.folio-ref select{margin-right:5px}
+.folio-page blockquote{position:relative}
+.folio-page.target-page blockquote::before{content:"";position:absolute;left:-12px;top:.42em;height:1.4em;width:3px;background:#b76537;border-radius:3px}
+.folio footer{min-height:72px}
+.intent-label{color:var(--gold-hi);margin-inline-end:6px}
+@media(max-width:780px){
+ .folio-page::after{right:3px;width:10px;height:37px}
+ .folio-page.target-page blockquote::before{left:-9px}
+ .folio footer{gap:8px}
+ .folio footer [role=status]{max-width:50%}
+ .folio-export{font-size:13px;padding:9px}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=reduce]) .folio-page.target-page .folio-ref b{animation:folio-stamp .39s var(--settle)}
+ html:not([data-motion=reduce]) .folio-page.target-page mark{animation:folio-underline .62s .1s both var(--ease-out)}
+ html:not([data-motion=reduce]) .index-hints [role=option]{animation:slip-in .22s var(--settle) both}
+ html:not([data-motion=reduce]) .index-hints [role=option]:nth-child(2){animation-delay:35ms}
+ html:not([data-motion=reduce]) .index-hints [role=option]:nth-child(3){animation-delay:60ms}
+ html:not([data-motion=reduce]) .index-hints [role=option]:nth-child(4){animation-delay:85ms}
+ html:not([data-motion=reduce]) .proof-quote mark{animation:underline-word .48s .06s both var(--settle);background:linear-gradient(transparent 13%,#edc15a66 13%,#efc9637a 94%,transparent 94%) no-repeat}
+}
+@keyframes folio-stamp{0%{opacity:.2;transform:translateY(-3px) rotate(-8deg) scale(1.32)}52%{transform:scale(.96)}100%{transform:none}}
+@keyframes slip-in{from{opacity:.45;transform:translateY(-4px)}}
+@keyframes underline-word{from{background-size:0 100%}to{background-size:100% 100%}}
+@media(min-width:781px) and (prefers-reduced-motion:no-preference){
+ html:not([data-motion=reduce]) .folio-page:first-child{transform-origin:right center;animation:leaf-left .42s var(--settle)}
+ html:not([data-motion=reduce]) .folio-page:last-child{transform-origin:left center;animation:leaf-right .43s var(--settle)}
+}
+@keyframes leaf-left{from{transform:rotateY(9deg);filter:brightness(.91)}}
+@keyframes leaf-right{from{transform:rotateY(-9deg);filter:brightness(.91)}}
+#atlas .star-burst>*{opacity:0;transform-box:fill-box;transform-origin:center}
+#atlas .star-wave{stroke:var(--topic-light);stroke-width:.7;fill:none}
+#atlas .star-flare{fill:#fffbe1}
+.atlas-page .ray-core{fill:none;stroke-linecap:round;stroke-width:2.3;stroke:#fff8d8;pointer-events:none}
+.atlas-page .chip-a.in::after{background:radial-gradient(ellipse 25% 104% at 50% 45%,#fffdd9d0 0%,color-mix(in srgb,var(--topic-light) 46%,transparent) 7%,transparent 92%) 100% 0/228% 100%;box-shadow:inset 0 0 0 1px #ebffdf8c,inset 0 0 20px color-mix(in srgb,var(--topic-light) 19%,transparent)}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=reduce]) #atlas .star-wave{animation:star-wave .54s cubic-bezier(.18,.67,.34,1) both}
+ html:not([data-motion=reduce]) #atlas .star-flare{animation:star-flare .44s ease-out both}
+}
+@keyframes star-wave{0%{opacity:0;transform:scale(.88)}21%{opacity:.95}100%{opacity:0;transform:scale(2.35)}}
+@keyframes star-flare{0%{opacity:0;transform:scale(.1)}32%{opacity:1;transform:scale(1.16)}100%{opacity:0;transform:scale(.54)}}

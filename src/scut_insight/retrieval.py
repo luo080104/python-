@@ -18,6 +18,7 @@ from sklearn.metrics.pairwise import linear_kernel
 
 from .cleaner import normalize_for_search
 from .excerpts import missing_fact_anchor, select_excerpt, sentence_spans
+from .intent import DAY_PROOF, DAY_QUERY, evidence_for, match_intent
 from .models import Article, Passage
 from .topics import for_reading
 
@@ -32,11 +33,40 @@ RECENCY_RE = re.compile(r"\b(latest|recent|recently|newest|new)\b|最近|最新|
 
 # Transparent Chinese/synonym query expansion table (displayed explicitly to the user in UI)
 QUERY_EXPAND: dict[str, list[str]] = {
+    "新生": ["freshmen", "freshman"],
+    "开学典礼": ["opening", "ceremony"],
+    "毕业典礼": ["graduation", "commencement"],
+    "软物质": ["soft", "matter"],
+    "研讨会": ["symposium", "seminar"],
+    "大运会": ["fisu", "university", "games"],
+    "捐赠": ["donate", "donated", "donation"],
+    "奖牌": ["medals"],
+    "免疫治疗": ["immunotherapy", "metalloimmunotherapy"],
+    "钴": ["cobalt"],
+    "暑假学校": ["summer", "school"],
+    "开幕": ["opened", "opens", "launched", "opening"],
+    "开营": ["launched", "opening"],
+    "结业": ["concluded", "closing"],
+    "结束": ["concluded", "closed", "closing"],
+    "闭幕": ["closing", "concluded"],
+    "国际学生": ["international", "students"],
+    "国际教师": ["international", "faculty"],
+    "来访": ["visited", "visits", "rector"],
+    "到访": ["visited", "visits", "rector"],
+    "理工大学校长": ["rector"],
+    "混双": ["mixed", "doubles"],
+    "混合双打": ["mixed", "doubles"],
+    "女双": ["women", "doubles"],
+    "男双": ["men", "doubles"],
+    "膝盖": ["knee", "joint", "osteoarthritis"],
+    "磨损": ["wear", "cartilage"],
+    "液滴": ["droplets", "coacervate"],
+    "关节炎": ["osteoarthritis", "arthritis"],
     "孔子学院": ["confucius", "institute"],
     "孔院": ["confucius", "institute"],
     "巴里": ["bari", "poliba"],
     "意大利": ["italy", "italian"],
-    "揭牌": ["inauguration", "inaugurated", "unveiled"],
+    "揭牌": ["inauguration", "inaugurated", "unveiled", "unveiling"],
     "原计划": ["scheduled"],
     "新加坡": ["singapore"],
     "吉隆坡": ["kuala", "lumpur"],
@@ -101,7 +131,7 @@ QUERY_EXPAND: dict[str, list[str]] = {
     "机器人": ["robot", "robotic", "robotics", "mechanical"],
     "材料": ["material", "polymer", "concrete"],
     "环境": ["environment", "ocean", "marine", "nitrogen", "aerosol"],
-    "海洋": ["marine", "ocean", "nitrogen", "aerosol"],
+    "海洋": ["marine", "ocean", "oceanic"],
 }
 
 
@@ -312,6 +342,9 @@ class SearchEngine:
             base["latency_ms"] = round((time.perf_counter() - t0) * 1000, 2)
             return {**base, "status": "blank", "results": []}
 
+        intent = None if phrase else match_intent(q)
+        if intent:
+            base["intent"] = intent[0]
         # Step 1: Hard filters first (topic, month)
         allowed = {
             a.article_id
@@ -419,6 +452,15 @@ class SearchEngine:
                 rec_val = date_rank[art.publication_date] / n_dates
                 score = score * 0.8 + 0.2 * rec_val
 
+            if intent:
+                focus = evidence_for(
+                    intent, art.title + " " + art.passages[0].text[:480],
+                    b["ev"], set(terms), tokenize,
+                ) if b else None
+                score = 0.56 * score + (0.44 if focus else 0)
+                if focus:
+                    exact[focus["passage_id"]] = focus
+                    b["best"] = focus["passage_id"]
             hits = set(b["hit"] if b else []) | set(t[1] if t else [])
             ev_ids = (
                 [p.passage_id for p in sorted(b["ev"], key=lambda p: p.ordinal)]
@@ -471,6 +513,11 @@ class SearchEngine:
         ]
         if not phrase and not any(any(c.isalpha() for c in term) for term in terms):
             base["evidence_notice"] = "numbers_only"
+        elif not phrase and intent and not exact:
+            base["evidence_notice"] = "missing_action"
+        elif not phrase and re.search(DAY_QUERY, q, re.I):
+            if not any(re.search(DAY_PROOF, t, re.I) for t in samples):
+                base["evidence_notice"] = "missing_day"
         elif missing_fact_anchor(q, samples):
             base["evidence_notice"] = "missing_detail"
         base["latency_ms"] = round((time.perf_counter() - t0) * 1000, 2)

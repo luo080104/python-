@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 
 from scut_insight.app import create_app
 from scut_insight.excerpts import sentence_spans
+from scut_insight.intent import RULES
 from scut_insight.retrieval import _OUTCOME, _RESEARCH_WORDS, QUERY_EXPAND, STOPWORDS
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,6 +21,7 @@ def add_index(corpus):
     corpus["index"] = {
         "stop": sorted(STOPWORDS),
         "expand": QUERY_EXPAND,
+        "intent": RULES,
         "research": sorted(_RESEARCH_WORDS),
         "outcomes": [
             a["article_id"]
