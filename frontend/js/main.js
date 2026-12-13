@@ -187,6 +187,10 @@ async function boot() {
   sessionStorage.setItem('scut-warm', corpus.corpus_version);
   body.classList.remove('booting');
   const q = $('q');
+  if (corpus.semantic_ready && api.supportsHybrid) {
+    const opt=h('input',{type:'checkbox',id:'semanticMode'});
+    $('bootline').after(h('label',{class:'semantic-switch'},opt,'跨语言语义搜索 · 本机 E5'));
+  }
   if (!api.DEMO) bindTransfer($('transfer'));
   if (!api.DEMO) bindHints(q,corpus,term=>goSearch(term,{topic:null,month:null}));
   q.disabled = false;
@@ -258,7 +262,8 @@ async function runSearch({ scroll, fromDial = false }) {
   btn.setAttribute('aria-busy', 'true');
   deskDial.search(state.q, '检索中');
   try {
-    const res = await api.search({ q: state.q, topic: state.topic, month: state.month, title_weight: state.w });
+    const res = await api.search({ q: state.q, topic: state.topic, month: state.month, title_weight: state.w,
+      method:$('semanticMode')?.checked?'hybrid':'bm25' });
     if (request !== searchSequence) return;
     deskDial.search(state.q, '本次返回 · 篇', res.results.length);
     state.res = res;
@@ -296,7 +301,10 @@ function renderResults() {
   if (parsed.phrase) ex.push('精确检索 · 仅匹配标题或同一句中的连续短语，忽略大小写和空白差异。');
   if (parsed.own.length && !parsed.phrase) ex.push('检索词 ', h('code', {}, parsed.own.join(' ')), '。');
   if (parsed.added.length) ex.push('扩展词 ', h('code', {}, parsed.added.join(' ')), '。');
-  if (parsed.research_overview) {
+  if (res.fallback==='unavailable') ex.push('语义索引暂不可用，已使用关键词搜索。');
+  if (res.method==='hybrid') {
+    ex.push('本机 E5 语义候选与关键词排名合并。相似原句仅供核查。');
+  } else if (parsed.research_overview) {
     ex.push('优先展示近期论文与研究发现，按报道发布日期计算，最新报道 ' + res.cutoff + '。');
   } else {
     if (parsed.recency) ex.push('排序参考报道发布日期，最新报道 ' + res.cutoff + '。');
@@ -329,7 +337,7 @@ function renderResults() {
     ...(years.length>1 ? [year,month] : [month]));
   if (focused) (focused.classList.contains('year-filter') ? year : focused.tagName === 'SELECT' ? month : f.querySelector('[aria-pressed=true]'))?.focus({preventScroll:true});
 
-  $('askBox').replaceChildren(res.results.length ? h('button', { class: 'secondary', onclick: e => runAsk(e.currentTarget) }, api.readOnly() ? '汇总相关原句' : '归纳回答 · 每条结论附原句') : '');
+  $('askBox').replaceChildren(res.method!=='hybrid' && res.results.length ? h('button', { class: 'secondary', onclick: e => runAsk(e.currentTarget) }, api.readOnly() ? '汇总相关原句' : '归纳回答 · 每条结论附原句') : '');
 
   const list = $('list');
   list.nextElementSibling?.remove();
@@ -354,7 +362,7 @@ function renderResults() {
     const repeated = quote && a.brief && quote.slice(0, 64) === a.brief.slice(0, 64);
     return h('li', {}, h('button', { class: 'res', 'aria-pressed': String(r.article_id === state.sel), dataset: { id: r.article_id }, onclick: () => select(r.article_id, true) },
       h('span', { class: 'rk' }, String(r.rank).padStart(2, '0')),
-      h('span', { class: 'm', style: `--c:${TOPIC_COLOR[a.topic]}` }, h('span', { class: 'tp' }, a.topic), ` · ${fmtDate(a.publication_date)}${r.evidence.length ? ` · 命中 ${r.evidence.length} 段` : ' · 仅标题命中'}`),
+      h('span', { class: 'm', style: `--c:${TOPIC_COLOR[a.topic]}` }, h('span', { class: 'tp' }, a.topic), ` · ${fmtDate(a.publication_date)}${r.similarity!=null&&!r.hit.length ? ' · 语义相近' : r.evidence.length ? ` · 命中 ${r.evidence.length} 段` : ' · 仅标题命中'}`),
       h('span', { class: 'tt' }, highlight(a.title, r.hit)),
       a.brief && !repeated && h('span', { class: 'br', lang:'en' }, a.brief),
       quote && h('span', { class: 'sn', lang:'en' }, highlight(quote, r.hit))),

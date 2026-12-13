@@ -63,3 +63,4 @@ export async function fetchRawArticle(id){
 }
 export async function importBatch(){throw Error('请在本地课堂版导入');}
 export const coverage=()=>corpus?.coverage;
+export const supportsHybrid=false;

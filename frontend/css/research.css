@@ -8,3 +8,4 @@
 .quote-import{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:12px auto 30px;max-width:1200px;font-size:14px}
 .quote-import button{border:1px solid currentColor;border-radius:8px;padding:10px 16px;color:inherit;background:transparent}
 .quote-import button:hover{background:#7f9d7930}
+.semantic-switch{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:#214d37;cursor:pointer;margin:12px 0}.semantic-switch input{accent-color:#285642;width:18px;height:18px}

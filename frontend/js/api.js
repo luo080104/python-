@@ -227,3 +227,4 @@ async function importReal(files, onEvent) {
     };
   });
 }
+export const supportsHybrid=true;

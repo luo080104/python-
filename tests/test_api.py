@@ -6,8 +6,8 @@ import json
 from pathlib import Path
 
 from fastapi.testclient import TestClient
-from scut_insight import __version__ as APP_VERSION
 
+from scut_insight import __version__ as APP_VERSION
 from scut_insight.app import create_app
 from scut_insight.cleaner import parse_article_html
 from scut_insight.storage import CorpusStore

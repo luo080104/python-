@@ -22,6 +22,7 @@ from .cleaner import compare_extractors
 from .config import BENCHMARKS_DIR, DEEPSEEK_API_KEY, DEFAULT_DB_PATH, FRONTEND_DIR
 from .importer import ImportManager, UploadedFileItem
 from .retrieval import QUERY_EXPAND, SearchEngine
+from .semantic import hybrid_search, load_index
 from .storage import CorpusStore
 from .summary import summarize
 from .topics import PROFILE, reading_topic
@@ -58,6 +59,7 @@ def create_app(
     store = CorpusStore(db_path=db_path)
     manifest = store.get_active_manifest()
     engine = SearchEngine(store.list_articles(), corpus_version=manifest["corpus_version"])
+    semantic = load_index(engine, os.getenv("SCUT_E5_DIR"))
     importer = ImportManager(now_fn=now_fn)
 
     app.state.store = store
@@ -83,6 +85,7 @@ def create_app(
     def get_corpus() -> JSONResponse:
         payload = store.export_corpus_payload()
         # Enrich only this response. The frozen corpus and scoring inputs stay byte-identical.
+        payload["semantic_ready"] = bool(semantic and semantic.version == engine.corpus_version)
         payload["read_only"] = read_only
         payload["query_expansion"] = QUERY_EXPAND
         payload["topic_profile"] = PROFILE
@@ -106,6 +109,9 @@ def create_app(
         top_k: int | None = Query(default=None, ge=1, le=200),
     ) -> dict[str, Any]:
         try:
+            if method == "hybrid":
+                return hybrid_search(engine, semantic, q, topic=topic, month=month,
+                                     title_weight=title_weight, top_k=top_k)
             return engine.search(
                 q,
                 topic=topic or None,
