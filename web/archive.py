@@ -201,7 +201,7 @@ def duplicate(a, others):
     return None
 
 
-def update(feed, cache=None):
+def update(feed, cache=None, report=None):
     feed.mkdir(exist_ok=True, parents=True)
     with tempfile.TemporaryDirectory() as folder:
         path = Path(folder) / "online.db"
@@ -240,6 +240,10 @@ def update(feed, cache=None):
             store.upsert_article(article, raw_html=html)
             new.append(article)
         print("Added", len(new), "unavailable or duplicate", rejected, flush=True)
+        if report is not None:
+            report.update(listed=len(items), missing_pages=missing,
+                          added=[a.article_id for a in new], rejected=rejected,
+                          duplicates=duplicates, retained_unlisted=sorted(ids - items.keys()))
         if not new and (feed / "latest.json").exists():
             return False
         articles = store.list_articles()

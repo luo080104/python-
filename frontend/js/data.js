@@ -55,6 +55,12 @@ export class DataCenter {
       ['无官网链接', `${arts.filter(a => !a.source_url).length} 篇`],
     ];
 
+    const audit=api.coverage?.();
+    if(audit?.listed){
+      kv.push(['上次检查目录',audit.listed+' 条'],
+        ['缺页',audit.missing_pages?.length?'第 '+audit.missing_pages.join('、')+' 页':'未发现'],
+        ['本轮排除','重复 '+Object.keys(audit.duplicates||{}).length+' 条，未收录 '+(audit.rejected||[]).length+' 条']);
+    }
     const adjusted = arts.filter(a=>a.source_topic && a.source_topic!==a.topic);
     this.cov = h('section', { class: 'panel' },
       h('h3', {}, '新闻来源与收录范围'),

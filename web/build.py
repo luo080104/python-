@@ -95,6 +95,9 @@ def build(out, feed=None):
                 shutil.copyfile(sample, out / "data" / sample.name)
             if not (out / "data" / sample.name).is_file():
                 raise ValueError(aid)
+        payload["coverage"] = {
+            k: meta[k] for k in ("listed", "missing_pages", "duplicates", "rejected") if k in meta
+        }
         add_index(payload)
         save("corpus", payload)
         html_count = len(payload["articles"])

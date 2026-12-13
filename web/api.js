@@ -62,3 +62,4 @@ export async function fetchRawArticle(id){
   return {...a,...(bundled.has(id)?await data(id):await newerSample(id))};
 }
 export async function importBatch(){throw Error('请在本地课堂版导入');}
+export const coverage=()=>corpus?.coverage;
