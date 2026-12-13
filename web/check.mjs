@@ -7,6 +7,7 @@ const data=JSON.parse(readFileSync(root+'/data/corpus.json'));
 const run=indexCorpus(data);
 const queries=readFileSync('benchmarks/dev/queries.jsonl','utf8').trim().split('\n').map(x=>JSON.parse(x).query);
 queries.push('国际合作','最新科研成果','“Confucius Institute in Bari”','"in the"','"day at neverland"','CO₂','2026','');
+queries.push(...JSON.parse(readFileSync("reports/course/aliases.json")).map(row=>row.q),"巴里","孔子学院","唐洪武","意大利孔院","“巴里”");
 let count=0,rows=0;
 for(const q of queries) for(const method of ['bm25','tfidf']){
   const req={q,method};

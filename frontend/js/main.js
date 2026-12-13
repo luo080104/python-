@@ -1,3 +1,4 @@
+import { bindHints } from "./hints.js";
 import { yearsOf, yearChoice, paginate } from './archive-tools.js';
 import { intaglio } from './scene-studies.js';
 import { stopCollectionMotion, lightAtlas } from './collection-motion.js';
@@ -18,7 +19,7 @@ import { DataCenter } from './data.js';
 // 共享查询上下文：检索、星图、总览、实验台共用；切换视图时保留
 const state = { q: '', topic: null, month: null, w: .3, res: null, sel: null, view: 'search' };
 const TOPICS = ['科研进展', '国际合作', '人才培养', '校园活动'];
-const EXAMPLES = ['international cooperation', 'latest research achievements', 'UNU Global AI Network', '海洋', 'Confucius Institute'];
+const EXAMPLES = ['巴里孔子学院', 'international cooperation', 'latest research achievements', 'UNU Global AI Network', '海洋', 'Confucius Institute'];
 
 // ── 减少动效开关：页面开关与系统设置任一开启即生效 ──
 const mt = $('motionToggle');
@@ -186,6 +187,7 @@ async function boot() {
   sessionStorage.setItem('scut-warm', corpus.corpus_version);
   body.classList.remove('booting');
   const q = $('q');
+  if (!api.DEMO) bindHints(q,corpus,term=>goSearch(term,{topic:null,month:null}));
   q.disabled = false;
   q.placeholder = api.DEMO ? '输入英文问题或中文主题词' : '英文问题、中文主题词或“精确短语”';
   $('pressDial').disabled = false;

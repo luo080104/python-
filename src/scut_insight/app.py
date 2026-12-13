@@ -21,7 +21,7 @@ from .ask import answer_query
 from .cleaner import compare_extractors
 from .config import BENCHMARKS_DIR, DEEPSEEK_API_KEY, DEFAULT_DB_PATH, FRONTEND_DIR
 from .importer import ImportManager, UploadedFileItem
-from .retrieval import SearchEngine
+from .retrieval import QUERY_EXPAND, SearchEngine
 from .storage import CorpusStore
 from .summary import summarize
 from .topics import PROFILE, reading_topic
@@ -84,6 +84,7 @@ def create_app(
         payload = store.export_corpus_payload()
         # Enrich only this response. The frozen corpus and scoring inputs stay byte-identical.
         payload["read_only"] = read_only
+        payload["query_expansion"] = QUERY_EXPAND
         payload["topic_profile"] = PROFILE
         for article in payload["articles"]:
             article["source_topic"] = article["topic"]

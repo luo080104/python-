@@ -95,6 +95,7 @@ def build(out, feed=None):
                 shutil.copyfile(sample, out / "data" / sample.name)
             if not (out / "data" / sample.name).is_file():
                 raise ValueError(aid)
+        add_index(payload)
         save("corpus", payload)
         html_count = len(payload["articles"])
     else:

@@ -26,6 +26,7 @@ export async function loadCorpus(progress){
     sessionStorage.removeItem('scut-fetch-latest');
   }catch{}
   corpus=wanted?await remote:await Promise.race([remote,new Promise(resolve=>setTimeout(()=>resolve(saved),150))]);
+  corpus.index.expand=snapshot.index.expand;
   try{run=indexCorpus(corpus);}
   catch{corpus=snapshot;run=indexCorpus(corpus);}
   for(const a of corpus.articles){
