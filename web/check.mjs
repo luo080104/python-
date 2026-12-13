@@ -11,6 +11,7 @@ queries.push(...JSON.parse(readFileSync("reports/course/aliases.json")).map(row=
 queries.push(...JSON.parse(readFileSync("reports/polish/questions.json")).map(([q])=>q));
 queries.push(...JSON.parse(readFileSync("reports/polish/transfer.json")).map(([q])=>q),
   '巴里孔院揭牌的具体日期','巴里孔子学院学费','“混双”','女双冠军是谁','巴里孔院哪天揭牌','On what date was the Confucius Institute of Bari unveiled?');
+queries.push(...JSON.parse(readFileSync("reports/polish/field.json")).map(([q])=>q));
 let count=0,rows=0;
 for(const q of queries) for(const method of ['bm25','tfidf']){
   const req={q,method};

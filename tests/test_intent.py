@@ -71,3 +71,33 @@ def test_future_unveiling_does_not_confirm_an_actual_day():
         res = SearchEngine([announcement, actual]).search(question)
         assert "April 12" in res["results"][0]["excerpt"]["text"]
         assert "evidence_notice" not in res
+
+
+def test_numbered_evidence_ignores_the_event_date_and_uses_the_unit():
+    engine = SearchEngine(
+        [
+            article(
+                6,
+                "Choir performs at a festival",
+                "On July 20, the choir gave a concert. The choir featured 17 young singers.",
+            ),
+            article(
+                7,
+                "Guangdong Science and Technology Awards",
+                "On July 30, the festival ended. The university earned 12 awards in Guangdong.",
+            ),
+            article(
+                8,
+                "International Culture Festival",
+                "The International Culture Festival opened on May 2. The festival was held at North Square.",
+            ),
+        ]
+    )
+    for q, answer in [
+        ("合唱团有多少人", "17 young singers"),
+        ("广东省科技奖有几项", "12 awards"),
+        ("文化节在哪里举办", "North Square"),
+    ]:
+        result = engine.search(q)
+        assert answer in result["results"][0]["excerpt"]["text"]
+        assert "evidence_notice" not in result

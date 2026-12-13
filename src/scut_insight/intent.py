@@ -56,9 +56,29 @@ CUES = [
         r"\b(?:led by|developed by|professors?|researchers? from)\b",
         "研究团队",
     ],
+    [
+        r"(?:合唱|歌手|choir|singers?).{0,20}(?:几名|多少|几位|几人)|(?:几名|多少|几位|几人|how many).{0,20}(?:合唱|歌手|choir|singers?)",
+        r"\b[0-9,]+ (?:young |student )?(?:singers?|choristers?|choir members?)\b",
+        "参演人数",
+    ],
+    [
+        r"(?:几项|多少|how many).{0,18}(?:科学技术奖|科技奖|awards?)|(?:科学技术奖|科技奖).{0,15}(?:几项|多少)",
+        r"\b[0-9,]+ (?:awards?|prizes?)\b",
+        "获奖数量",
+    ],
+    [
+        r"(?:在哪|地点|何处|哪里|where).{0,20}(?:举办|举行|held)|(?:举办|举行).{0,6}(?:在哪|地点|何处|哪里)",
+        r"\b(?:held|took place|hosted) (?:at|in)\b",
+        "举办地点",
+    ],
     [r"任命|任校长|当选", r"\b(?:appointed|elected|named)\b", "人事任免"],
 ]
 SUBJECTS = [
+    [r"合唱|choir", r"\b(?:choir|choral)\b"],
+    [r"文化节|cultur(?:al|e) festival", r"\bcultur(?:al|e) festival\b"],
+    [r"科学技术奖|科技奖", r"\bscience and technology awards?\b"],
+    [r"广东省|guangdong", r"\bguangdong\b"],
+    [r"亚太经合|\bAPEC\b", r"\bAPEC\b"],
     [r"新生|freshmen", r"\bfreshm[ae]n\b"],
     [r"免疫治疗", r"immunotherapy"],
     [r"巴里|\bBari\b|\bPOLIBA\b", r"\b(?:Bari|POLIBA)\b"],
@@ -74,7 +94,7 @@ WIN = [
 ]
 NUMBER = [
     r"几名|多少|几位|how many",
-    r"\d+\s+(?:international|students|faculty|teachers)",
+    r"\d+\s+(?:international|students|faculty|teachers|(?:young |student )?(?:singers?|choristers?|choir members?)|awards?|prizes?)",
 ]
 RULES = dict(
     cues=CUES,
