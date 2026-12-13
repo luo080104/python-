@@ -1,3 +1,4 @@
+import { openFolio } from './folio.js';
 import { foldQuote } from './collection-motion.js';
 // 证据阅读器：检索结果、星图、总览、归纳回答共用。
 // 所选原句固定在展开控件顶部；同段续文与邻段在其下方按需展开。
@@ -5,7 +6,7 @@ import { foldQuote } from './collection-motion.js';
 import { excerptRange, firstSentence } from './excerpt.js';
 import { saved, toggleSaved } from './bookmarks.js';
 import { h, highlight, fmtDate } from './util.js';
-import { article } from './api.js';
+import { article, DEMO, articles } from './api.js';
 
 export const TOPIC_COLOR = { '科研进展': 'var(--t-research)', '国际合作': 'var(--t-partner)', '人才培养': 'var(--t-edu)', '校园活动': 'var(--t-campus)' };
 // 纸面上用的深色版本，保证对比度
@@ -87,13 +88,18 @@ export class Reader {
         : h('p', { class: 'noev' }, '正文没有找到包含检索词的段落（仅标题或筛选条件命中）；以下按原文顺序展示。')),
       this.focusBox, this.context,
       h('div', { class: 'nav-ev' }, this.count, this.prevB, this.nextB),
-      this.ticks, this.pin, this.summary(a),
+      this.ticks, this.pin,
+      !DEMO && articles().length>=2 && h('button',{class:'folio-reader',type:'button',onclick:()=>openFolio(id,this.currentExcerpt)},'对照阅读 ↗'),
+      this.summary(a),
       h('div', { class: 'src' }, source),
       this.openRoom && h('button', {class:'enter-room', type:'button', onclick:() => this.openRoom(id, {
         focus:this.focusBox.dataset.pid, excerpt:this.currentExcerpt, terms:this.terms, evidence:this.ev, note
       }, this)}, '进入书院阅览室　↗'),
       this.full));
     this.go(this.idx);
+    this.host.querySelector('.folio-reader')?.addEventListener('click',()=>{
+      document.querySelector('.folio[open]')?.addEventListener('close',()=>this.showPin(saved(this.focusBox.dataset.pid,this.currentExcerpt)),{once:true});
+    });
   }
 
 

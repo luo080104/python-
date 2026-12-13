@@ -51,7 +51,16 @@ def check(page, url):
         result = response.value.json()
         assert result["query"] == item["query"]
         hits = result["results"]
-        expect(page.locator("#list .res")).to_have_count(len(hits))
+        # Compare all pages with the API, then return to the first three.
+        expect(page.locator("#list .res")).to_have_count(min(len(hits), 10))
+        pager = page.locator(".result-pages .archive-pages")
+        for offset in range(0, len(hits), 10):
+            if offset:
+                pager.get_by_text("下一页", exact=True).click()
+            ids = page.locator("#list .res").evaluate_all("rows => rows.map(r => r.dataset.id)")
+            assert ids == [r["article_id"] for r in hits[offset:offset + 10]], qid
+        for _ in range(10, len(hits), 10):
+            pager.get_by_text("上一页", exact=True).click()
         cards = page.locator("#list li:has(.res)").evaluate_all(
             """lis => lis.slice(0,3).map(li=>({
               id:li.querySelector('.res').dataset.id,

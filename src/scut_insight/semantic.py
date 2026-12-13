@@ -108,8 +108,10 @@ class Semantic:
             candidates.setdefault(a.article_id, (float(scores[i]), quote))
             if len(candidates) == 10:
                 break
+        # Plain RRF can demote a strong exact match below a weak shared term.
+        # Retain normalized lexical strength alongside reciprocal rank.
         rows = {
-            r["article_id"]: dict(r, score=1 / (60 + r["rank"]))
+            r["article_id"]: dict(r, score=(1 + 2 * r["score"]) / (60 + r["rank"]))
             for r in lexical["results"]
         }
         for rank, (aid, (sim, quote)) in enumerate(candidates.items(), 1):

@@ -32,3 +32,6 @@ Thumbs.db
 # Classroom launcher and local copies
 .scut-local/
 wheels/
+
+/models/e5/
+/SCUT-117.db

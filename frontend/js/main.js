@@ -1,3 +1,4 @@
+import { openFolio, storyFor } from './folio.js';
 import { bindHints } from "./hints.js";
 import { yearsOf, yearChoice, paginate } from './archive-tools.js';
 import { intaglio } from './scene-studies.js';
@@ -191,6 +192,9 @@ async function boot() {
     const opt=h('input',{type:'checkbox',id:'semanticMode'});
     $('bootline').after(h('label',{class:'semantic-switch'},opt,'跨语言语义搜索 · 本机 E5'));
   }
+  if(!api.DEMO && corpus.articles.length>=2) {
+    document.querySelector('.atlas-entry').after(h('button',{type:'button',class:'folio-entry',onclick:()=>openFolio()},'对照读新闻 ↗'));
+  }
   if (!api.DEMO) bindTransfer($('transfer'));
   if (!api.DEMO) bindHints(q,corpus,term=>goSearch(term,{topic:null,month:null}));
   q.disabled = false;
@@ -339,6 +343,12 @@ function renderResults() {
 
   $('askBox').replaceChildren(res.method!=='hybrid' && res.results.length ? h('button', { class: 'secondary', onclick: e => runAsk(e.currentTarget) }, api.readOnly() ? '汇总相关原句' : '归纳回答 · 每条结论附原句') : '');
 
+  if(!api.DEMO && res.results.length && api.articles().length>=2) {
+    const first=res.results[0], story=storyFor(first.article_id);
+    $('askBox').append(h('button',{type:'button',class:'secondary folio-open',
+      onclick:()=>openFolio(first.article_id,first.excerpt,res.results)},
+      story?'追踪进展 · '+story.name+' ↗':'对照两篇报道 ↗'));
+  }
   const list = $('list');
   list.nextElementSibling?.remove();
   if (!res.results.length) {
@@ -559,7 +569,7 @@ addEventListener('hashchange', route);
 
 // ── 键盘 ──
 addEventListener('keydown', e => {
-  if ($('room').open) return;
+  if ($('room').open || document.querySelector('.folio[open]')) return;
   const typing = e.target.closest?.('input, select, textarea, .knob');
   if (e.key === 'Escape') {
     if (atlas.escape()) return;

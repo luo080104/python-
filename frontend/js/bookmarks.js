@@ -86,6 +86,7 @@ export function bindShelf(root) {
     const status = h('span',{role:'status'});
     root.append(h('div',{class:'shelf-export'},
       h('button',{type:'button',id:'saveEvidence',onclick:()=>downloadEvidence(status)},'导出证据 · JSON ↓'),
+      h('button',{type:'button',id:'saveNotes',onclick:()=>exportMarkdown([...readBookmarks().values()],status)},'导出摘录 · Markdown ↓'),
       status));
   }
   const button = root.querySelector('#shelfTie');
@@ -184,4 +185,24 @@ export function bindTransfer(root) {
   };
   root.append(h('div',{class:'quote-import'},file,
     h('button',{type:'button',onclick:()=>file.click()},'从文件恢复收藏'),status,apply));
+}
+
+export function exportMarkdown(items,status) {
+  const quotes=items.map(item=>resolve(item,false));
+  if(!quotes.length||quotes.some(x=>!x)){
+    status.textContent='原句版本已变化，请重新核对。';return;
+  }
+  const escape=text=>text.replace(/[\\`*_{}\[\]<>#|~]/g,'\\$&').replace(/[\r\n]+/g,' ');
+  const body=quotes.map((q,i)=>[
+    '## '+(i+1)+'. '+escape(q.title),
+    q.publication_date+' · [华工英文新闻网](<'+encodeURI(q.source_url)+'>)',
+    '> '+escape(q.text),
+    '`'+q.passage_id+'` · 字符区间 ['+q.start+', '+q.end+')'
+  ].join('\n\n')).join('\n\n');
+  const blob=new Blob(['# SCUT Insight · 新闻摘录\n\n'+corpusVersion()+'\n\n'+body+'\n'],{type:'text/markdown;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const link=h('a',{href:url,download:'SCUT-Notes.md'});
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+  status.textContent='已导出 '+quotes.length+' 条带出处的原句。';
 }

@@ -44,6 +44,10 @@
 > **项目定位**：*Information Processing – Final Project* 课程项目（非官方服务）
 > **数据来源**：华南理工大学英文新闻网（https://www.scut.edu.cn/en/Newsw/list.htm），课堂评测用冻结语料 `scut-2026-12-10-v2`（**60 篇真实新闻 · 195 个清洗段落 · 2026-05-27 至 2026-12-04 · 0 缺日期 · 0 缺链接**）。
 
+## SCUT Insight 2.6 本地候选版
+
+[先看运行方法、检索示例与验收边界](docs/V26.md)。公开站仍为 2.1。源码发行包另带 117 篇数据库，可用 `python start.py --extended --semantic` 启用本地多语检索。
+
 ## SCUT Insight 2.1
 
 [历年新闻库与复现说明](docs/V21.md) · [本次数据清单](https://github.com/luo080104/python-/blob/news-data/latest.json)
