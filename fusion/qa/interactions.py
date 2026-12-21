@@ -1,0 +1,127 @@
+"""Stress the new behaviours on the final portable artifact, with real focus and pointer events."""
+from render import root,prep,sync_playwright
+import json
+news=json.loads((root/'src/news.json').read_text())
+pid=max((p for a in news['articles'] for p in a['passages']),key=lambda p:len(p['text']))['passage_id']
+def run(b,w,h):
+ seen=[];errors=[]
+ def check(cond,title):
+  assert cond,(w,title)
+  seen.append(title)
+ p=prep(b,w,h,2 if w==390 else 1)
+ p.on('pageerror',lambda e:errors.append(str(e)))
+ first=lambda s:p.locator(s).first
+ def hit(selector):
+  if w<=480:first(selector).tap()
+  else:first(selector).click()
+ def visit(view):
+  p.goto('https://offline.test/#'+view)
+  p.wait_for_selector('body[data-view="'+view.split('/')[0]+'"]')
+  p.evaluate('document.fonts.ready.then(()=>true)')
+ p.set_default_timeout(6000)
+ visit('home')
+ first('.why').focus();p.keyboard.press('Enter')
+ p.wait_for_selector('dialog[open]');p.keyboard.press('Escape')
+ p.wait_for_selector('dialog[open]',state='hidden')
+ check(p.evaluate("document.activeElement===document.querySelector('.why')"),'dialog returns focus on Escape')
+ first('#query-form input').fill('国际合作')
+ first('#query-form input').press('Enter')
+ p.wait_for_selector('.result')
+ p.wait_for_timeout(580)
+ check(p.locator('.spent-brass').count()==0 and p.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),'search clears transient brass layer')
+ hit('.result .expand')
+ hit('.result .expand')
+ hit('.result .expand')
+ p.wait_for_timeout(425)
+ check(first('.result .expand').get_attribute('aria-expanded')=='true' and first('.result .context').get_attribute('aria-hidden')=='false','reverse expansion while moving')
+ first('#query-form input').fill('未提交的草稿')
+ if not first('.search-pane').is_visible():hit('.filter-toggle')
+ hit('[data-method=tfidf]')
+ check(first('#query-form input').input_value()=='未提交的草稿' and first('[data-method=tfidf]').get_attribute('aria-pressed')=='true','switch method without losing draft')
+ visit('read')
+ p.wait_for_selector('.ribbon-tab')
+ hit('.ribbon-tab')
+ check(first('.phrase-tools .save').get_attribute('aria-pressed')=='true','ribbon pins the current sentence')
+ first('.sentence[aria-pressed=false]').press('Enter')
+ check(first('.ribbon-tab').get_attribute('aria-pressed')=='false','ribbon follows keyboard sentence selection')
+ hit('.ribbon-tab')
+ check(first('.badge').inner_text()=='2','two distinct quotes saved')
+ hit('.shelf-link')
+ p.wait_for_selector('.note')
+ prior=p.locator('.note-quote').all_text_contents()
+ hit('.note .save');hit('#toast button')
+ check(p.locator('.note-quote').all_text_contents()==prior,'undo restores text and order')
+ p.reload();p.wait_for_selector('.note')
+ check(p.locator('.note-quote').all_text_contents()==prior,'restoration survives reload')
+ visit('verify/'+pid)
+ p.wait_for_selector('.restored')
+ p.evaluate("""()=>{for(const s of ['.restored','.source-code'])document.querySelector(s).scrollTop=85;}""")
+ hit('[data-action=recheck]');hit('[data-action=recheck]')
+ z=p.evaluate("""()=>[...document.querySelectorAll('.restored,.source-code')].map(e=>[e.scrollTop,e.clientHeight,e.scrollHeight])""")
+ check(all(k[0]==85 for k in z),'scan preserves both scroll positions')
+ check(p.evaluate("getComputedStyle(document.querySelector('.restored')).clipPath==='none'&&getComputedStyle(document.querySelector('.restored')).opacity==='1'"),'source and passage legible throughout')
+ if w>480:check(p.evaluate("document.activeElement.matches('[data-action=recheck]')"),'scan retains keyboard focus')
+ p.evaluate("document.querySelector('.technical').open=true")
+ pick=first('[data-field=verifyPart]')
+ if pick.locator('option').count()>1:
+  i=1 if pick.evaluate('n=>n.selectedIndex')==0 else 0
+  pick.select_option(index=i)
+  check(p.evaluate("document.querySelector('.technical').open&&document.activeElement.matches('[data-field=verifyPart]')"),'paragraph change preserves provenance and focus')
+ hit('[data-action=source-choice]')
+ first('#source-filter').fill('Bari')
+ visit('room')
+ check(not p.locator('dialog').is_visible(),'navigation clears a source dialog with an active filter')
+ p.wait_for_selector('.campus')
+ check(p.locator('.room-head button').all_inner_texts()==['双篇对读','校区报道'],'the reading room has just the two reading actions')
+ p.wait_for_timeout(590)
+ clock="""()=>document.querySelector('.disc').getAnimations().find(a=>a.animationName==='daybreak')?.currentTime"""
+ # Sample the same browser event on opposite sides of the application
+ # listener. Wall time includes auto-scroll, pointer stability and queueing.
+ p.evaluate("""()=>{
+  const get=()=>document.querySelector('.disc').getAnimations().find(a=>a.animationName==='daybreak')?.currentTime;
+  window.dawnSample={};
+  document.addEventListener('click',()=>{dawnSample.before=get()}, {once:true,capture:true});
+  window.addEventListener('click',()=>{dawnSample.after=get()},{once:true});
+ }""")
+ hit('[data-place=bridge]')
+ sun=p.evaluate('dawnSample')
+ assert 'before' in sun and 'after' in sun,sun
+ check(sun['before']>0 and abs(sun['after']-sun['before'])<1,'view change continues dawn')
+ p.wait_for_function("document.querySelector('.disc').getAnimations().some(a=>a.animationName==='daybreak'&&a.currentTime>window.dawnSample.after+35)")
+ sun['later']=p.evaluate(clock)
+ check(sun['later']>sun['after'],'sun keeps rising after transition')
+ p.evaluate("""()=>{for(const x of ['lake','bridge','lake'])document.querySelector('[data-place='+x+']').click()}""")
+ p.wait_for_timeout(600)
+ check(p.locator('.scene-leaving').count()==0 and first('.campus').evaluate("n=>n.matches('.by-lake')"),'rapid view changes clear old surfaces')
+ d=p.evaluate(clock)
+ check(d is not None and d>=sun['later'],'rapid camera changes preserve elapsed daylight')
+ visit('audit')
+ p.wait_for_selector('.slime')
+ hit('[data-action=inspect]');p.wait_for_timeout(310)
+ check(p.evaluate("document.querySelectorAll('.audited li:not(.warn)').length===5&&document.querySelector('.audit-status').innerText.includes('412')"),'five real checks match the 412 stored passages')
+ p.emulate_media(reduced_motion='reduce')
+ p.wait_for_timeout(345)
+ check(p.evaluate("""()=>{const v=document.querySelector('.slime video');return v.paused&&v.currentTime>=14.5&&document.querySelector('.check-label').hidden}"""),'changing system preference parks slime at completion')
+ check(first('.footer [data-action=motion]').get_attribute('aria-pressed')=='true','preference indicator refreshed')
+ visit('atlas')
+ hit('.node[data-key="国际合作"]')
+ check(p.locator('.star-card.arrived:enabled').count()==5,'reduced motion shows all contacts immediately')
+ p.emulate_media(reduced_motion='no-preference')
+ hit('.flight-caption button')
+ first('.node[data-key="国际合作"]').press('Enter')
+ p.wait_for_selector('#sky-map.done')
+ check(p.evaluate("document.activeElement.matches('.flight-caption button')"),'keyboard focus enters atlas selection')
+ first('.chart-turn [data-step="1"]').press('Enter')
+ check(p.evaluate("document.activeElement.matches('.chart-turn button')"),'atlas paging retains focus')
+ p.keyboard.press('Escape')
+ check(p.evaluate("document.activeElement.matches('.node[data-key=\"国际合作\"]')"),'Escape returns to chosen star')
+ check(not errors,'no script errors')
+ p.close()
+ print(f'{w} × {h}: {len(seen)} checks passed',flush=True)
+ return dict(checks=seen,errors=errors,dawn_ms=sun)
+if __name__=='__main__':
+ with sync_playwright() as pw:
+  b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--disable-dev-shm-usage','--no-sandbox'])
+  report={str(w):run(b,w,h) for w,h in [(1440,900),(390,844),(320,690),(768,1024)]}
+  (root/'qa/interactions.json').write_text(json.dumps(report,indent=1))
+  b.close()

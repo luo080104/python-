@@ -1,0 +1,10 @@
+# The frozen data and shared modules have byte-level checks across checkouts.
+*.css text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.json text eol=lf
+*.html text eol=lf
+*.txt text eol=lf
+*.woff2 binary
+*.webp binary
+*.mp4 binary

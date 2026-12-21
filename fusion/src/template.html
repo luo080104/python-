@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10231e">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="浏览华南理工大学英文新闻，中英文检索、核对原句与网页、收藏与对读。">
+<title>SCUT Insight · 新闻检索台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23123930'/%3E%3Cpath fill='none' stroke='%23f9d8a2' stroke-width='2' d='M6 10L20 16L34 10V26L20 32L6 26Z M20 16V32 M8 6L20 11L32 6'/%3E%3C/svg%3E">
+<style>/*@style*/</style>
+</head>
+<body>
+<a class="skip" href="#content">跳到正文</a>
+<div id="work">
+ <div id="screen">
+  <canvas id="backwater" aria-hidden="true"></canvas>
+  <header class="topbar">
+   <div class="mast wrap"></div>
+  </header>
+  <main id="content" tabindex="-1"></main>
+  <footer class="footer wrap"></footer>
+ </div>
+</div>
+<div id="tour" hidden>
+ <span class="film-chapter" aria-hidden="true">01 / 06</span>
+ <div id="narrator" role="status"></div>
+ <div class="film-tools">
+  <button data-action="tour-pause" aria-label="暂停演示" aria-pressed="false" title="暂停演示">
+   <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path class="pause-glyph" d="M6 4h4v16H6zm8 0h4v16h-4z"/><path class="resume-glyph" d="M6 4l14 8-14 8z"/></svg>
+  </button>
+  <button data-action="tour-exit">退出<span>演示</span></button>
+ </div>
+ <div class="timebar"><i></i></div>
+</div>
+<div id="toast" aria-live="polite" role="status"></div>
+<dialog id="modal" aria-labelledby="modal-name"></dialog>
+<input id="load-quotes" type="file" accept=".json,application/json" aria-label="选择原句收藏文件" hidden>
+<noscript>请使用支持 JavaScript 的现代浏览器打开 SCUT Insight。</noscript>
+<script>
+(()=>{'use strict';
+/*@data*/
+/*@script*/
+})();
+</script>
+<!-- @credits -->
+</body></html>

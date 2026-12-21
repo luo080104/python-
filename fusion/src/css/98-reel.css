@@ -1,0 +1,50 @@
+/* Compact transport. The five ticks align with the changes of scene. */
+#tour{
+ width:min(92vw,610px);align-items:center;
+ background:linear-gradient(120deg,#224336f7,#122a24f7 40%,#0a211dfc);
+ border-color:#c6a8679c;border-radius:18px;
+ box-shadow:0 0 0 1px #071814,inset 0 1px #fff7c72b,inset 0 -2px #040e0e66,0 5px 15px #06110f70,0 17px 45px #081b16a1;
+}
+.film-chapter{
+ color:#e4c186;white-space:nowrap;display:inline-flex;align-items:center;gap:9px;
+ font:13px/1 var(--mono);font-variant-numeric:tabular-nums;
+}
+.film-chapter:before{
+ content:"";width:7px;aspect-ratio:1;border-radius:50%;
+ background:radial-gradient(circle at 35% 23%,#fffae1,#f9c879 45%,#85501f);
+ box-shadow:0 0 7px #ffc26591;transition:opacity .14s;
+}
+.film-held .film-chapter:before{opacity:.45}
+#tour #narrator{flex:1 1 auto}
+.film-tools{display:inline-flex;align-items:center;gap:10px}
+.film-tools button{
+ display:grid;place-items:center;min-height:38px;
+ box-shadow:var(--shade);background:linear-gradient(to bottom,#405e4e,#1b382f 92%);
+ transition:translate .23s var(--lift),filter .15s;
+}
+.film-tools button[data-action=tour-exit]{display:block;color:#e3eadf}
+.film-tools [data-action=tour-pause]{
+ border:1px solid #dbc3939c;width:38px;padding:0;color:#3e280a;background:var(--swatch);border-radius:50%;
+ box-shadow:inset 0 1px 1px #fff3bd,0 1px #b98646,0 2px #896237,0 3px #3c280f,0 4px 5px #04170fb0;
+}
+.film-tools button:focus-visible{outline:2px solid #fff6c0;outline-offset:4px}
+.film-tools button:hover{filter:brightness(1.09)}
+.film-tools button[data-action]:active{translate:0 2px;filter:brightness(.93);transition-duration:.07s;box-shadow:inset 0 1px 3px #291a07af}
+.film-tools .resume-glyph,.film-held .pause-glyph{display:none}
+.film-held .resume-glyph{display:block}
+#tour .timebar{bottom:0;height:3px;background:#83a78440}
+.timebar i{box-shadow:0 0 7px 1px #efc47855}
+.timebar b{position:absolute;inset-block:0;width:2px;background:#0c2016a6}
+@media(max-width:760px){
+ #tour{width:min(94vw,482px);padding:10px 13px 13px 15px}
+ .film-chapter{display:none}
+ #tour .film-tools{gap:9px}
+ .film-tools [data-action=tour-exit]{padding:0 12px}
+ .film-tools button{min-height:40px}
+ .film-tools [data-action=tour-pause]{width:40px}
+}
+@media(max-width:430px){
+ .film-tools button[data-action=tour-exit] span{display:none}
+ #narrator{font-size:14px;line-height:1.35;text-wrap:pretty}
+}
+

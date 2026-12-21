@@ -1,0 +1,78 @@
+/* The dial canvas is an orthographic window. Its transparent margins reserve
+   room for the cap to separate, including in the single-column layout. */
+#backwater,.tidelines{display:block;pointer-events:none;z-index:-2;width:100%;height:100%;inset:0}
+#backwater{position:fixed}
+.tidelines{position:absolute}
+#backwater,.tidelines,.lathe,.proof-lens{will-change:transform;transform:translateZ(0)}
+#screen:before{mix-blend-mode:normal;opacity:.045}
+.machine:after{mix-blend-mode:normal;opacity:.077}
+
+.machine{background:radial-gradient(ellipse at 77% 17%,#69867244,transparent 48%),radial-gradient(ellipse at 2% 0%,#68807223,transparent 48%),linear-gradient(121deg,#23473b,#183930 47%,#122f2a 90%)}
+.gauge{flex-direction:column;left:2%;right:-10%;pointer-events:none}
+.rig{width:min(100%,58svh,533px);position:relative;flex:none;animation:seat 1.12s var(--ez) backwards}
+@keyframes seat{from{opacity:.02;transform:translateY(-13px) scale(.965)}to{opacity:1;transform:none}}
+.dial{position:relative;width:100%;aspect-ratio:1.18}
+.lathe{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}
+.key{position:absolute;inset:9% 7.4% 11%;pointer-events:auto;cursor:pointer;touch-action:manipulation;border-radius:50%;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.key:focus-visible{outline:2px solid var(--light);outline-offset:2px}
+.lathe-fallback .key{inset:14% 19%;background:radial-gradient(circle at 35% 24%,#fff5c8,#cd984d 77%,#be8d4a);border:5px double #573d20;box-shadow:0 9px 0 #916c36,0 12px 22px #0009,0 0 0 12px #11231e}
+.lathe-fallback .key span{position:relative;clip-path:none;width:auto;height:auto;overflow:visible;color:#15261e;font:700 18px var(--song)}
+.dial-legend{position:relative;display:flex;align-items:center;justify-content:center;gap:11px;white-space:nowrap;letter-spacing:.06em;font-size:13px;color:#efdbb1;margin-top:-3.6%;text-shadow:0 1px 3px #041c13}
+@media(min-width:1031px) and (max-height:870px){
+ .rig{width:min(100%,56svh,499px)}
+}
+@media(min-width:761px) and (max-width:1030px){
+ .rig{width:min(108%,434px)}
+ .dial-legend{font-size:12px;gap:8px}
+}
+@media(max-width:760px){
+ .machine .gauge{left:0;right:0;margin-top:6px}
+ .rig{width:min(100%,calc(1.51 * var(--size)))}
+ .dial-legend{margin-top:calc(-.08 * var(--size));font-size:12px;gap:9px;letter-spacing:.045em}
+}
+@media(max-width:355px){
+ .rig{width:min(100%,calc(1.48 * var(--size)))}
+}
+/* A separate glass cap travels over an inset metal rail. The hotspot and
+   pressure axis are set in the button's local coordinate system. */
+.search-field .primary.plunger{isolation:isolate;perspective:270px;padding:0;background:#382413;border-radius:10px;box-shadow:0 4px 7px #000a,0 0 0 2px #0b1813,0 1px 1px 2px #c4a26794;transform:none}
+.push-face{display:flex;align-items:center;justify-content:center;position:absolute;inset:0 0 2px;overflow:hidden;border-radius:inherit;
+ background:linear-gradient(110deg,#fff8d652,#efd3a733 28%,#8d62270b 45%,#ffe9ac5e 69%,#c07b353a 81%),
+ linear-gradient(180deg,#fff1c1,#efcc88 17%,#deaa5e 65%,#e4b56c 81%,#ffe09e 95%,#fed98b);
+ box-shadow:0 1.6px 0 #885520,0 3.35px 0 #68451f,0 5px 4px #080f0c8c,inset 0 1px 1px #fffce4,inset 0 -1px 1px #6f4919,inset 1px 0 1px #ffefd0,inset -1px 0 1px #a8702b;
+ transform:translateY(-1px);transition:transform .47s var(--snap),box-shadow .35s var(--ez)}
+.push-face b{position:relative;z-index:3;color:#192b23;text-shadow:0 1px 0 #ffeeb4a6}
+.push-face:before,.push-face:after,.push-face i{content:"";display:block;position:absolute;pointer-events:none;border-radius:inherit}
+.push-face:before{inset:2px;background:linear-gradient(178deg,#fffce27d,transparent 49%);border:1px solid #fff4bc5e}
+.push-face:after{inset:0;
+ background:radial-gradient(80px at var(--hot-x,50%) var(--hot-y,45%),#fffeda,#fff7c17d 38%,#e5c17900 87%);opacity:0;transition:opacity .45s}
+.push-face i{inset:-16%;background:linear-gradient(111deg,transparent 30%,#fff6be6e 39%,#fffee7db 45%,transparent 60%);transform:translateX(-92%)}
+.plunger:hover .push-face{transform:translateY(-2px) rotateX(var(--ang-x,0deg)) rotateY(var(--ang-y,0deg))}
+.plunger:hover .push-face:after{opacity:.56}
+.plunger:active .push-face,.plunger.touching .push-face{transform:translateY(2.25px) rotateX(var(--ang-x,0deg)) rotateY(var(--ang-y,0deg));box-shadow:0 1px 1px #4d3418,inset 0 1px 2px #60390c9c,inset 0 -2px 2px #fff0b5;transition-duration:.07s}
+.plunger:active .push-face:after,.touching .push-face:after{opacity:1}
+.search-field.working .plunger .push-face{animation:release-key min(.75s,var(--run,1s)) var(--soft) both}
+.search-field.working .push-face i{animation:throw-light min(.7s,var(--run,1s)) .04s var(--soft) both}
+.search-field.working .push-face:after{animation:ivory min(.82s,var(--run,1s)) ease-out both}
+@keyframes release-key{0%,21%{transform:translateY(2px) rotateX(var(--ang-x,0deg)) rotateY(var(--ang-y,0deg));box-shadow:0 0 2px #604719,inset 0 2px 3px #8d5a2d54}59%{transform:translateY(-2.1px)}100%{transform:translateY(-1px)}}
+@keyframes throw-light{to{transform:translateX(94%)}}
+@keyframes ivory{0%,23%{opacity:.96}100%{opacity:.04}}
+@media(max-width:760px){.search-field .primary.plunger{border-radius:7px}}
+.quiet-motion .push-face,.quiet-motion .plunger:hover .push-face{transform:none}
+
+/* The waterline in tools/gzic.py starts at 552 on a 760 unit print. */
+.campus .reflections{inset:72.63158% 0 auto 0;width:100%;height:27.36842%;pointer-events:none}
+.campus.live-water .lakefire,.campus.live-water .lake{display:none}
+.campus.live-water .ridge{animation:mistIn 1.3s var(--ez) both,wind-cloud 29s ease-in-out infinite alternate}
+@keyframes wind-cloud{from{translate:-2% 0}to{translate:3% -.5%}}
+.library-tile .facade .ridge{animation:mistIn 1s var(--ez) both,wind-cloud 18s ease-in-out infinite alternate}
+.library-tile .facade:after{position:absolute;inset:0;content:"";background:linear-gradient(107deg,transparent 26%,#ffeab15e 39%,transparent 53%);mask-image:var(--facade-art);mask-size:100% 100%;background-size:260% 100%;animation:porch 10s ease-in-out infinite}
+@keyframes porch{0%,55%{background-position:110% 0;opacity:0}64%,83%{opacity:.72}96%,100%{background-position:-20% 0;opacity:0}}
+
+/* The bottom light runs towards the glass key as the signal leaves it. */
+.search-field.working:after{position:absolute;content:"";height:2px;bottom:-1px;border-radius:1px;left:4%;right:5%;pointer-events:none;background:linear-gradient(90deg,transparent 28%,#edbc6650 46%,#fff7be 50%,#fec15c80 51%,transparent 57%) no-repeat;background-size:255% 100%;filter:drop-shadow(0 0 3px #ffc368);animation:contact-run min(.68s,var(--run)) cubic-bezier(.21,.74,.23,1) both}
+@keyframes contact-run{0%{background-position:105% 0;opacity:0}16%,67%{opacity:1}100%{background-position:-8% 0;opacity:0}}
+.match-reading{white-space:nowrap}
+.result-count .match-reading b{display:inline-block;position:relative;z-index:2;text-align:center;letter-spacing:.018em;font:700 21px/1.04 var(--times);color:#f8d795;min-width:1ch;pointer-events:none;text-shadow:0 1px 6px #0a170f,0 0 14px #dcac6345}
+@media(max-width:450px){.result-count .match-reading b{font-size:18px}}
+

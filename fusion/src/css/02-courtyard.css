@@ -1,0 +1,32 @@
+.seal{display:inline-flex;align-items:center;justify-content:center;writing-mode:vertical-rl;font:700 .217em/1 var(--song);letter-spacing:.05em;color:var(--paper);width:1.63em;height:2.72em;margin-left:1.17em;transform:rotate(3.2deg) translateY(.26em);border-radius:4px 3px 5px 3px;background-color:#af3d2c;background-image:url(art/grain.webp);background-blend-mode:soft-light;box-shadow:inset 0 0 0 1.8px #aa3c2e,inset 0 0 0 2.9px #ebc6a1;opacity:.94}
+.campus{width:68%;aspect-ratio:1200/760;position:absolute;pointer-events:none;right:-7.7%;top:48%;transform:translate3d(0,-50%,0);isolation:isolate}
+.campus>*{position:absolute;inset:0;width:100%;height:100%;background-size:100% 100%;background-repeat:no-repeat}
+.campus .sky{background:radial-gradient(ellipse at 57% 62%,#fffaf2 0,#fff8e854 49%,transparent 72%)}
+.ridge{background-image:url(art/ridge.webp);opacity:.8;animation:mistIn 1.3s var(--ez) both;translate:calc(var(--rx,0)*6px) calc(var(--ry,0)*3px);transition:translate 1.8s var(--ez)}
+.academy{animation:printIn 1.23s var(--ez) both}
+@keyframes printIn{from{opacity:0;transform:translate(0,9px) scale(1.019)}to{opacity:1;transform:none}}
+@keyframes mistIn{from{opacity:0;transform:translate(1%,0)}to{opacity:.82;transform:translate(0,-2%)}}
+.flock{fill:#234438;opacity:.82}
+.fly{animation:gently 16s ease-in-out infinite alternate}
+.lw,.rw{transform-origin:0 0;animation:wings 2.5s ease-in-out infinite alternate;animation-delay:calc(-.45s*var(--j))}
+.rw{animation-name:rightWing}
+.bird{animation:flight 5.6s ease-in-out infinite alternate;animation-delay:calc(var(--j)*-.65s)}
+@keyframes gently{0%{transform:translate(-22px,17px) rotate(-4deg)}60%{transform:translate(63px,1px) rotate(-2deg)}100%{transform:translate(110px,-31px)}}
+@keyframes wings{0%,64%{transform:rotate(-3deg)}80%{transform:rotate(-46deg)}100%{transform:rotate(6deg)}}
+@keyframes rightWing{0%,64%{transform:rotate(1deg)}80%{transform:rotate(43deg)}100%{transform:rotate(-8deg)}}
+@keyframes flight{to{transform:translate(13px,-12px)}}
+.lake path{stroke:#d4b270;stroke-linecap:round;stroke-width:2px;opacity:0;animation:sparkle 4.4s calc(var(--j)*-.37s) ease infinite}
+@keyframes sparkle{0%,100%{opacity:0;transform:translateX(-10px) scaleX(.992)}48%{opacity:.75;transform:translateX(11px) scaleX(1.005)}76%{opacity:0;transform:translateX(18px)}}
+.rise .disc{width:15.5%;height:auto;aspect-ratio:1;inset:12% auto auto 57.7%;border-radius:50%;background:linear-gradient(175deg,#af3525 0%,#dc5030 46%,#ec8841 88%,#f4b85a);box-shadow:0 -2px 22px #ffa55144,0 0 47px 26px #f2bc6333,0 0 70px 46px #efab5440;animation:daybreak 3.45s cubic-bezier(.21,.51,.2,1) both}
+.disc i{position:absolute;border-radius:50%;inset:0;background:url(art/grain.webp);mix-blend-mode:soft-light;opacity:.67}
+@keyframes daybreak{0%{opacity:0;transform:translate(-29%,138%) scale(.94)}16%{opacity:1}100%{opacity:1;transform:none}}
+.rise .sky{background:radial-gradient(ellipse at 62% 44%,#ffd891a3,#ffd69220 52%,transparent 73%);animation:warm 3.7s ease both}
+.rise .haze{background:radial-gradient(ellipse at 64% 33%,#fff1b98a,transparent 42%);mix-blend-mode:screen;animation:warm 3.3s ease both}
+.rise .academy{animation:gild 3.6s ease both}
+@keyframes gild{0%{filter:brightness(.81) saturate(.65) hue-rotate(17deg)}65%,100%{filter:sepia(.15) brightness(1.03)}}
+@keyframes warm{0%{opacity:0}80%,100%{opacity:1}}
+.rise .lakefire{width:42%;height:23%;left:44%;top:71%;background:repeating-linear-gradient(180deg,#f1a945 .4%,#f1b660 1%,transparent 1.4%,transparent 5%);mask-image:radial-gradient(ellipse at 50% 7%,#000b,transparent 64%);animation:warm 2.8s .55s ease both}
+.rise .fly{animation:gently 8s ease-in-out infinite alternate}
+.rise .lake path{stroke:#c67936}
+.visited .rise .disc,.visited .rise .academy,.visited .rise .sky,.visited .rise .haze,.visited .rise .lakefire{animation-delay:-4s}
+.rise .sky,.rise .haze{mask-image:radial-gradient(ellipse at 54% 49%,black 48%,transparent 69%)}

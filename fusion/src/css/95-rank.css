@@ -1,0 +1,60 @@
+/* The scale is fixed. The brass bearing and the two engraved tracks
+   follow the native slider. */
+.rank-console{background:radial-gradient(ellipse at 23% 0,#69835b3b,transparent 52%),linear-gradient(135deg,#234538,#12332c 69%,#102c27)}
+.rank-console:after{opacity:.18}
+.mix-controls .console-rail{width:100%;margin-top:1px;position:relative;isolation:isolate}
+.console-rail:before,.console-rail:after{
+ content:"";pointer-events:none;position:absolute;left:13px;right:13px;bottom:1px;height:5px;opacity:.65;z-index:-1;
+ background:repeating-linear-gradient(90deg,#d4ce944e 0 1px,transparent 1px 2.5%);
+}
+.console-rail:after{height:9px;background:repeating-linear-gradient(90deg,#eed697ab 0 1px,transparent 1px 10%);border-right:1px solid #eed697ab}
+.mix-controls output{min-width:4ch;font-variant-numeric:tabular-nums}
+#weight-knob{height:43px;--handle:radial-gradient(circle closest-side,transparent 40%,#68451e99 43%,#ffebae 49%,transparent 54%,transparent 84%,#825627b3 88%,#ffe4a5 92%,#d7a967 96%,#976535),
+ conic-gradient(from 20deg,#c28c42,#ffecb3 45deg,#955b25 100deg,#ffd994 155deg,#ad692f 216deg,#fff2ba 248deg,#be8a4b 278deg,#fff1be 314deg,#c28c42);
+ --spindle:inset 1px 1px 1px #fff3be96,0 1px #a27035,0 2px #613917,0 3px 5px #04130ada,0 5px 11px #02160d66;
+ --rail:linear-gradient(to bottom,#2e180650,transparent 60%),linear-gradient(to right,#c4863f,#ffe0a3 var(--value),#061a14 var(--value),#091912);
+ --slot:inset 0 1px 3px #020c0866,0 -1px #06130d,0 1px #fcffbe33;
+}
+#weight-knob::-webkit-slider-runnable-track{height:7px;border-radius:6px;background:var(--rail);box-shadow:var(--slot)}
+#weight-knob::-moz-range-track{height:7px;border-radius:6px;background:var(--rail);box-shadow:var(--slot)}
+#weight-knob::-webkit-slider-thumb{height:27px;width:27px;margin-top:-11px;background:var(--handle);box-shadow:var(--spindle);transition:scale .23s var(--lift)}
+#weight-knob::-moz-range-thumb{height:27px;width:27px;background:var(--handle);box-shadow:var(--spindle);transition:scale .23s var(--lift)}
+#weight-knob:active::-webkit-slider-thumb{scale:1.09}
+#weight-knob:active::-moz-range-thumb{scale:1.09}
+.rank-row{color:#dbe5d8;transition:border-color .18s,color .2s,box-shadow .21s}
+.rank-row[aria-pressed=true]{background:var(--swatch);box-shadow:inset 0 1px 1px #fffde2,0 1px #b98449,0 2px #78461e,0 4px 5px #00170e77,0 0 13px #eeb75432}
+.rank-row[aria-pressed=true] b{color:#673a14}
+.rank-row[data-depressed]{box-shadow:inset 0 2px 5px #29180880}
+.rank-row[data-depressed] span{translate:0 1px}
+.threads g{animation-duration:.22s;animation-delay:calc(.1s + var(--i)*.072s)}
+.threads .rank-line{animation-duration:.61s;animation-delay:calc(.11s + var(--i)*.072s)}
+.threads g circle:last-child{animation-delay:calc(.65s + var(--i)*.072s)}
+.threads .wire-head,.threads .picked-line .wire-head{
+ opacity:0;stroke:#fffeda;fill:none;stroke-width:4px;stroke-dasharray:.084 1.05;stroke-linecap:round;
+ filter:drop-shadow(0 0 4px #fdd568);animation:none;
+}
+.threads .picked-line .rank-line{stroke:#f5c580;stroke-width:2px}
+.threads .picked-line circle{fill:#fff4bc;filter:drop-shadow(0 0 5px #ffbe59)}
+.threads{z-index:1;pointer-events:none}
+.rank-caption>span{font-variant-numeric:tabular-nums}
+.rank-caption button{animation-duration:.23s}
+.rank-caption b{font-variant-numeric:tabular-nums}
+@media(max-width:1000px){.mix-controls>div{gap:8px}}
+@media(max-width:760px){
+ .rank-console .rank-toolbar{gap:15px}
+ .mix-controls>div{justify-content:space-between;gap:6px}
+ .mix-controls output{min-width:3.4ch}
+ #weight-knob{height:45px}
+}
+@media(max-width:374px){
+ .rank-console .mix-controls>div,.mix-controls button.plain{gap:4px;font-size:12px}
+ .mix-controls .plain svg{display:none}
+ .mix-controls output{font-size:13px;min-width:3.25ch}
+}
+
+
+/* Opaque backing prevents lines of type showing through on a fast drag. */
+.updating .rank-row{background-color:#193931;isolation:isolate}
+.updating .rank-row[style] :is(span,b){opacity:var(--row-ink,1)}
+.updating .rank-row[aria-pressed=true]{z-index:9}
+.threads{z-index:100}

@@ -1,0 +1,9 @@
+.screw{position:absolute;z-index:5;width:15px;height:15px;border-radius:50%;background:linear-gradient(110deg,#935e2e,#edd097 25%,#d6ab68 52%,#be9859 76%,#7b5427);box-shadow:0 .6px 1px 2px #050f0e88,0 -.5px 1px 3px #10251f,0 1px 1px 3.2px #d6ebc229,inset 1px 1px 1px #fff4cc8c,inset -1px -1px 1px #5f3a0880;pointer-events:none}
+.screw:after{content:"";position:absolute;inset:44% 13%;transform:rotate(35deg);border-radius:1px;background:#332413;box-shadow:inset 0 1px #0e0a00,0 1px #fffbe68c}
+.tl{top:25px;left:25px}.tr{top:25px;right:25px;transform:rotate(-62deg)}.bl{bottom:25px;left:25px;transform:rotate(-10deg)}.br{bottom:25px;right:25px;transform:rotate(25deg)}
+.methods{display:inline-flex;gap:3px;background:#0c201c;border-radius:9px;padding:4px;box-shadow:inset 0 1.25px 2px #0008,0 1px 1px #ffffff26}
+.methods button{font:13px/1.2 var(--mono);color:#b8c5b8;width:92px;height:30px;border-radius:6px;gap:9px;transition:background .3s,box-shadow .4s}
+.methods button[aria-pressed=true]{background:linear-gradient(#385348,#2b453d);color:#ffdc9d;box-shadow:0 1px 2px #0008,inset 0 1px #fff3}
+.methods button i{width:6px;height:6px}
+.methods button[aria-pressed=false] i{background:#071810;box-shadow:inset 0 0 1px 1px #05110d,0 .5px 1px .6px #b7f3cc26}
+.methods button:hover{color:#fff2d3}

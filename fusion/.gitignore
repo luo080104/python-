@@ -1,0 +1,8 @@
+/build/
+/release/
+/qa/*.json
+!/qa/reference-hashes.json
+/qa/*.jpg
+/qa/*.png
+/qa/*-notes.md
+/qa/still-water/

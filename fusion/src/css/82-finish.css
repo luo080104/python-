@@ -1,0 +1,62 @@
+
+/* Keep the controls, scale and three material samples inside normal laptop viewports. */
+.alias-hint{font-size:14px;color:var(--dim);margin:-6px 0 19px}
+.alias-hint [lang=en]{color:var(--gold)}
+.eyebrow,.archive-filter,.view-switch button,.room-head button,.page-tools button{white-space:nowrap}
+
+.gzic-only[aria-pressed=true]{color:#952d21;text-decoration:underline;text-underline-offset:6px}
+.room-head>div:last-child{gap:20px}
+@media(max-width:1040px){
+ .room-head>div:last-child{gap:13px}
+ .room-head .room-pair{padding-inline:11px}
+}
+@media(min-width:761px) and (max-width:862px){
+ .room-head>div:last-child{gap:11px}
+ .room-head .room-pair{padding-inline:9px}
+}
+@media(max-width:380px){
+ .room-head>div:last-child{gap:10px}
+ .room-head .room-pair{padding-inline:9px}
+ .room-head>div button{font-size:13px}
+}
+@media(min-width:1031px) and (max-height:870px){
+ :root{--nav-h:clamp(68px,9.15vh,79px)}
+ .machine{padding-block:clamp(36px,5.4vh,49px);min-height:clamp(419px,53vh,488px)}
+ .heading h1{font-size:clamp(53px,min(5vw,8.18vh),72px)}
+ .ask{margin-top:clamp(21px,3.4vh,29px)}
+ .engine-tools{margin-top:clamp(10px,1.75vh,15px)}
+ .stacks{margin-top:clamp(29px,4.25vh,36px)}
+ .section-head{margin-bottom:16px}
+ .access{min-height:clamp(129px,min(10.75vw,18.2vh),155px)}
+ .orrery{max-width:calc(18vh - 4px)}
+}
+@media(min-width:1031px) and (max-height:755px){
+ .machine{padding-block:34px;min-height:412px}
+ .heading h1{margin-block:.15em}
+ .ask{margin-top:18px}
+ .try{margin-top:2px}
+ .search-field:not(.mini){height:62px}
+ .engine-tools{margin-top:9px}
+ .stacks{margin-top:30px}
+ .stacks .section-head{margin-bottom:12px}
+ .section-head h2{font-size:21px}
+}
+@media(min-width:371px) and (max-width:560px){
+ .machine{padding-block:29px 24px}
+ .gauge{height:calc(var(--size) + 55px);margin-top:4px;--size:clamp(158px,min(47vw,23svh),219px)}
+ .ask{margin-top:14px}
+ .try{margin-block:2px}
+ .stacks{margin-top:28px}
+ .stacks .access{min-height:clamp(108px,29vw,131px)}
+}
+@media(max-width:355px){
+ .machine{padding:28px 16px 23px}
+ .machine .gauge{height:calc(var(--size) + 49px);margin-top:3px}
+ .ask{margin-top:13px}
+ .try{margin:3px 0 0;gap:12px}
+ .try>span{font-size:12px}
+ .machine .search-field .primary{min-width:54px}
+ .machine .search-field input::placeholder{font-size:13px}
+ .engine-tools{margin-top:1px}
+}
+

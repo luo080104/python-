@@ -1,0 +1,57 @@
+/* Two architectural views are taken at the same hour. The print remains
+   still; only the low cloud, reflected light and ripples change. */
+.campus .scene-leaving{pointer-events:none;position:absolute;inset:0}
+.leaving-school,.leaving-lake{width:100%;height:100%;position:absolute;inset:0}
+.leaving-school{filter:sepia(.15) brightness(1.03)}
+.leaving-lake{top:72.63158%;height:27.36842%}
+.academy-hall{box-shadow:0 2px #d1bf9a,0 3px #63583366,0 5px 0 -1px #d9d0b8,0 14px 23px -6px #0117109e,inset 0 0 0 1px #fff}
+.room-head .eyebrow{font-weight:500}
+.rise .haze:before,.rise .haze:after{
+ content:"";position:absolute;opacity:.72;inset:16% 11% 37% 34%;
+ background:radial-gradient(ellipse at 55% 55%,#fff8d8a6 0%,#ffdfa447 24%,transparent 66%) 0 68% /100% 10% no-repeat,
+  radial-gradient(ellipse at 48% 35%,#ffefca66 0%,transparent 62%) 0 26% /95% 4% no-repeat;
+ animation:morning-breeze 18s infinite alternate ease-in-out;
+}
+.rise .haze:after{inset:14% 10% 53% 30%;animation-delay:-7s;animation-duration:12s}
+@keyframes morning-breeze{from{translate:-27% 5%;opacity:.31}58%{opacity:.78}to{translate:22% -8%;opacity:.6}}
+@keyframes daybreak{
+ 0%{opacity:0;transform:translate(-29%,138%) scale(.93)}
+ 12%{opacity:.86}
+ 32%{opacity:1}
+ 100%{opacity:1;transform:none}
+}
+.rise .disc{background:linear-gradient(175deg,#ad3220 2%,#df522e 46%,#f09140 85%,#ffc05b);box-shadow:0 0 12px #ffa4454f,0 0 40px 19px #f4a85135,0 0 72px 46px #feb56254}
+.rise .disc i{opacity:.58}
+.rise .disc:after{content:"";position:absolute;inset:-32%;border-radius:100%;background:radial-gradient(ellipse 48% 14% at 52% 78%,#fffdb574,#ffb9440a 66%,transparent);animation:edge-light 3.45s both}
+.visited .rise .disc:after{animation-delay:-4s}
+@keyframes edge-light{0%,8%,85%,100%{opacity:0}27%{opacity:.9;scale:1.36 1}52%{opacity:.6;scale:1.02}}
+.collection{animation-duration:.45s;animation-delay:.065s}
+.archive-items.refreshed .entry{animation:none}
+.chronology{position:relative}
+.month-hint{pointer-events:none;position:absolute;z-index:4;font-size:13px;color:#1b342a;padding:5px 12px;white-space:nowrap;
+ background:#fff0cf;box-shadow:0 2px #ba9860,0 4px 12px #05171380;border-radius:7px;transition:left .14s var(--travel);
+ animation:come .18s var(--travel)}
+.month-bar i{transition:height .22s var(--travel),opacity .15s;animation:columns .47s calc(.067s + var(--i) * .014s) var(--travel) backwards;
+ background:linear-gradient(#cdaa74 0%,#aa925199 35%,#83734e40 96%);box-shadow:inset 0 1px #ffe4b278}
+.month-bar[aria-pressed=true] i,.month-bar:is(:hover,:focus-visible) i{background:linear-gradient(#fff2ba,#ffcb73 20%,#d99a4f99);box-shadow:inset 0 1px #ffe7b4,0 0 11px #dec27d32}
+.month-track:has([aria-pressed=true]) button[aria-pressed=false]:not(:hover) i{opacity:.66}
+.entry-title{transition:color .16s,translate .24s var(--travel)}
+.entry{position:relative;isolation:isolate}
+.entry:before{content:"";inset:0 -14px;z-index:-1;pointer-events:none;position:absolute;border-radius:9px;
+ background:linear-gradient(100deg,#dbfdc808,#edcf7909 44%,#fffdd001);opacity:0;transition:opacity .16s}
+.entry:hover:before,.entry:focus-within:before{opacity:1}
+.entry-pair svg{color:#c5d4bc}
+#room-total{font-variant-numeric:tabular-nums;min-width:4.9em;text-align:right}
+@media(min-width:761px) and (pointer:fine){.entry:hover .entry-title{translate:3px 0}}
+@media(max-width:760px){
+ .entry:before{inset:0 -8px}
+ .view-switch button{min-height:38px}
+ .room-find{margin-bottom:1px}
+ .archive-tabs .index-pin{bottom:0}
+ #room-total{min-width:0}
+ .view-switch{backdrop-filter:blur(4px)}
+ .collection .archive-filters .archive-filter{min-height:48px}
+}
+@media(max-width:360px){
+ .view-switch button{font-size:14px;padding-inline:11px}
+}

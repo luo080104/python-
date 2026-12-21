@@ -1,0 +1,14 @@
+/* Keep the reflected skyline entirely in the unused part of the heading. */
+.result-count{position:relative}
+.bank-light{
+ pointer-events:none;position:absolute;display:block;
+ right:0;top:50%;translate:0 -50%;
+ width:min(62%,512px);height:auto;
+ mask-image:linear-gradient(90deg,transparent,#000 33%,#000 87%,transparent);
+ opacity:.92;
+}
+/* Searching by a campus alias adds an explanatory line above the cards. */
+.result-count:has(+ .alias-hint:not([hidden])) .bank-light{
+ width:min(62%,456px);top:calc(50% - 5px);
+}
+@media(max-width:960px){.bank-light{display:none}}

@@ -1,0 +1,16 @@
+/* Keep visible selection, focus, ink and final scene state. A system
+   preference takes priority even if changed mid-press or during playback. */
+body.quiet-motion :is(a,button,summary,input,select,*),
+body.quiet-motion :is(a,button,summary,*)::before,
+body.quiet-motion :is(a,button,summary,*)::after,
+body.quiet-motion dialog::backdrop{
+ animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important;
+ transition:none!important;scroll-behavior:auto!important;
+}
+body.quiet-motion :is(.access,.access .gateway-pic,.access .gate-label,.story .medal,.shelf-link svg,.nav-tab,.story,.archive-filter,.shelf-link,.push-face,.source-option>span,.node .star-label,.star-card>svg,.search-field:focus-within label svg){
+ translate:none!important;scale:none!important;transform:none!important;
+}
+body.quiet-motion :is(.star-sight .tracking-name,.entry-light,.orrery-signal,.relay,.beam),body.quiet-motion .rise .disc:after{display:none}
+body.quiet-motion button:not(:disabled):is(:active,[data-depressed]){transition:none!important}
+body.quiet-motion .timebar i{box-shadow:none}
+

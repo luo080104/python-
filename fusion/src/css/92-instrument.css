@@ -1,0 +1,159 @@
+/* Oxidised copper inlay on dark enamel. Fixed recesses, glass or metal
+   sliders and neutral legends stay on separate planes. */
+#screen:before{opacity:.022}
+.bronze{
+ border-color:#beab7b8a;
+ box-shadow:inset 0 2px 1px #eeffe04a,inset 0 -2px 5px #0718138f,0 2px 1px #14271e,0 4px #051814,0 5px 1px #5d71418c,
+  0 7px 4px #04130fbf,0 21px 28px -16px #030c08ac,0 39px 55px -34px #02090594;
+}
+.machine{
+ background:
+ radial-gradient(ellipse at 74% 42%,#2b76604a,transparent 47%),
+ radial-gradient(ellipse at 13% -7%,#6a836a52,transparent 54%),
+ linear-gradient(123deg,#224937 0%,#173d32 41%,#0f332a 72%,#0b2823);
+}
+.machine:before,.rank-console:before,.night:before{
+ border-color:#092521bc;box-shadow:inset 0 0 0 1px #fff7d634,0 0 0 1px #dcddac0e,inset 0 9px 24px #0219111a;
+}
+.bronze:after{background:radial-gradient(360px at var(--mx,74%) var(--my,26%),#ffefb52e,transparent),url(art/grain.webp);opacity:.12}
+.machine:after{opacity:.057}
+.heading h1>span{
+ background-image:linear-gradient(174deg,#fffdf2 4%,#ffefc7 49%,#edce95 89%);
+ filter:drop-shadow(0 1px #4b3822) drop-shadow(0 2px 1px #06161098);
+}
+.heading p{color:#d0dfcd}
+.heading .eyebrow{letter-spacing:.155em;color:#efcf98}
+.pilot{box-shadow:0 0 1px 1px #a0773f,0 0 1px 2px #0d281c,0 1px 1px 2.5px #ffffc83b,0 1px 12px #faab5099}
+.heading h1 .seal{margin-left:.88em;box-shadow:inset 0 0 0 1.8px #9d3325,inset 0 0 0 2.8px #fac992,inset 0 2px 6px #6d241849,0 .7px 1px #fff4b32e;filter:none}
+.screw{background:
+ radial-gradient(ellipse,#ffe8b82b 56%,#40250a7a 62%,#ffd67466 73%,#6c431499 82%),
+ conic-gradient(from 11deg,#b1844e,#e4c37d,#775328,#dcb779,#ffedb4,#aa7941,#e6b369,#ad7c41,#ffefb7,#b1844e)}
+.screw:before{content:"";position:absolute;inset:3px;border-radius:50%;border:1px solid #3d250631}
+.screw:after{inset:45% 8%;background:#3d2a17;box-shadow:inset 0 1px #150d04,0 .85px #fffbe6ae}
+.rig{animation:seat .72s var(--travel) backwards;isolation:isolate}
+@keyframes seat{0%{opacity:.15;transform:translateY(-6px) scale(.98)}68%{opacity:1;transform:translateY(.6px) scale(1.002)}100%{opacity:1;transform:none}}
+.machine .heading>*{animation-duration:.43s}
+.machine .heading h1{animation-delay:.038s}
+.machine .heading p{animation-delay:.073s}
+.machine .ask,.engine-tools{animation-delay:.11s;animation-duration:.46s}
+.engine-tools{animation-delay:.135s}
+.dial-legend{letter-spacing:.085em;font-variant-numeric:tabular-nums}
+.dial-legend:before,.dial-legend:after{width:clamp(20px,2.6vw,46px);background:linear-gradient(90deg,transparent,#edc47c9c)}
+.dial-legend:after{scale:-1 1}
+.machine.executing .pilot{animation:power .38s ease-out both}
+@keyframes power{to{background:#fff3a4;box-shadow:0 0 4px 2px #f6b859,0 0 13px #ffbc54bf}}
+.search-field{
+ background:linear-gradient(176deg,#081d18,#112b22 65%,#102921);
+ border-color:#0b130f;box-shadow:0 1px 1px 1px #c5c69c5c,0 -1px 1px #051811,0 0 0 4px #02171138,inset 0 2px 6px #010f0ba6;
+ transition:box-shadow .24s,border-color .24s;
+}
+.search-field input{caret-color:#ffc468;color:#fff2c9}
+.search-field input::placeholder{color:#bbccbf}
+.search-field label svg{transition:transform .3s var(--lift),color .21s}
+.search-field:focus-within label svg{color:#ffda8f;transform:scale(1.09) rotate(-11deg)}
+.search-field.working,.search-field:focus-within,.search-field.typing{
+ box-shadow:0 1px 1px 1px #ffe5ae63,0 0 0 1px #efcc8aa6,0 3px 22px #daac6526,inset 0 3px 9px #030c0a99;
+}
+.push-face{background:repeating-linear-gradient(0deg,#71390009 0 1px,#fffdd903 1px 2px,transparent 2px 4px),var(--swatch)}
+.push-face:before{inset:3px;box-shadow:0 -.5px #793c1424,0 1px #fff4bd2b;
+ background:linear-gradient(178deg,#fffce262,transparent 40%),linear-gradient(119deg,transparent 29%,#ffedc88f 38%,#fffde310 57%,#fffce759 68%,transparent 75%)}
+.push-face b{letter-spacing:.2em;text-indent:.2em;font-family:var(--hei);font-weight:700}
+@media(min-width:1031px){
+ .machine .ask .plunger{min-width:clamp(102px,8vw,121px)}
+ .machine .push-face b:before,.machine .push-face b:after{content:"";position:absolute;left:-15px;top:50%;width:3px;height:3px;translate:0 -50%;
+ border-radius:50%;box-shadow:inset 0 .9px #583113cf,0 1px #fff3bf;background:#a5753e}
+ .machine .push-face b:after{left:auto;right:-15px}
+ .machine .search-field input{font-size:17px}
+}
+.try{gap:clamp(12px,1.15vw,21px);margin-top:10px}
+.try>span,.engine-tools>span,.dial-legend,.gate-label>span{font-size:14px}
+.example{min-height:35px;padding:2px 7px;border-radius:7px;isolation:isolate;color:#d8e2d3}
+.example:before{inset:auto 7px 3px;height:1px;background:#f8d399;transform-origin:left}
+.example:after{content:"";position:absolute;pointer-events:none;inset:3px 0;z-index:-1;
+ border:1px solid #e2f2c226;border-radius:5px;background:linear-gradient(#eafde40b,#ebffe805);box-shadow:inset 0 1px #d8ef9e08;transition:background .22s,border-color .22s}
+.example:is(:hover,:focus-visible):after{background:#fff2ae0f;border-color:#e5c47960}
+.example[data-depressed]:after{background:#0b261e9a;box-shadow:inset 0 1px 3px #03120db2}
+/* The campus switch is absolutely placed on desktop and part of the
+   normal document flow on mobile. Its layout belongs to 30-archive.css. */
+.methods,.audit-controls{position:relative}
+.methods,.view-switch,.audit-controls{
+ --well:4px;--gap:2px;isolation:isolate;display:inline-flex;gap:var(--gap);padding:var(--well);align-items:stretch;border-radius:11px;vertical-align:middle;
+ background:linear-gradient(154deg,#061913,#0e291f);box-shadow:inset 0 1px 3px #010c09ba,0 1px 1px #f7e0ab66,0 -.5px #05120b;
+}
+.methods button,.audit-controls .plain{font-size:14px;height:34px;color:#bdd0c6}
+.methods button i{width:7px;height:7px;transition:background .14s,box-shadow .3s}
+.methods button[aria-pressed=true] i{box-shadow:0 0 1px 1px #daa656d9,0 0 3px #ecbb4b,0 1px 10px #f8a63e7a}
+.view-switch{--well:3px;border-radius:24px;background:#fffbebdf;box-shadow:0 4px 9px #6549222e,0 1px #99815d54,inset 0 1px 2px #83532e2b}
+.view-switch button{font-size:14px}
+.audit-controls{margin-inline:auto;width:fit-content}
+.audit-controls .plain{min-width:96px;min-height:36px}
+:is(.methods,.audit-controls,.view-switch):before{
+ content:"";z-index:-1;position:absolute;left:var(--well);top:var(--well);bottom:var(--well);width:calc((100% - 2 * var(--well) - var(--gap)) / 2);border-radius:7px;
+ background:radial-gradient(ellipse at 19% 0%,#95c29723,transparent 51%),var(--gloss);
+ box-shadow:var(--facet-shadow),inset 0 0 0 .8px #ffe5a72b;transition:transform .27s var(--travel),box-shadow .25s;
+}
+.view-switch:before{border-radius:23px;background:var(--gloss)}
+:is(.methods,.audit-controls,.view-switch):has(button:nth-child(2)[aria-pressed=true]):before{transform:translateX(calc(100% + var(--gap)))}
+body :is(.methods,.audit-controls,.view-switch) button[aria-pressed]{background:none;box-shadow:none;transition:color .16s,translate .15s var(--travel)}
+body :is(.methods,.audit-controls,.view-switch) button[data-depressed]{translate:0 1px}
+body :is(.methods,.audit-controls) button[aria-pressed=true]{color:#ffdea1;text-shadow:0 1px #0a1c13}
+.view-switch button[aria-pressed=true]{color:#fff0ca}
+.audit-indicator{text-align:center}
+.why{min-width:37px}
+.why svg{transition:transform .27s var(--lift)}
+.why:hover svg{transform:scale(1.12)}
+/* Two levels of parallax: the window edge stays fixed, the short title
+   and the engraving move in different planes. */
+.access{
+ background-clip:padding-box;animation-duration:.55s;animation-delay:.195s;
+ box-shadow:inset 0 1px 0 #faffdd23,0 1px #051d15,0 3px #091e18,0 4px 1px #adc58435,0 9px 12px #010e0b50;
+ transition:transform .37s var(--travel),border-color .28s,box-shadow .37s;
+}
+.access:before{border-color:#ebdfa226;inset:5px}
+.gate-label{transition:translate .45s var(--travel)}
+.gate-label strong{text-shadow:0 2px 3px #071a11b8}
+.gateway-pic{transition:scale .65s var(--travel),translate .38s var(--travel)}
+.access:after{opacity:.25}
+.library-tile{background:radial-gradient(ellipse at 75% 12%,#7f865765,transparent 56%),linear-gradient(118deg,#374d37,#2e4535 46%,#57735a)}
+.atlas-tile{animation-delay:.225s;background:radial-gradient(ellipse at 80% 58%,#0a556026,transparent 63%),linear-gradient(108deg,#123731,#123533 42%,#092632)}
+.proof-tile{animation-delay:.255s;background:radial-gradient(ellipse at 79% 45%,#eda64831,transparent 52%),linear-gradient(110deg,#2b4235,#2f493c 60%,#435342)}
+.proof-tile .gateway-pic{width:49%}
+.story .medal{position:relative;isolation:isolate}
+.story .medal:before{content:"";position:absolute;inset:-1%;border-radius:50%;border:1px solid #deb984a8}
+@media(hover:hover) and (pointer:fine){
+ .access:hover{transform:perspective(1100px) rotateX(var(--lean-y,0deg)) rotateY(var(--lean,0deg)) translateY(-2px);box-shadow:inset 0 1px #faffd92c,0 2px #031610,0 4px #0a2018,0 5px 1px #cbd89f37,0 16px 19px -5px #04140fb3}
+ .access:hover .gateway-pic{translate:var(--drift-x,0) var(--drift-y,0);scale:1.029}
+ .access:hover .gate-label{translate:calc(-.37 * var(--drift-x,0px)) calc(-.51 * var(--drift-y,0px))}
+}
+.access[data-depressed]{transform:perspective(680px) rotateX(var(--lean-y,0deg)) rotateZ(var(--lean,0deg)) translateY(1px) scale(.995);box-shadow:inset 0 0 16px #08281e4d,0 2px #04100e}
+@media(max-width:1030px){
+ .gate-label>span{font-size:13px}
+ .dial-legend{font-size:12px;gap:8px}
+ .example{font-size:14px}
+ .try{gap:10px}
+ .engine-tools{gap:11px}
+}
+@media(max-width:760px){
+ .methods{--well:3px}
+ .methods button{height:36px;min-height:36px}
+ .try{gap:clamp(6px,2.85vw,17px);margin:6px 0 5px}
+ .try>span{font-size:13px}
+ .try .example{padding-inline:6px;min-height:38px;font-size:14px}
+ .view-switch button{padding-inline:13px}
+ .push-face b{letter-spacing:.1em;text-indent:.1em}
+ .gate-label>span{font-size:14px}
+ .engine-tools{max-width:100%;gap:10px}
+ .engine-tools>span{font-size:13px}
+}
+@media(max-width:390px){
+ .try{gap:7px}
+ .try .example{padding-inline:5px}
+ .engine-tools{gap:7px}.method{max-width:77px}
+ .gate-label>span{font-size:13px}
+}
+@media(max-width:370px){.dial-legend{gap:7px}.try{gap:6px}.try .example{font-size:13px;padding-inline:5px}.try>span{font-size:12px}}
+@media(max-width:335px){.try{gap:5px}.try .example{padding-inline:4px}.try>span{display:none}}
+@media(pointer:coarse){
+ .access:hover,.access:hover .gateway-pic,.plunger:hover:not(.touching) .push-face{transform:none;translate:none;scale:1}
+ .plunger:hover:not(.touching) .push-face:after{opacity:0}
+}

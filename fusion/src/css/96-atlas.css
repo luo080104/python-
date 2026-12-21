@@ -1,0 +1,68 @@
+/* Fixed optical reticle. Follows the projected dot, never the page centre. */
+.star-sight{
+ position:absolute;left:0;top:0;z-index:2;pointer-events:none;opacity:1;
+ color:#ffdd93;text-align:center;
+}
+.night:not(.locked) .star-sight{display:none}
+.sight-ring{position:absolute;top:-52px;left:-52px;width:104px;height:104px}
+.tracking-name{
+ position:absolute;left:0;top:0;translate:-50% 0;white-space:nowrap;
+ font:700 clamp(18px,1.65vw,26px)/1.5 var(--song);letter-spacing:.08em;
+ color:#fff1ca;text-shadow:0 1px 4px #060e10,0 0 16px #011216;
+ padding:2px 1em 11px;
+ background:radial-gradient(ellipse,#001925cc,transparent 71%);
+}
+.tracking-name:after{
+ content:"";position:absolute;bottom:5px;left:18%;right:18%;height:1px;
+ background:linear-gradient(90deg,transparent,#fbdfa9,transparent);
+}
+.node .star-label{transition:opacity .18s linear,translate .39s var(--ez)}
+.locked .node:not(.chosen){transition-duration:.24s}
+.locked .node:not(.chosen) .starlight:before,.locked .rotor{animation-play-state:paused}
+.night.locked.done .node:not(.chosen){visibility:hidden}
+.node:focus-visible .starlight,.node:hover .starlight{filter:brightness(1.14)}
+.node .starlight{transition:filter .16s}
+.node:is(:hover,:focus-visible) .starlight i:first-child{transform:scale(1.12);border-color:#f1e39dbf}
+.node:active .starlight i:first-child{transition-duration:.065s;transform:scale(.83)}
+.chosen .starlight i+i{animation-duration:4.2s}
+.flight-caption[inert]{pointer-events:none}
+.arrival-lamp{stroke:#9c6228;stroke-width:1.2}
+.arrived .arrival-lamp{fill:#ffe198;animation:lead-glint .49s ease-out}
+@keyframes lead-glint{0%,15%{stroke-width:3.4;stroke:#ffe288;fill:white}100%{stroke-width:1.2;stroke:#9c6228;fill:#ffe198}}
+.star-card{
+ overflow:hidden;position:relative;
+ background:linear-gradient(104deg,#31504d,#1e393e 29%,#142d32);
+ border-color:#c3c5915c;box-shadow:inset 0 1px #cdb6822e,inset 0 -1px #051617a3,0 2px 0 #07171d,0 5px 12px #0002;
+ transition:background .16s,border-color .19s;
+}
+.star-card:after{
+ content:"";pointer-events:none;position:absolute;inset:0;
+ background:linear-gradient(98deg,transparent 22%,#fdf4ac42 45%,#ffdc812b 48%,transparent 63%);opacity:0;
+}
+.star-card.arrived{animation:open-leaf .39s var(--ez) both}
+.star-card.arrived:after{animation:leaf-gleam .62s var(--lift) both}
+.star-card time{font-variant-numeric:tabular-nums}
+.star-card>svg{transition:transform .34s var(--ez),color .2s}
+.star-card:is(:hover,:focus-visible){background:linear-gradient(103deg,#365441,#29473b 33%,#213f37);border-color:#ecce8a}
+.star-card:is(:hover,:focus-visible)>svg{transform:translateY(-2px) rotate(-6deg);color:#fff3c6}
+.star-card[data-depressed]{box-shadow:inset 0 1px 4px #030f0db3,0 1px #e9fae633}
+.star-card[data-depressed] :is(time,span){translate:0 1px}
+@keyframes open-leaf{
+ from{opacity:.4;clip-path:inset(0 97% 0 0 round 9px)}
+ to{opacity:1;clip-path:inset(-30% -11% -33% -6% round 12px)}
+}
+@keyframes leaf-gleam{from{translate:-62% 0;opacity:.9}72%{opacity:.52}to{translate:69% 0;opacity:0}}
+.immediate :is(.star-card.arrived,.star-card.arrived:after,.arrival-lamp){animation:none}
+@container night (max-width:689.99px){
+ .star-card{background:linear-gradient(104deg,#2a4847,#192f33)}
+ .flight-caption h2{font-size:clamp(18px,5.45cqw,22px)}
+ .flight-caption h2,.flight-caption span{white-space:nowrap}
+ .flight-caption span{font-variant-numeric:tabular-nums}
+}
+@container night (max-width:329px){
+ .flight-caption{width:69%;left:23%}
+ .flight-caption button{padding:7px 8px}
+ .flight-caption span{font-size:12px}
+ .chart-turn,.chart-turn>div,.chart-turn .plain{gap:5px}
+}
+

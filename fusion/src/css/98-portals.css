@@ -1,0 +1,45 @@
+/* A preview of the action behind each gateway. On touch, go directly
+   to the destination; do not require a first tap to clear a hover state. */
+.facade>svg.entry-light{
+ display:block;position:absolute;inset:0;width:100%;height:100%;
+ pointer-events:none;mix-blend-mode:screen;
+}
+.entry-light rect{opacity:0;transition:opacity .37s ease}
+.entry-arch{opacity:0;transform-origin:632px 523px;transition:opacity .52s,scale .48s var(--ez);scale:.75}
+.entry-walk{opacity:0;transform-origin:632px 539px;scale:1 .24;transition:opacity .37s,scale .47s var(--ez)}
+.orrery-signal{stroke-dasharray:.115 1;opacity:0}
+.gate-label strong{position:relative;width:max-content}
+.gate-label strong:after{
+ position:absolute;content:"";height:1px;left:0;right:0;bottom:-.09em;
+ background:linear-gradient(90deg,#f2ca7a,transparent);opacity:0;scale:.06 1;transform-origin:left;
+ transition:scale .39s var(--travel),opacity .19s;
+}
+@keyframes armillary{
+ from{stroke-dashoffset:.12;opacity:0}14%,80%{opacity:1}to{stroke-dashoffset:-1.006;opacity:0}
+}
+@media(hover:hover) and (pointer:fine){
+ .library-tile:hover .entry-light rect{opacity:.67;transition-delay:calc(var(--p)*.036s + .046s)}
+ .library-tile:hover .entry-arch{opacity:.95;scale:1.15;transition-delay:.12s}
+ .library-tile:hover .entry-walk{opacity:.8;scale:1 1;transition-delay:.23s}
+ .atlas-tile:hover .orrery-signal{animation:armillary .95s var(--brake) .04s}
+ .access:hover .gate-label strong:after{opacity:.9;scale:1 1}
+}
+.library-tile:focus-visible .entry-light rect{opacity:.67;transition-delay:calc(var(--p)*.036s)}
+.library-tile:focus-visible :is(.entry-arch,.entry-walk){opacity:.84;scale:1}
+.atlas-tile:focus-visible .orrery-signal{animation:armillary .95s var(--brake) .04s}
+.access:focus-visible .gate-label strong:after{opacity:.9;scale:1 1}
+.story .medal{
+ position:relative;transition:transform .42s var(--travel),filter .38s;
+}
+.story .medal:after{
+ content:"";position:absolute;inset:-3%;border-radius:50%;
+ border-inline-start:1px solid #ecd295;border-block-end:1px solid transparent;
+ border-inline-end:1px solid #dfba76;border-block-start:1px solid transparent;
+ rotate:-30deg;opacity:0;transition:rotate .47s var(--travel),opacity .21s;
+}
+.story:is(:focus-visible,:hover) .medal:after{rotate:51deg;opacity:.83}
+@media (max-width:760px) and (hover:none){
+ .story:hover .medal{transform:none}
+ .story:hover .medal:after{opacity:0}
+}
+
