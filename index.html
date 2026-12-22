@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="搜索 117 篇华工英文报道，核对原句，按主题和月份浏览。课程项目，非官方网站。">
-<title>SCUT Insight 2.6.3 · 华工英文新闻检索与证据阅读</title>
+<title>SCUT Insight 2.6.4 · 华工英文新闻检索与证据阅读</title>
 <link rel="icon" href="data:,">
 <style>/* SCUT Insight 前端样式
    视觉约定：冷色深场（墨绿至黑）承载导航与星图；暖色纸面承载阅读与原句。
@@ -526,7 +526,7 @@ html[data-motion=reduce] .proof-context {transition:none;}
 @keyframes glass-settle {0%{transform:translateY(2px)}44%{transform:translateY(-.9px)}72%{transform:translateY(.4px)}100%{transform:none}}
 html:not([data-motion=reduce]) .tabs button.rebound::before {animation:glass-settle .23s ease-out;}
 @media(prefers-reduced-motion:reduce){html .tabs button.rebound::before {animation:none!important;}}
-.gel-film,.gel-preview {display:block;height:clamp(190px,24vw,286px);width:100%;margin:12px 0;object-fit:contain;
+.gel-film {display:block;height:clamp(190px,24vw,286px);width:100%;margin:12px 0;object-fit:contain;
   background:#ccd3cb;border-radius:10px;box-shadow:inset 0 1px 3px #49574738;}
 .tray .primary.partial,.tray .primary.failed {color:#382817;background:#e6c999;box-shadow:inset 0 1px #fff7df,0 2px 0 #a08a6a;}
 .tray .primary.failed {color:#4c2a26;background:#e5c5bc;}
@@ -697,8 +697,6 @@ html[data-motion=reduce] .month-leaf :is(small,strong) {transition:none;transfor
 }
 
 .flow-figure {position:relative;}
-.flow-preview-toggle {position:absolute;bottom:8px;right:8px;min-height:38px;padding:3px 12px;border:1px solid #a6b3a7;border-radius:20px;background:#fffdf2;color:#294737;font-size:12px;}
-.flow-preview-toggle[aria-pressed=true] {background:#273f32;color:#fffdf2;}
 
 #atlas .node.topic .sub {font:11px var(--sans);fill:#c3d5c9;}
 .atlas-hint {color:#b1c3b6;}
@@ -1154,13 +1152,10 @@ html[data-motion=reduce] *,html[data-motion=reduce] *::before,html[data-motion=r
 .flow-tools {display:flex;gap:6px;justify-content:flex-end;padding:6px 10px 10px;align-items:center;}
 .flow-tools button {position:static;padding:4px 13px;min-height:35px;font-size:12px;background:#fbfaf1;border:1px solid #a6b3a7;border-radius:20px;color:#244532;}
 .flow-tools button[aria-pressed=true] {background:#214536;color:#fffced;}
-.flow-tools .flow-speed {margin-right:auto;}
-.preview-note {position:absolute;top:9px;left:12px;color:#465345;font:11px var(--sans);}
 @media(max-width:620px){
   .flow-tools button {min-height:42px;font-size:12px;padding-inline:9px;}
   .flow-tools {gap:5px;padding-inline:6px;}
   .flow-figure :is(.light-plate,video) {height:225px;}
-  .preview-note {top:4px;left:7px;font-size:10px;}
 }
 /* Only a slow read gets a second line of progress, tied to the same events. */
 .load-count {display:none;margin-left:auto;font-variant-numeric:tabular-nums;color:#ffe6ae;}
@@ -1173,12 +1168,6 @@ html[data-motion=reduce] *,html[data-motion=reduce] *::before,html[data-motion=r
   transform:scaleX(var(--progress,0));transition:transform .12s linear;
 }
 
-/* Keep the scrubber out of the live import tray. */
-.flow-scrub {display:flex;align-items:center;gap:10px;margin:0 12px 8px;
-  border-top:1px solid #93aa955c;color:#244532;font-size:12px;font-variant-numeric:tabular-nums;}
-.flow-scrub button {position:static;min-height:40px;min-width:44px;color:inherit;font-weight:600;}
-.flow-scrub input {flex:1;min-width:0;height:38px;accent-color:#214536;cursor:pointer;}
-.flow-scrub span {min-width:52px;text-align:right;}
 .glass-caustic {position:absolute;z-index:2;inset:74% 7% 14%;border-radius:99px;opacity:var(--light,0);
   background:radial-gradient(ellipse 27px 3px at var(--caustic,50%) 55%,#fff 16%,#9dffe9 55%,transparent);
   filter:drop-shadow(0 2px 2px #58ffcf);}
@@ -1349,7 +1338,6 @@ html:has(#room[open]) {overflow:hidden}
 #catalog .folio-row:hover {color:#ffdba0}
 .import-title {margin-bottom:20px}
 .flow-tools {flex-wrap:wrap}
-.flow-tools .flow-preview-toggle {font-weight:600}
 
 /* B · rank correspondence. The two columns, not the SVG, determine row height. */
 #v-lab .lab-signal {isolation:isolate;position:relative;padding:44px 0 34px;margin-bottom:24px;overflow:clip;border-bottom:1px solid var(--line-2)}
@@ -1722,6 +1710,71 @@ body:has(.folio[open]){overflow:hidden}
 }
 @keyframes star-wave{0%{opacity:0;transform:scale(.88)}21%{opacity:.95}100%{opacity:0;transform:scale(2.35)}}
 @keyframes star-flare{0%{opacity:0;transform:scale(.1)}32%{opacity:1;transform:scale(1.16)}100%{opacity:0;transform:scale(.54)}}
+
+/* Source desk */
+#dataGrid > * {min-width:0}
+#dataGrid h3 {font-size:16px;letter-spacing:.02em;color:#243d31}
+#dataGrid .source-coverage {align-self:stretch;border-top:3px solid #936c39}
+.source-coverage .kv {row-gap:10px}
+.source-coverage .kv dd {font-variant-numeric:tabular-nums}
+#dataGrid .source-coverage .note {line-height:1.75;font-size:13px}
+.flow-tools span {margin-right:auto;padding-left:6px;color:#405446;font-size:12px}
+.flow-tools button {min-width:66px;transition:background .18s,color .18s}
+.audit-items {list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;
+  margin:0;padding:0;border:1px solid #bdc7ba;border-radius:8px;overflow:hidden;background:#bdc7ba}
+.audit-items li {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;
+  padding:10px 12px;color:#374d41;background:#f5f6ef;font-size:13px}
+.audit-items small {font-size:12px;color:#516354}
+.audit-items b {color:#165739;font:600 13px var(--mono);font-variant-numeric:tabular-nums}
+.audit-items .warn b {color:#8d341b}
+.audit-issues button {display:block;text-align:left;min-height:44px;color:#782e10;text-decoration:underline}
+.audit-status {margin:14px 0 0;color:#304236;font:14px/1.55 var(--sans)}
+.audit-run {scroll-margin:100px}
+.tray-out,.source-method {overflow-wrap:anywhere}
+.tray-act .primary:disabled:not(.done,.partial,.failed){opacity:.6;cursor:default}
+.src .check-source {padding:7px 14px;border:1px solid #9eaa94;border-radius:24px;font-weight:600}
+.src .check-source:hover {background:#e1e7d9}
+.source-filter,.rank-form,.source-meta {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.source-filter,.source-meta {font-size:13px;color:#4f6155}
+.source-filter {margin-top:14px}
+.source-meta a,.raw-diff-out>p button {color:#21543b;text-underline-offset:4px;text-decoration:underline}
+.source-meta a {margin-left:auto}
+.source-filter input,.rank-form input {flex:1;min-width:0;border:1px solid var(--line-2);padding:8px 12px;
+  border-radius:8px;background:var(--field-2);color:var(--on-dark);font-size:16px;min-height:44px}
+#dataGrid .raw-controls>* {min-height:44px;font-size:14px}
+#dataGrid .raw-details summary {padding:6px 0;line-height:1.55}
+.raw-diff-out h4 {font:500 clamp(21px,2.3vw,32px)/1.17 var(--book);margin:20px 0 10px;text-wrap:balance}
+.raw-cols {gap:18px;margin:16px 0}
+.raw-cols .raw-paras {list-style:none;padding:8px;background:#f1eddf;line-height:1.65;font-size:16px}
+.raw-paras li {padding:5px 12px 12px;border-bottom:1px solid #ccc6b0}
+.raw-paras p {margin:0}
+.raw-paras .source-focus {background:#fff4ce;box-shadow:inset 3px 0 #b9782e}
+.raw-cols .raw-pid {min-height:40px;font:600 13px var(--sans)}
+.raw-cols .raw-pre {font-size:12px;padding:14px;line-height:1.65}
+#dataGrid .source-method {border-top:1px solid var(--line);padding-top:6px}
+#dataGrid .source-method summary {font-size:14px}
+.source-method p {font-size:14px;margin:6px 0;line-height:1.55}
+.query-details {margin-top:4px;overflow-wrap:anywhere}
+.query-details summary {color:var(--gold-hi);cursor:pointer;padding:6px 0}
+.rank-form {margin:7px 0 14px}
+.rank-form button {min-height:44px}
+.reset-weight {padding:9px 15px;border:1px solid var(--line-2);border-radius:28px;font-size:13px;min-height:42px}
+.reset-weight:disabled {color:var(--on-dark-3);cursor:default}
+.rank .tt button {font:inherit;line-height:1.4;text-align:left;min-height:40px;overflow-wrap:anywhere}
+.rank .tt button:hover,.rank .tt button:focus-visible {text-decoration:underline;text-underline-offset:4px}
+@media(max-width:600px){
+  #dataGrid .panel {padding:14px}
+  .audit-items li {flex-direction:column;align-items:flex-start}
+  .source-filter input,.raw-controls .raw-select {flex-basis:100%}
+  .source-meta a {margin-left:0}
+  .raw-cols>div:first-child {order:2}
+  .raw-cols .raw-pre {max-height:180px}
+  .audit-panel .tray-act {gap:7px}
+  .tray .tray-act .primary {font-size:14px;white-space:normal}
+  .src .check-source,.src a.go {min-height:44px;display:flex;align-items:center}
+}
+.gel-material {position:relative}
+.gel-material svg {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 </style>
 <link rel="preload" href="data/corpus.json" as="fetch" crossorigin>
 </head>
@@ -1752,7 +1805,7 @@ body:has(.folio[open]){overflow:hidden}
       <div class="search-copy" id="intro">
         <p class="kicker">华南理工大学 · 英文新闻档案</p>
         <h1>华工新闻<br><em>检索室</em></h1>
-        <p class="lede">输入问题，或点下方示例查看新闻原句。</p>
+        <p class="lede">输入中文问题或英文关键词，查找报道中的原句。</p>
         <form id="qform" class="qbox" role="search">
           <svg class="trace" aria-hidden="true"><rect id="traceRect" rx="12" ry="12"/></svg>
           <label for="q" class="sr">搜索问题</label>
@@ -1779,7 +1832,7 @@ body:has(.folio[open]){overflow:hidden}
         <div>
           <button type="button" class="revise-query" id="reviseQuery">← 修改检索词</button>
           <h2 id="resTitle">检索结果</h2>
-          <p id="resExplain" class="explain"></p>
+          <div id="resExplain" class="explain"></div>
         </div>
         <div class="filters" id="filters"></div>
       </div>
@@ -1851,7 +1904,7 @@ body:has(.folio[open]){overflow:hidden}
   <section id="v-data" class="view" hidden>
     <section id="catalog" aria-label="分类卡柜"></section>
     <div class="wrap">
-      <header class="vhead import-title"><h2>清洗与核对</h2><p>核对新闻快照、清洗后的原句和日期。</p></header>
+      <header class="vhead import-title"><h2>导入与核对</h2><p>导入本地 HTML，核对清洗后的原句和日期。</p></header>
       <div class="grid two" id="dataGrid"></div>
     </div>
   </section>
@@ -1874,6 +1927,6 @@ body:has(.folio[open]){overflow:hidden}
 <footer class="foot"><a href="./SCUT-Insight.html" download="SCUT-Insight.html">下载离线版 HTML</a><span id="footNote"></span><span>键盘：/ 搜索 · J/K 切换结果 · ←/→ 切换原句 · Esc 返回</span></footer>
 
 <script defer src="vendor/gsap/gsap.min.js"></script>
-<script type="module" src="js/main-VT5L2P6T.js"></script>
+<script type="module" src="js/main-MEUOMJ64.js"></script>
 </body>
 </html>

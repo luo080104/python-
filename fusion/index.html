@@ -415,6 +415,7 @@ main[tabindex]:focus{outline:none}
 .query-top .search-field{height:64px;padding-left:22px}
 .query-top .primary{min-width:112px}
 .query-top input{font-size:18px}
+.query-top input:not(:focus){text-overflow:ellipsis}
 .query-top:focus-within{z-index:1}
 .search-layout{display:grid;grid-template-columns:clamp(238px,20vw,298px) minmax(0,1fr);gap:clamp(21px,2.4vw,42px);position:relative;align-items:start}
 .search-pane{display:flex;flex-direction:column;padding:clamp(20px,1.9vw,31px);position:sticky;top:26px;gap:14px}
@@ -424,6 +425,11 @@ main[tabindex]:focus{outline:none}
 .caption .why{font-size:14px;min-height:30px}
 .filter-pair .select-wrap,.order-options .methods{width:100%}
 .filter-pair select{background:#071b162b}
+.filter-pair .select-wrap{min-width:0}
+.active-facets{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 14px}
+.facet-chip{color:var(--light);font-size:14px;min-height:34px;gap:10px;border-radius:7px;border:1px solid #e7c68554;padding:5px 11px;background:#d6b5760c}
+.facet-chip:hover{border-color:#efce91a1;background:#e7c68514}
+.result-feed .empty .primary+.try{margin-top:16px}
 .order-options .caption{margin-top:4px;margin-bottom:11px}
 .order-options .methods button{width:50%;max-width:none}
 .score-link{min-height:44px;background:linear-gradient(#f4d68b15,#f4d68b09);color:var(--gold);font-size:15px;border:1px solid #efdaa13d;border-radius:9px;margin-top:5px;transition:background .28s}
@@ -431,8 +437,8 @@ main[tabindex]:focus{outline:none}
 details summary{cursor:pointer;color:var(--dim);font-size:14px}
 details[open] summary{color:var(--light)}
 .parse-info{margin-top:3px;padding-top:17px;border-top:1px solid var(--rule)}
-.parse-info p,.parse-info [lang=en]{color:var(--dim);font-size:14px;margin-top:13px;overflow-wrap:anywhere}
-.parse-info [lang=en]{color:var(--gold);display:block;margin-top:4px}
+.parse-body p,.parse-body span{color:var(--dim);font-size:14px;margin-top:13px;overflow-wrap:anywhere}
+.parse-body span{color:var(--gold);display:block;margin-top:4px}
 .result-count,.result-head,.result-foot,.slip-info,.slip-info>span,.tail,.caution{display:flex;align-items:center;gap:14px}
 .result-count{justify-content:space-between;margin-bottom:23px}
 .result-count h1{font-size:clamp(26px,2vw,35px);letter-spacing:.04em;display:flex;align-items:baseline;gap:12px}
@@ -477,15 +483,16 @@ mark{background:linear-gradient(transparent 8%,#f2d696 8%,#f3d493 95%,transparen
 .result-foot .check-quote{color:var(--gold)}
 .tail{gap:26px;margin-left:auto}
 .caution{color:#eed5aa;border:1px solid #e2b08444;line-height:1.67;border-radius:11px;font-size:15px;background:#b8843b10;padding:15px 20px;align-items:baseline}
-.result-feed>.caution{margin-bottom:16px;align-items:center}
+.result-feed>.caution,#rank-detail>.caution{margin-bottom:16px;align-items:center}
 .more{margin:24px auto 0;display:flex;width:fit-content;min-width:160px;min-height:45px}
 .bookmark-flight{position:fixed;top:0;left:0;color:#ffdd94;filter:drop-shadow(0 3px 8px #d19c53c4);pointer-events:none;z-index:105}
 @media(max-width:960px){
  .search-layout{grid-template-columns:1fr}
  .search-pane,.search-pane .score-link{display:none}
- .search-pane.exposed{display:grid;grid-template-columns:1.2fr 1fr;position:relative;top:0;align-items:end}
+ .search-pane.exposed{display:grid;grid-template-columns:1.4fr 1fr;position:relative;top:0;align-items:end}
  .search-pane h2,.search-pane>.caption{display:none}
- .filter-pair{grid-template-columns:1fr 1fr;align-items:center}
+ /* Reserve enough room for the native label, a three-digit count and the chevron. */
+ .filter-pair{grid-template-columns:repeat(auto-fit,minmax(min(100%,11.5rem),1fr));align-items:center}
  .search-pane .parse-info{grid-column:1/-1}
  .result-count{margin-bottom:15px}
  .result-count h1{margin-right:auto}
@@ -542,6 +549,10 @@ mark{background:linear-gradient(transparent 8%,#f2d696 8%,#f3d493 95%,transparen
  .order-options .methods button{min-width:72px}
  .slip-info>span{gap:5px}
 }
+@media(min-width:761px) and (max-width:900px){
+ .filter-pair select{padding-inline:10px 26px;font-size:13px}
+ .filter-pair .select-wrap>svg{right:7px}
+}
 
 
 .result-feed.reordered .result{animation:none}
@@ -549,6 +560,34 @@ mark{background:linear-gradient(transparent 8%,#f2d696 8%,#f3d493 95%,transparen
 .query-top{position:relative}
 .result-count:focus{outline:none}
 .result-count .match-reading b{z-index:5}
+
+/* Keep both arrows in place even when the new paragraph is a single sentence. */
+.slip-info.has-steps{display:grid;grid-template-columns:1fr auto 1fr;gap:8px}
+.has-steps .expand{justify-self:end}
+.quote-steps{display:flex;align-items:center;gap:7px;white-space:nowrap;color:#526356;font-variant-numeric:tabular-nums}
+.quote-steps>span{min-width:5.4em;text-align:center}
+.quote-steps b{color:#863c24}
+.quote-step{width:34px;height:34px;color:#7c4026;border-radius:50%}
+.quote-step:before{position:absolute;content:"";inset:3px;border:1px solid #a7774959;border-radius:inherit;box-shadow:0 1px 1px #6c412017,inset 0 1px #fff9;background:#e5d4b52e}
+.quote-step svg{position:relative}
+.quote-step:is(:hover,:focus-visible):before{background:#edd5a578;border-color:#99532799}
+.quote-step:focus-visible{outline-offset:0}
+@media(max-width:570px){
+ .has-steps>span :is(svg,span,i),.step-label{display:none}
+ .quote-steps>span{min-width:3em}
+ .slip-info.has-steps{grid-template-columns:1fr auto minmax(72px,1fr);gap:4px}
+ .quote-steps{gap:1px}
+ .quote-step{width:36px;height:38px}
+ .quote-step:before{inset:5px 4px}
+}
+@media(max-width:355px){
+ .quote-step{width:32px}
+ .quote-step:before{inset:6px 3px}
+ .slip-info.has-steps{grid-template-columns:auto auto 1fr}
+}
+
+.matched-query{font-size:13px;line-height:1.5;margin:0 0 10px;color:inherit;overflow-wrap:anywhere}
+.result .caution{margin:0 0 12px}
 
 
 .academy-hall{isolation:isolate;position:relative;overflow:hidden;min-height:clamp(320px,26.8vw,411px);border-radius:22px;box-shadow:var(--shadow),inset 0 0 0 1px #fffc;border:1px solid #f8e6c5bd;display:flex;align-items:center;padding:46px 6%}
@@ -2375,6 +2414,447 @@ function indexCorpus({articles,index,corpus_version}){
 }
 
 
+// core/campus-rules.mjs
+// Generated by python web/search_assets.py from src/scut_insight/campus_rules.json
+const campusRules = {
+  "campusTerms": {
+    "招生": [
+      "admissions",
+      "admitted"
+    ],
+    "录取": [
+      "admissions",
+      "admitted"
+    ],
+    "本科生": [
+      "undergraduate"
+    ],
+    "校友": [
+      "alumni",
+      "alumnus",
+      "alumna"
+    ],
+    "大湾区": [
+      "greater",
+      "bay",
+      "area"
+    ],
+    "观看": [
+      "viewers",
+      "views"
+    ],
+    "直播": [
+      "livestreamed",
+      "viewers",
+      "views"
+    ],
+    "观众": [
+      "viewers",
+      "views"
+    ],
+    "开学典礼": [
+      "freshmen",
+      "opening",
+      "ceremony"
+    ],
+    "专利": [
+      "patent"
+    ],
+    "气候变化": [
+      "climate",
+      "change"
+    ],
+    "高被引": [
+      "highly",
+      "cited"
+    ],
+    "数学": [
+      "mathematics",
+      "mathematical"
+    ],
+    "生物医学": [
+      "biomedicine",
+      "biomedical"
+    ],
+    "家长": [
+      "parents",
+      "guardians"
+    ],
+    "教师": [
+      "faculty",
+      "teachers"
+    ],
+    "老师": [
+      "teachers",
+      "faculty"
+    ],
+    "线下": [
+      "person",
+      "onsite"
+    ],
+    "现场": [
+      "person",
+      "onsite"
+    ]
+  },
+  "campusPhrases": [
+    ["国际学生|\\binternational students?\\b", "\\binternational students?\\b", "International students"],
+    ["国际教师|\\binternational (?:teachers?|faculty)\\b", "\\binternational (?:faculty|teachers?)\\b", "International faculty"],
+    ["录取|招生|\\b(?:admitted|admissions)\\b", "\\b(?:admitted|admissions)\\b", "Admissions / admitted"],
+    ["\\bchoir\\b", "\\bchoir\\b", "Choir"],
+    ["文化节|\\bcultur(?:e|al) festival\\b", "\\bcultur(?:e|al) festival\\b", "Culture / cultural festival"],
+    ["暑期学校|暑校|暑假学校|\\bsummer school\\b", "\\bsummer school\\b", "Summer school"],
+    ["开学典礼|\\bfreshm[ae]n\\b.{0,28}\\bopening ceremony\\b", "\\bfreshm[ae]n opening ceremony\\b", "Freshmen opening ceremony"],
+    ["\\bopening ceremony\\b", "\\bopening ceremony\\b", "Opening ceremony"],
+    ["毕业典礼|\\b(?:commencement|graduation) ceremony\\b", "\\b(?:commencement|graduation) ceremony\\b", "Commencement / graduation ceremony"],
+    ["大湾区|\\bgreater bay area\\b", "\\bgreater bay area\\b", "Greater Bay Area"],
+    ["气候变化|\\bclimate change\\b", "\\bclimate change\\b", "Climate change"],
+    ["高被引|\\bhighly cited\\b", "\\bhighly cited\\b", "Highly cited"]
+  ],
+  "quantities": [
+    ["(?:多少个?|几个)\\s*(?:国家|countries\\b)", "\\b\\d[\\d,]* countries\\b", "参与国家数"],
+    ["(?:多少个?|几个)\\s*(?:校区|campuses\\b)", "\\b(?:\\d+|one|two|three|four|five|six) campuses\\b", "校区数量"],
+    ["观看|直播|观众|播放量|播放次数|\\b(?:viewers?|views?|plays?)\\b", "\\b\\d[\\d,.]* (?:million |thousand )?(?:online )?(?:viewers?|views?)\\b", "直播观看量"],
+    ["国际学生|\\binternational students?\\b", "\\b\\d[\\d,]* international students?\\b", "国际学生人数"],
+    ["国际教师|\\binternational (?:teachers?|faculty)\\b", "\\b\\d[\\d,]* international (?:faculty|teachers?)\\b", "国际教师人数"],
+    ["招生|录取|\\b(?:admitted|admissions)\\b", "\\badmitted\\b.{0,32}\\d[\\d,]*\\s+(?:undergraduate |graduate )?students?\\b", "录取人数"],
+    ["文化节|\\bcultur(?:e|al) festival\\b", "\\b(?:attracted|brought together|welcomed|drew)\\s+(?:(?:over|nearly|about|more than)\\s+)?\\d[\\d,]* (?:teachers|students|guests|participants|people|attendees)\\b", "活动参与人数"],
+    ["新生|开学典礼|\\bfreshm[ae]n\\b", "\\b\\d[\\d,]* freshmen (?:participated|attended|joined)\\b", "新生参与人数"],
+    ["\\bchoir\\b", "\\b\\d[\\d,]* (?:young |student )?(?:singers?|choristers?|choir members?)\\b", "参演人数"]
+  ],
+  "operator": "\"[^\"]*\"|“[^”]*”|(?:线下|现场|线上|在线)\\s*或(?:者)?\\s*(?:线下|现场|线上|在线)|\\b(?:in[ -]person|on[ -]?site|online|offline)\\s+or\\s+(?:online|offline|in[ -]person|on[ -]?site)\\b|(或者|或是|亦或|或(?!许|然)|\\bor\\b)",
+  "count": "多少|几个|几名|几位|几人|人数|几次|观看量|播放量|观看次数|播放次数|观看人次|\\b(?:how many|number of)\\b",
+  "roles": [
+    ["parents", "家长|父母|监护人|\\b(?:parents?|guardians?)\\b", "(?:parents?|guardians?)", "家长"],
+    ["international_students", "国际学生|\\binternational students?\\b", "international students?", "留学生"],
+    ["international_faculty", "国际教师|\\binternational (?:teachers?|faculty)\\b", "international (?:faculty(?: members?)?|teachers?)", "国际教师"],
+    ["faculty", "老师|教师|教职工|\\b(?:teachers?|faculty|professors?)\\b", "(?:teachers?|faculty(?: members?)?|professors?)", "教师"],
+    ["freshmen", "新生|\\bfreshm[ae]n\\b", "freshm[ae]n", "新生"],
+    ["students", "学生|同学|\\bstudents?\\b", "(?:students?|freshm[ae]n)", "学生"]
+  ],
+  "events": [
+    ["文化节|\\bcultur(?:e|al) festival\\b", "\\bcultur(?:e|al) festival\\b"],
+    ["暑校|暑期学校|暑假学校|\\bsummer school\\b", "\\bsummer school\\b"],
+    ["开学典礼|毕业典礼|\\b(?:opening|commencement|graduation) ceremony\\b", "\\bceremony\\b"]
+  ],
+  "attendance": "\\b(?:attend(?:ed|ing|ance|ees?)?|participat(?:ed|ing|ion)|participants?|join(?:ed|ing)?|present|took part|brought together|brings together|welcomed|drew|attract(?:ed|ing)|in person|on[ -]?site)\\b",
+  "person": "现场|线下|到场|亲临|\\b(?:in[ -]person|on[ -]?site|physically|offline)\\b",
+  "remote": "线上|在线|远程|\\b(?:online|remotely|virtually)\\b",
+  "institution": "\\b(?:university|school|campus|SCUT|institution)\\s+(?:(?:currently|now)\\s+)?(?:has|hosts|enrolls|is home to)\\s+",
+  "joint": "^\\s*(?:,|and|&|as well as|or|including)\\s*(?:(?:and|international|local|other)\\s+)*(?:teachers?|students?|guests?|faculty|parents?|staff|freshmen|professors?|guardians?|participants?|alumni|friends|relatives)\\b",
+  "audiencePeople": "几(?:名|人|位)|多少(?:名|位|人)|人数|观众|\\b(?:people|viewers?|students?|spectators?)\\b",
+  "audiencePlays": "次数|播放量|观看量|观看人次|几次|多少次|\\b(?:views?|times|plays?)\\b",
+  "view": "\\b\\d[\\d,.]* (?:million |thousand )?(?:online )?views?\\b",
+  "viewer": "\\b\\d[\\d,.]* (?:million |thousand )?(?:online )?viewers?\\b",
+  "ordinals": [
+    "first",
+    "second",
+    "third",
+    "fourth",
+    "fifth",
+    "sixth",
+    "seventh",
+    "eighth",
+    "ninth",
+    "tenth",
+    "eleventh",
+    "twelfth",
+    "thirteenth",
+    "fourteenth",
+    "fifteenth",
+    "sixteenth",
+    "seventeenth",
+    "eighteenth",
+    "nineteenth",
+    "twentieth"
+  ],
+  "extraCues": [
+    ["^(?=.*(?:文化节|\\bcultur(?:e|al) festival\\b))(?=.*(?:哪天|何时|几号|what date))", "\\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)[a-z]*\\.? \\d{1,2}\\b", "活动日期"],
+    ["文化节|\\bcultur(?:e|al) festival\\b", "\\bcultur(?:e|al) festival\\b", "文化节"]
+  ],
+  "notices": {
+    "views_not_people": "报道给出的是观看次数（views），无法据此确定有多少人观看。",
+    "people_not_views": "报道给出的是观众人数（viewers），无法据此确定播放次数。",
+    "event_subgroup": "报道提到的是全校留学生人数，无法据此确定参加这次活动的留学生人数。",
+    "onsite": "没有找到单独统计的现场人数。线上和线下合计不能当作到场人数。",
+    "online": "没有找到单独统计的线上参与人数。总人数不能当作线上人数。",
+    "subgroup": "没有找到单独统计的{role}人数。请勿将其他群体或合计人数当作答案。"
+  }
+};
+
+
+// core/query.mjs
+// Build on the frozen classroom index without mutating its vocabulary or scores.
+
+
+const campusPattern=source=>new RegExp(source,'i');
+const campusPhrases=campusRules.campusPhrases.map(([a,b,name])=>[campusPattern(a),campusPattern(b),name]);
+const campusRoles=campusRules.roles.map(([id,trigger,unit,label])=>({
+  id, trigger:campusPattern(trigger), unit:campusPattern('\\b\\d[\\d,]* '+unit+'\\b'), label
+}));
+const campusEvents=campusRules.events.map(pair=>pair.map(campusPattern));
+const campusFlags=Object.fromEntries(Object.entries(campusRules)
+  .filter(([,v])=>typeof v==='string').map(([k,v])=>[k,campusPattern(v)]));
+
+function campusIntent(rules){
+  const cues=campusRules.quantities.map(([subject,proof,label])=>[
+    '^(?=.*(?:'+campusRules.count+'))(?=.*(?:'+subject+'))',proof,label
+  ]);
+  const modifiers=rules.modifiers.map(([trigger,proof])=>[
+    trigger,campusPattern(trigger).test('多少') ? [proof,...cues.map(([,p])=>p)].join('|') : proof
+  ]);
+  return {...rules,modifiers,cues:[...cues,...rules.cues,...campusRules.extraCues]};
+}
+
+// An operator inside a literal is searchable text. Do not split an English
+// word (e.g. orchestra) or the Chinese adverb 或许.
+function alternativesFor(q){
+  const parts=[];
+  let start=0;
+  for(const token of q.matchAll(new RegExp(campusRules.operator,'gi'))){
+    if(!token[1])continue;
+    const part=q.slice(start,token.index).trim();
+    if(part)parts.push(part);
+    start=token.index+token[0].length;
+  }
+  if(!parts.length||!q.slice(start).trim())return [q];
+  return [...new Set([...parts,q.slice(start).trim()])];
+}
+
+// Each alternative has its own global term statistics, intent and evidence.
+// Divide by its winning score so the first page represents every alternative.
+// An article matched twice keeps one complete, internally consistent excerpt.
+function unionMatches(q,branches){
+  const ordered=new Map();
+  const distinct=key=>[...new Set(branches.flatMap(b=>b.parsed[key]))];
+  const own=distinct('own'),added=distinct('added').filter(t=>!own.includes(t));
+  const parsed={alternatives:branches.map(b=>b.query),own,added,terms:[...own,...added],
+    recency:branches.some(b=>b.parsed.recency),research_overview:branches.some(b=>b.parsed.research_overview)};
+  for(const branch of branches){
+    const best=branch.results[0]?.score||1;
+    for(const row of branch.results){
+      const score=Math.round(1e6*row.score/best)/1e6;
+      const previous=ordered.get(row.article_id);
+      if(previous&&previous.score>=score)continue;
+      const item={...row,score,matched_query:branch.query};
+      if(branch.parsed.phrase)item.matched_phrase=branch.parsed.phrase;
+      ordered.set(row.article_id,item);
+    }
+  }
+  const results=[...ordered.values()].sort((a,b)=>b.score-a.score||a.rank-b.rank);
+  results.forEach((r,i)=>{r.rank=i+1;});
+  const {method,granularity,title_weight,corpus_version,cutoff}=branches[0];
+  const status=!results.length?'empty':results.some(r=>r.best)?'ok':'no_reliable_evidence';
+  const found={query:q,parsed,method,granularity,title_weight,corpus_version,cutoff,status,results};
+  if(results[0]?.evidence_notice)copyCaution(found,results[0]);
+  return found;
+}
+
+function copyCaution(target,source){
+  for(const key of ['evidence_notice','evidence_reason','evidence_message']){
+    if(source[key])target[key]=source[key];
+  }
+}
+function campusQuery(q){
+  q=q.normalize('NFKC').replace(/\s+/g,' ').trim();
+  const summer=/暑期学校|暑校|暑假学校|夏季学校|\bsummer school\b/i.test(q);
+  const audience=/\bhow many\b|多少|几人|人数/i.test(q);
+  return q
+    .replace(/留学生/g,'国际学生').replace(/外籍教师|外教/g,'国际教师')
+    .replace(/入学典礼|开学典礼/g,summer?'开幕':'开学典礼').replace(/夏季学校/g,'暑期学校')
+    .replace(/什么时候|哪一天|几月几[日号]/g,'哪天')
+    // Keep the existing question cues without using fillers as search terms.
+    .replace(/收看/g,'观看')
+    .replace(/(多少人|几人|几位)(?:在线|在网上|在网上直播平台)?看/g,'$1观看')
+    .replace(/\b(?:watch(?:ed|ing)?|view(?:ed|ing))\b/gi,word=>audience?'观看':word)
+    .replace(/\bhow many\b/gi,'多少').replace(/\bwhen\b/gi,'何时')
+    .replace(/\bwhere(?= did .{1,80} stay\b)/gi,'酒店')
+    .replace(/\bwhere\b/gi,'哪里')
+    .replace(/\b(women|men)['’]s doubles\b/gi,(_,team)=>/^w/i.test(team)?'女双':'男双')
+    .replace(/([a-z0-9])['’]s\b/gi,'$1').replace(/\bchoir\b/gi,'choir 合唱团');
+}
+
+// "Second" alone can mean a prize or a different event. Keep the ordinal
+// next to the event name in both the query and its supporting text.
+function eventEdition(q){
+  const words=campusRules.ordinals;
+  const event=/文化节|\bcultur(?:e|al) festival\b/i.test(q)?'cultur(?:e|al) festival':
+    /暑期学校|暑校|暑假学校|\bsummer school\b/i.test(q)?'summer school':null;
+  if(!event)return null;
+  const zh=q.match(/第\s*([一二三四五六七八九]?十[一二三四五六七八九]?|[一二三四五六七八九]|\d{1,3})\s*届/);
+  const en=q.match(new RegExp('\\b(?:(\\d{1,3})(?:st|nd|rd|th)|('+words.join('|')+'))(?= (?:international |global )?'+event+'\\b)','i'));
+  if(!zh&&!en)return null;
+  const token=zh?.[1]??en?.[1];
+  function parseOrdinal(value){
+    if(!value)return words.indexOf(en[2].toLowerCase())+1;
+    if(/^\d+$/.test(value))return Number(value);
+    const digit=s=>'零一二三四五六七八九'.indexOf(s);
+    if(!value.includes('十'))return digit(value);
+    const [tens,units]=value.split('十');
+    return (tens?digit(tens):1)*10+(units?digit(units):0);
+  }
+  const n=parseOrdinal(token);
+  const ordinal=n+'(?:st|nd|rd|th)'+(words[n-1]?'|'+words[n-1]:'');
+  const proof=new RegExp('\\b(?:'+ordinal+') (?:year, [\\w ]{0,24})?(?:international |global )?'+event+'\\b','i');
+  return [null,proof,(zh||en)[0]];
+}
+
+// Return a source-aligned sentence. Never splice a number from one sentence
+// onto an actor from another, or treat a year as the number of participants.
+function sourceQuotes(article,spans){
+  const pool=[];
+  for(const p of article.passages){
+    const chars=Array.from(p.text);
+    for(const [start,end] of spans[p.passage_id]){
+      pool.push({passage_id:p.passage_id,start,end,text:chars.slice(start,end).join('')});
+    }
+  }
+  return pool;
+}
+
+function useQuote(row,quote,article){
+  if(!quote)return;
+  row.excerpt=quote;
+  row.best=quote.passage_id;
+  if(!row.evidence.includes(row.best)){
+    row.evidence=article.passages.map(p=>p.passage_id).filter(id=>id===row.best||row.evidence.includes(id));
+  }
+}
+
+function scopeOf(q){
+  if(!campusFlags.count.test(q)||/几个校区|多少个?校区|几个国家|多少个?国家|\b(?:countries|campuses)\b/i.test(q))return null;
+  const event=campusEvents.find(([condition])=>condition.test(q))?.[1];
+  if(!event)return null;
+  const combined=/师生|老师和学生|教师和学生|\b(?:teachers?|faculty) and students?\b/i.test(q);
+  const role=combined?null:campusRoles.find(r=>r.trigger.test(q));
+  const onsite=campusFlags.person.test(q),online=campusFlags.remote.test(q);
+  const mode=onsite===online?null:onsite?'onsite':'online';
+  if(!role&&!mode)return null;
+  return {event,role,mode};
+}
+
+function attendanceQuantity(text,{role,mode}){
+  if(campusFlags.institution.test(text)||!campusFlags.attendance.test(text))return false;
+  const unit=role?.unit||/\b\d[\d,]* (?:people|participants?|attendees?|students?|freshmen|guests?)\b/i;
+  const numbers=[...text.matchAll(/\b\d[\d,]*\b/g)];
+  for(const hit of text.matchAll(new RegExp(unit.source,'ig'))){
+    const end=hit.index+hit[0].length;
+    if(/^(?:19|20)\d\d /.test(hit[0])&&/\b(?:opening|ceremony|class|cohort)\b/i.test(text.slice(end,end+24)))continue;
+    if(campusFlags.joint.test(text.slice(end)))continue;
+    if(!mode)return hit[0];
+    // A second count can describe another channel in the same sentence.
+    const next=numbers.find(n=>n.index>=end);
+    const tail=text.slice(end,next?.index).split(/[,;]|\band\b(?=\s+\d)/i)[0];
+    const before=text.slice(0,hit.index).split(/[,;]|\band\b/i).at(-1);
+    const clause=before+' '+tail;
+    const here=campusFlags.person.test(clause),remote=campusFlags.remote.test(clause);
+    if(here!==remote&&here===(mode==='onsite'))return hit[0];
+  }
+  return false;
+}
+
+function noteMissing(row,reason,label=''){
+  row.evidence_notice=['views_not_people','people_not_views'].includes(reason)?reason:'missing_action';
+  row.evidence_reason=reason;
+  row.evidence_message=campusRules.notices[reason].replace('{role}',label);
+}
+
+function checkCount(row,query,normalized,intent,article,spans){
+  const excerpt=row.excerpt?.text||'';
+  if(intent==='直播观看量'){
+    const plays=campusFlags.audiencePlays.test(query);
+    const people=campusFlags.audiencePeople.test(query);
+    const views=campusFlags.view.test(excerpt),viewers=campusFlags.viewer.test(excerpt);
+    if(views&&!viewers&&(people||(!plays&&/\bhow many\b/i.test(query))))noteMissing(row,'views_not_people');
+    else if(viewers&&!views&&plays&&!people)noteMissing(row,'people_not_views');
+    else if(!viewers&&!views)row.evidence_notice='missing_action';
+    else{
+      const subject=normalized.replace(/新生开学典礼|\bfreshm[ae]n opening ceremony\b/gi,'');
+      const role=campusRoles.find(r=>r.trigger.test(subject));
+      if(role&&!role.unit.test(excerpt))noteMissing(row,'subgroup',role.label);
+    }
+    return false;
+  }
+  const scope=scopeOf(normalized);
+  if(!scope)return false;
+  const {event,role,mode}=scope;
+  const pool=sourceQuotes(article,spans);
+  // Only move beyond the lexical matches when the title identifies the event.
+  const related=pool.filter(s=>event.test(article.title)||event.test(s.text)||row.evidence.includes(s.passage_id));
+  const valid=related.find(s=>attendanceQuantity(s.text,scope));
+  if(valid){
+    useQuote(row,valid,article);
+    return true;
+  }
+  const institutional=role?.id==='international_students'&&pool.some(s=>
+    campusFlags.institution.test(s.text)&&role.unit.test(s.text));
+  const reason=institutional?'event_subgroup':mode||'subgroup';
+  noteMissing(row,reason,role?.label);
+  const relevant=related.filter(s=>!campusFlags.institution.test(s.text));
+  // Keep a useful event reference, without foregrounding unrelated totals.
+  const context=relevant.find(s=>event.test(s.text)&&!/\d[\d,]* (?:students?|teachers?|guests?|freshmen |undergraduate|participants?)\b/i.test(s.text))
+    ||relevant.find(s=>event.test(s.text))||relevant[0];
+  useQuote(row,context,article);
+  return false;
+}
+
+function createFusionSearch(corpus,buildIndex){
+  const {index}=corpus;
+  const articles=new Map(corpus.articles.map(a=>[a.article_id,a]));
+  const intent=campusIntent(index.intent);
+  const search=buildIndex({...corpus,index:{...index,expand:{...index.expand,...campusRules.campusTerms},intent}});
+  const texts=new Map(corpus.articles.map(a=>[a.article_id,[a.publication_date,a.title,...a.passages.map(p=>p.text)].join('\n')]));
+  return ({q='',...options})=>{
+    const start=performance.now();
+    const branches=alternativesFor(q).map(term=>runBranch(term,options));
+    const found=branches.length===1?branches[0]:unionMatches(q,branches);
+    found.query=q;
+    found.latency_ms=Math.round((performance.now()-start)*100)/100;
+    return found;
+  };
+
+  function runBranch(q,options){
+    if(/^(?:"[^"]*"|“[^”]*”)$/s.test(q.trim()))return search({q,...options});
+    const normalized=campusQuery(q);
+    const found=search({...options,q:normalized});
+    found.query=q;
+    const required=campusPhrases.filter(([trigger])=>trigger.test(normalized));
+    if(required.length)restrictResults(found,required,normalized);
+    for(const row of found.results){
+      const supported=checkCount(row,q.normalize('NFKC'),normalized,found.intent,articles.get(row.article_id),index.spans);
+      if(row===found.results[0]){
+        if(supported&&found.evidence_notice==='missing_action')delete found.evidence_notice;
+        if(row.evidence_notice)copyCaution(found,row);
+        else if(found.evidence_notice)copyCaution(row,found);
+      }
+    }
+    return found;
+  }
+  function restrictResults(found,required,normalized){
+    const edition=eventEdition(normalized);
+    if(edition)required.push(edition);
+    const years=normalized.match(/\b(?:19|20)\d\d\b/g);
+    if(years?.length===1)required.push([null,new RegExp('\\b'+years[0]+'\\b'),years[0]+'（发布日期或原文）']);
+    found.parsed.required=required.map(([, ,label])=>label);
+    // Filter after ranking so global BM25/TF-IDF statistics and cutoff stay
+    // the same. Keep the original passage IDs, hits and code-point offsets.
+    found.results=found.results.filter(row=>required.every(([,proof])=>proof.test(texts.get(row.article_id))));
+    found.results.forEach((row,i)=>{row.rank=i+1;});
+    if(!found.results.length){
+      found.status='empty';
+      delete found.evidence_notice;
+    }
+    else if(!found.results.some(r=>r.best))found.status='no_reliable_evidence';
+    else if(found.intent&&!found.evidence_notice){
+      // The only action evidence may have belonged to a discarded article.
+      const cue=intent.cues.find(([, ,name])=>name===found.intent);
+      const proof=new RegExp(cue[1],'i');
+      if(!found.results.some(r=>proof.test(r.excerpt?.text||'')))found.evidence_notice='missing_action';
+    }
+  }
+}
+
+
 // core/integrity.js
 // Validate the loaded snapshot only. No network requests or claims about remote availability.
 function officialSource(a) {
@@ -2739,7 +3219,7 @@ const root=document.body,main=$('main'),work=$('#work'),screenEl=$('#screen'),mo
 const articles=new Map(corpus.articles.map(a=>[a.article_id,a]));
 const parts=new Map(corpus.articles.flatMap(a=>a.passages.map(p=>[p.passage_id,{a,p}])));
 const byId=id=>articles.get(id),byPid=id=>parts.get(id);
-const engine=indexCorpus(corpus);
+const engine=createFusionSearch(corpus,indexCorpus);
 const topics=['科研进展','国际合作','人才培养','校园活动'];
 const dates=corpus.articles.map(a=>a.publication_date).sort();
 const months=[...new Set(dates.map(v=>v.slice(0,7)))].reverse();
@@ -2810,7 +3290,7 @@ preferences.addEventListener('change',event=>{
 applyMotion();
 const fresh=()=>({view:'home',q:'',method:'bm25',weight:30,topic:'',month:'',limit:6,
   roomYear:'',roomMonth:'',roomTopic:'',roomLimit:12,roomText:'',lakeView:'lake',pid:startPid,start:0,
-  openRows:[],rankQuery:'国际合作',rankId:'',starKey:'',starPage:0,starFilter:'',pair:[null,null],
+  openRows:[],quoteChoices:{},activeResult:'',rankQuery:'国际合作',rankId:'',starKey:'',starPage:0,starFilter:'',pair:[null,null],
   readingSize:Math.min(3,Math.max(1,Number(readStore('type',2))||2)),queryDraft:'',lastSearch:null,filtersOpen:false});
 let state=fresh(),previous=[],epoch=0,waiting=false,touring=false,virtual=null,tourFrame=null;
 let lastResults=null,windowCleanups=[],noticeTime=0;
@@ -3364,17 +3844,32 @@ function why(){
 
 // search.js
 // The index supplies exact code-point offsets. Never fabricate a quote if the source is absent.
-function byTerms(text,hits=[],inkAnswer=false){
+function byTerms(text,hits,row,inkAnswer){
+ const phrase=row.matched_phrase||(state.view==='results'&&lastResults.parsed.phrase);
+ if(phrase){
+  const exact=new RegExp(phrasePattern(phrase).source,'giu');
+  let html='',cursor=0;
+  for(const match of text.matchAll(exact)){
+   html+=esc(text.slice(cursor,match.index))+'<mark>'+esc(match[0])+'</mark>';
+   cursor=match.index+match[0].length;
+  }
+  return html+esc(text.slice(cursor));
+ }
  const wanted=hits.filter(t=>/^[a-z0-9-]{2,40}$/i.test(t));
- const question=state.view==='rank'?state.rankQuery:state.q;
- if(inkAnswer&&/(?:多少|几名|how (?:many|much)|number of)/i.test(question)){
-  const groups=text.match(/\b\d{1,3}(?:,\d{3})* (?:[a-z]{2,14} )?(?:people|singers?|participants?|countries|regions|students?|scholars?|universities|experts?|members?|athletes?)\b/gi);
-  if(groups)wanted.push(...groups);
+ const question=row.matched_query||(state.view==='rank'?state.rankQuery:state.q);
+ if(inkAnswer&&/(?:多少|几名|几位|几人|人数|观看量|播放量|how (?:many|much)|number of)/i.test(question)){
+  const groups=text.match(/\b(?:(?:over|more than|nearly|about) )?\d+(?:,\d{3})*(?:\.\d+)? (?:million |thousand )?(?:[a-z]{2,14} )?(?:people|singers?|participants?|countries|regions|students?|scholars?|universities|experts?|members?|athletes?|views?|viewers?|freshmen(?! opening)|teachers(?: and students)?|guests?|faculty(?: members?)?|parents?|guardians?)\b/gi);
+  if(groups){
+   const scope=scopeOf(campusQuery(question));
+   const unit=scope&&attendanceQuantity(text,scope);
+   const matching=unit?groups.filter(group=>group.includes(unit)):groups;
+   wanted.push(...matching);
+  }
  }
  if(isCampus(question))wanted.push(gzicTitle);
  if(!wanted.length)return esc(text);
  wanted.sort((a,b)=>b.length-a.length);
- const re=new RegExp('(^|[^A-Za-z0-9])('+wanted.join('|')+')(s?)(?=[^A-Za-z0-9]|$)','gi');
+ const re=new RegExp('(^|[^A-Za-z0-9])('+wanted.join('|').replaceAll('.','\\.')+')(s?)(?=[^A-Za-z0-9]|$)','gi');
  let html='',cursor=0;
  for(const match of text.matchAll(re)){
   const start=match.index+match[1].length,end=match.index+match[0].length;
@@ -3396,62 +3891,163 @@ function verifyBtn(q,txt='核对原文',cls='plain check-quote'){
 function readBtn(q,txt='阅读全文',cls='plain'){
  return tinyNav(q,'read',ico('book',16)+txt,cls);
 }
-function originalSlip(p,q,hits,open=false,allowToggle=true){
+// Keep the ranked excerpt first. Subsequent matches follow source order, using
+// only indexed sentences within the passages returned by the same search.
+function resultQuotes(row){
+ const first=row.excerpt;
+ if(!usable(first)||first.passage_id!==row.best||byPid(row.best).a.article_id!==row.article_id)return [];
+ const pattern=phrasePattern(row.matched_phrase||lastResults.parsed.phrase);
+ const terms=new Set(row.hit);
+ const matches=text=>pattern?pattern.test(text):(norm(text).match(/[a-z0-9]+/g)||[])
+  .some(w=>terms.has(w.length>3&&w.endsWith('s')&&!w.endsWith('ss')?w.slice(0,-1):w));
+ const quotes=[first];
+ for(const pid of row.evidence){
+  const item=byPid(pid);
+  if(item?.a.article_id!==row.article_id)continue;
+  for(const q of paperSpans(item.p)){
+   if(noteKey(q)!==noteKey(first)&&matches(q.text)&&usable(q))quotes.push(q);
+  }
+ }
+ return quotes;
+}
+function resultChoice(row){
+ const quotes=resultQuotes(row);
+ const index=Math.max(0,quotes.findIndex(q=>noteKey(q)===state.quoteChoices[row.article_id]));
+ return {q:quotes[index],quotes,index};
+}
+function quoteStepper(index,count){
+ if(count<2)return '';
+ const arrow=(step,icon,label)=>clickVal('step-quote',ico(icon,16),'quote-step',
+  `data-step="${step}" title="${label}" aria-label="${label}"`);
+ return `<div class="quote-steps" role="group" aria-label="同篇匹配的英文原句">
+ ${arrow(-1,'ago','上一条匹配原句')}
+ <span><span class="step-label">同篇匹配</span> <b>${index+1}</b> / ${count}</span>
+ ${arrow(1,'forward','下一条匹配原句')}</div>`;
+}
+function originalSlip(p,q,row,open=false,steps=''){
  const x=excerptRange(p,q);
  if(!x)return '';
  const before=p.text.slice(0,x.start).trim(),after=p.text.slice(x.end).trim();
  const part=(label,text)=>text?`<div class="context ${label}" aria-hidden="${!open}"><div><p lang="en">${esc(text)}</p></div></div>`:'';
  return `<div class="slip paper ${open?'opened':''}" id="slip-${p.passage_id}">
- <div class="slip-info"><span>${ico('line',15)} 英文原句 <i></i> 第 ${p.ordinal} 段</span>
- ${(before||after)&&allowToggle?clickVal('expand',`<span>${open?'收起原段':'展开原段'}</span>${ico('down',14)}`,'expand',`aria-expanded="${open}" aria-controls="slip-${p.passage_id}" data-pid="${p.passage_id}"`):''}
- </div>${part('pre',before)}<p class="quote" lang="en">${byTerms(q.text,hits,true)}</p>${part('post',after)}</div>`;
+ <div class="slip-info${steps?' has-steps':''}"><span>${ico('line',15)} <span>英文原句</span> <i></i> 第 ${p.ordinal} 段</span>
+ ${steps}
+ ${before||after?clickVal('expand',`<span>${open?'收起原段':'展开原段'}</span>${ico('down',14)}`,'expand',`aria-expanded="${open}" aria-controls="slip-${p.passage_id}" data-pid="${p.passage_id}"`):''}
+ </div>${part('pre',before)}<p class="quote" lang="en">${byTerms(q.text,row.hit,row,!row.evidence_notice&&noteKey(q)===noteKey(row.excerpt))}</p>${part('post',after)}</div>`;
 }
 function resultCard(row,i){
- const a=byId(row.article_id),p=byPid(row.best)?.p;
- const q=usable(row.excerpt)&&p?.passage_id===row.excerpt.passage_id?row.excerpt:null;
- const full=state.openRows.includes(row.best);
+ return `<article class="result panel" data-article="${row.article_id}" style="--j:${Math.min(i,4)}">${resultContent(row)}</article>`;
+}
+function resultContent(row){
+ const a=byId(row.article_id);
+ const {q,quotes,index}=resultChoice(row);
+ const full=q&&state.openRows.includes(q.passage_id);
  const meta=`<div class="meta"><b class="rank-no">${String(row.rank).padStart(2,'0')}</b>${labelTopic(a.topic)}<time>${niceDate(a.publication_date)}</time></div>`;
  const title=`<span lang="en">${titleCase(a.title)}</span>`;
- return `<article class="result panel" data-article="${a.article_id}" style="--j:${Math.min(i,4)}"><div class="result-head">${meta}${q?saveBtn(q):''}</div>
+ return `<div class="result-head">${meta}${q?saveBtn(q):''}</div>
  <h2>${q?tinyNav(q,'read',title,'headline'):articleButton(a.article_id,title,'headline')}</h2>
- ${q?originalSlip(p,q,row.hit,full):'<p class="caution">标题相关，未定位到对应的英文原句。</p>'}
- <div class="result-foot">${q?verifyBtn(q):''}<div class="tail">${q?tinyNav(q,'copy','复制原句','copy'):''}${q?readBtn(q):articleButton(a.article_id,'阅读全文','plain')}</div></div>
- </article>`;
+ ${row.matched_query?`<div class="matched-query">匹配 · ${esc(row.matched_query)}</div>`:''}
+ ${row.rank>1&&row.evidence_notice?evidenceAlert(row):''}
+ ${q?originalSlip(byPid(q.passage_id).p,q,row,full,quoteStepper(index,quotes.length)):'<p class="caution">标题相关，未定位到对应的英文原句。</p>'}
+ <div class="result-foot">${q?verifyBtn(q):''}<div class="tail">${q?tinyNav(q,'copy','复制原句','copy'):''}${q?readBtn(q):articleButton(a.article_id,'阅读全文','plain')}</div></div>`;
+}
+function stepQuote(button,delta){
+ const card=button.closest('.result');
+ const row=lastResults.results.find(r=>r.article_id===card.dataset.article);
+ if(!row)return;
+ const {q,quotes,index}=resultChoice(row);
+ if(quotes.length<2)return;
+ const next=(index+delta+quotes.length)%quotes.length;
+ const chosen=quotes[next];
+ state.activeResult=row.article_id;
+ state.quoteChoices[row.article_id]=noteKey(chosen);
+ if(state.openRows.includes(q.passage_id)){
+  state.openRows=state.openRows.map(pid=>pid===q.passage_id?chosen.passage_id:pid);
+ }
+ // Regenerate all citation targets together without reanimating the card.
+ card.innerHTML=resultContent(row);
+ $(`.quote-step[data-step="${button.dataset.step}"]`,card).focus({preventScroll:true});
+ const quote=$('.quote',card);
+ glide(quote,[{opacity:.46,translate:delta*10+'px 0'},{opacity:1,translate:'0 0'}],185);
+ $('.quote-announcement').textContent=`第 ${byPid(chosen.passage_id).p.ordinal} 段，同篇第 ${next+1} 条，共 ${quotes.length} 条。${chosen.text}`;
 }
 function blank(title,hint,icon='search',actions=''){
  return `<div class="empty panel">${icon==='bookmark'?catalogueMark():ico(icon,35)}<h2>${title}</h2><p>${hint}</p>${actions}</div>`;
 }
+// Each facet keeps the other restriction. Count the whole matching collection,
+// independent of pagination, without changing the engine's filtered ranking.
+function facetChoices(){
+ const topic=new Map(),month=new Map();
+ const count=(map,key)=>map.set(key,(map.get(key)||0)+1);
+ for(const row of precomputed.all.results){
+  const a=byId(row.article_id),m=a.publication_date.slice(0,7);
+  if(!state.month||state.month===m){count(topic,a.topic);count(topic,'');}
+  if(!state.topic||state.topic===a.topic){count(month,m);count(month,'');}
+ }
+ const choices=(counts,keys,label,selected)=>['',...keys]
+  .filter(key=>!key||key===selected||counts.has(key))
+  .map(key=>[key,`${key.replace('-','.')||label} · ${counts.get(key)||0} 篇`]);
+ return {
+  topic:choices(topic,topics,'全部主题',state.topic),
+  month:choices(month,months,'全部月份',state.month)
+ };
+}
 function searchOptions(){
- const m=selectField('按发布日期筛选','month',[['','全部月份'],...months.map(v=>[v,v.replace('-',' 年 ')+' 月'])],state.month);
- const t=selectField('按新闻主题筛选','topic',[['','全部主题'],...topics.map(v=>[v,v])],state.topic);
+ const choices=facetChoices();
+ const m=selectField('按发布日期筛选','month',choices.month,state.month);
+ const t=selectField('按新闻主题筛选','topic',choices.topic,state.topic);
  return `<aside id="facet-panel" class="search-pane panel ${state.filtersOpen?'exposed':''}"><h2>检索条件</h2><span class="caption">主题和月份</span>
  <div class="filter-pair">${t}${m}</div>
  <div class="order-options"><span class="caption">检索方式 ${clickVal('why',ico('info',16),'why','aria-label="检索方式说明"')}</span>${methodSwitch()}</div>
  <button class="score-link" data-action="go" data-page="rank">${ico('chart',18)} 比较排名</button>
- ${clickVal('reset-filters','重置检索条件','plain',state.topic||state.month||state.weight!==30?'':'hidden')}
+ ${clickVal('reset-filters','重置检索条件','plain',state.topic||state.month||state.weight!==30||state.method!=='bm25'?'':'hidden')}
  <details class="parse-info"><summary>如何匹配</summary><div class="parse-body">${parserInfo()}</div></details>
  </aside>`;
 }
 function parserInfo(){
  const parsed=lastResults.parsed;
+ if(parsed.alternatives)return `<p>匹配任意一组即可。各组按最高分归一化后合并，重复报道只列一次。</p><span>${esc(parsed.alternatives.join(' · '))}</span>`;
  const description=isCampus(state.q)?'按英文全称 Guangzhou International Campus 匹配标题和正文。':parsed.phrase?'引号内的英文短语按原词匹配。':parsed.research_overview?'综合科研主题、成果和新近度排序。':parsed.recency?'按匹配程度与新近度共同排序。':`标题权重 ${state.weight}%，正文权重 ${100-state.weight}%。${lastResults.intent?'另考虑问句意图。':''}`;
- return `<p>${description}</p>${parsed.added?.length?`<p>中文扩展词</p><span lang="en">${esc(parsed.added.join(' · '))}</span>`:''}`;
+ return `<p>${description}</p>${parsed.required?.length?`<p>报道须同时匹配</p><span>${esc(parsed.required.join(' · '))}</span>`:''}
+ ${parsed.added?.length?`<p>扩展检索词</p><span lang="en">${esc(parsed.added.join(' · '))}</span>`:''}`;
 }
 let precomputed=null;
 function resolveSearch(s=state){
- const options={q:asQuery(s.q),method:s.method,topic:s.topic||undefined,month:s.month||undefined,title_weight:s.weight/100};
+ const options={q:asQuery(s.q),method:s.method,title_weight:s.weight/100};
  const key=JSON.stringify(options);
- if(precomputed?.key!==key)precomputed={key,response:engine(options)};
+ if(precomputed?.key!==key)precomputed={key,all:engine(options)};
+ if(!s.month&&!s.topic)return precomputed.all;
+ const scope=JSON.stringify([s.topic,s.month]);
+ if(precomputed.scope!==scope){
+  precomputed.response=engine({...options,topic:s.topic||undefined,month:s.month||undefined});
+  precomputed.scope=scope;
+ }
  return precomputed.response;
 }
+function activeFacets(){
+ const chips=['topic','month'].filter(key=>state[key]).map(key=>{
+  const name=state[key].replace('-','.');
+  return clickVal('clear-facet',esc(name)+ico('close',13),'facet-chip',
+   `data-facet="${key}" aria-label="移除筛选条件 ${esc(name)}"`);
+ });
+ return chips.length?`<div class="active-facets">${chips.join('')}</div>`:'';
+}
+function evidenceAlert({evidence_notice,evidence_message,status,results,matched_query}){
+ if(!evidence_notice&&status!=='no_reliable_evidence')return '';
+ const branch=matched_query||results?.[0]?.matched_query;
+ const notice=evidence_message||'现有原句不足以回答这个问题。下方是相关报道，引用前请核对原文。';
+ return `<div class="caution" role="status">${ico('info',18)}<span>${branch?'「'+esc(branch)+'」':''}${esc(notice)}</span></div>`;
+}
 function resultList(){
- const {results:rows,status,evidence_notice}=lastResults;
+ const {results:rows,status}=lastResults;
  if(!rows.length){
  const filtered=state.topic||state.month;
- return blank(status==='blank'?'试试更具体的检索词':'没有找到相关报道',filtered?'可以取消当前主题或月份限制。':'可以试试英文原词，或从这些主题开始。','search',filtered?clickVal('reset-filters','清除筛选条件','primary'):suggestions());
+ const available=precomputed.all.results.length;
+ const hint=available?`去掉主题和月份限制后，有 ${available} 篇相关报道。`:'可以试试英文原词，或从这些主题开始。';
+ return activeFacets()+blank(status==='blank'?'试试更具体的检索词':available?'当前筛选下没有报道':'没有找到相关报道',
+  hint,'search',(filtered?clickVal('reset-filters','清除筛选条件','primary','data-scope="facets"'):'')+(!available?suggestions():''));
  }
- const uncertain=!!evidence_notice||status==='no_reliable_evidence';
- return `${uncertain?`<div class="caution" role="status">${ico('info',18)}<span>现有原句不足以回答这个问题。下方是相关报道，引用前请核对原文。</span></div>`:''}
+ return `${activeFacets()}${evidenceAlert(lastResults)}
  <div class="result-list">${rows.slice(0,state.limit).map(resultCard).join('')}</div>
  ${state.limit<rows.length?clickVal('more','查看更多报道','secondary more'):''}`;
 }
@@ -3463,6 +4059,7 @@ function results(){
  ${clickVal('filters',ico('options',16)+(state.topic||state.month?'已筛选':'筛选'),'secondary filter-toggle',`aria-controls="facet-panel" aria-expanded="${state.filtersOpen}"`)}
  ${commandPage('rank',ico('chart',17)+'比较排名','plain rank-mobile')}</div>
  <p class="alias-hint" ${isCampus(state.q)?'':'hidden'}>按英文全称 <span lang="en">Guangzhou International Campus</span> 匹配</p>
+ <div class="sr quote-announcement" role="status" aria-atomic="true"></div>
  <div class="result-feed">${resultList()}</div></div></div>
  </section>`;
 }
@@ -3497,7 +4094,7 @@ function submitQuestion(raw,source='button'){
  if(input){input.value=query;input.blur();input.scrollLeft=0;}
  const wasHome=state.view==='home';
  const fields=wasHome?{month:'',topic:'',weight:30}:{};
- const patch={q:query,limit:6,openRows:[],lastSearch:query,...fields};
+ const patch={q:query,limit:6,openRows:[],quoteChoices:{},activeResult:'',lastSearch:query,...fields};
  const count=resolveSearch({...state,...patch}).results.length;
  if(wasHome)state.queryDraft=query;
  const advance=()=>{
@@ -3533,12 +4130,16 @@ function refreshResults(newQuery=false){
  const filter=$('.filter-toggle');
  filter.innerHTML=ico('options',16)+(state.topic||state.month?'已筛选':'筛选');
  const panel=$('.search-pane');
- $('[data-field=topic]',panel).value=state.topic;
- $('[data-field=month]',panel).value=state.month;
+ for(const [key,choices] of Object.entries(facetChoices())){
+  const select=$(`[data-field=${key}]`,panel);
+  select.replaceChildren(...choices.map(([value,label])=>new Option(label,value)));
+  select.value=state[key];
+ }
  $$('.method',panel).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.method===state.method)));
  const reset=$('[data-action=reset-filters]',panel);
- reset.hidden=!(state.topic||state.month||state.weight!==30);
+ reset.hidden=!(state.topic||state.month||state.weight!==30||state.method!=='bm25');
  $('.parse-body').innerHTML=parserInfo();
+ $('.quote-announcement').textContent='';
  $('.alias-hint').hidden=!isCampus(state.q);
  feed.classList.add('reordered');
  feed.innerHTML=resultList();
@@ -3553,12 +4154,12 @@ function refreshResults(newQuery=false){
   glide($('.empty',feed),[{opacity:.35,translate:'0 6px'},{opacity:1,translate:'0 0'}],210);
  }
  if(document.activeElement===root||document.activeElement===reset&&reset.hidden){
-  const target=newQuery?anchor:$('[data-field=topic]',panel);
+  const target=newQuery||!panel.offsetWidth?anchor:$('[data-field=topic]',panel);
   if(target===anchor)target.tabIndex=-1;
   if(target.offsetWidth)target.focus({preventScroll:true});
  }
 }
-function toggleFilters(control){
+function toggleFilters(control,keyboard=false){
  const side=$('.search-pane'),list=$('.found');
  const before=list.getBoundingClientRect().top;
  state.filtersOpen=!side.classList.contains('exposed');
@@ -3566,9 +4167,10 @@ function toggleFilters(control){
  control.setAttribute('aria-expanded',String(state.filtersOpen));
  const diff=before-list.getBoundingClientRect().top;
  if(state.filtersOpen){
+  if(keyboard)$('[data-field=topic]',side).focus({preventScroll:true});
   glide(side,[{opacity:.1,clipPath:'inset(0% 0% 86% 0% round 16px)'},{opacity:1,clipPath:'inset(-4% -4% -5% -4% round 16px)'}],248);
   if(side.getBoundingClientRect().top<0)side.scrollIntoView({block:'nearest',behavior:reduced()?'instant':'smooth'});
- }
+ }else if(keyboard)control.focus();
  glide(list,[{translate:'0 '+diff+'px'},{translate:'0 0'}],265,{channel:'facet'});
 }
 function expandOriginal(button){
@@ -3590,7 +4192,8 @@ function showMore(){
  $('.result-list').insertAdjacentHTML('beforeend',rows.slice(from,state.limit).map((r,i)=>resultCard(r,from+i)).join(''));
  const added=$$('.result-list .result').slice(from);
  if($('.result-feed.reordered'))reflowItems(added,new Map(),el=>el.dataset.article);
- if(state.limit>=rows.length){$('.result-feed .more')?.remove();$('.headline',added[0])?.focus({preventScroll:true});}
+ if(state.limit>=rows.length)$('.result-feed .more')?.remove();
+ $('.headline',added[0])?.focus({preventScroll:true});
 }
 
 
@@ -4328,11 +4931,14 @@ function rankDetail(id=state.rankId,animate=true,fromRow=null){
   if(!animate)board.getAnimations({subtree:true}).forEach(a=>a.finish());
  }
  const row=both.find(r=>usable(r?.excerpt));
- const ref=JSON.stringify([state.rankQuery,id,row?.best,row?.excerpt?.start,row?.hit,row?.excerpt?.end]);
+ // Evidence belongs to the selected report, even below rank one.
+ const primary=ranked.find(result=>row&&result.results[0]===row);
+ const caution=row?.evidence_notice?evidenceAlert(row):primary?evidenceAlert(primary):'';
+ const ref=JSON.stringify([state.rankQuery,id,row?.best,row?.excerpt?.start,row?.hit,row?.excerpt?.end,caution]);
  if(detail.dataset.ref===ref)return;
  detail.dataset.ref=ref;
- detail.innerHTML=row?`<article class="result panel"><div class="result-head">${dateline(art)} ${saveBtn(row.excerpt)}</div>
- ${originalSlip(byPid(row.best).p,row.excerpt,row.hit,false)}
+ detail.innerHTML=row?`${caution}<article class="result panel"><div class="result-head">${dateline(art)} ${saveBtn(row.excerpt)}</div>
+ ${originalSlip(byPid(row.best).p,row.excerpt,row,false)}
  <div class="result-foot">${verifyBtn(row.excerpt)}${readBtn(row.excerpt)}</div></article>`:'';
  if(!animate)detail.getAnimations({subtree:true}).forEach(a=>a.finish());
 }
@@ -5146,10 +5752,11 @@ function makeLoupe(listen,schedule){
  const literal=proof?activeQuote()?.text||entry.p.text:entry.p.text;
  const heading=entry.a.title;
  // Prefer actual evidence for the active search, including its quantity.
- const exact=proof&&lastResults?.results.find(row=>row.best===entry.p.passage_id)?.hit;
+ const origin=proof&&lastResults?.results.find(row=>row.evidence.includes(entry.p.passage_id));
+ const exact=origin?.hit;
  const terms=new Set((exact||[]).map(x=>x.toLowerCase()));
  const relevant=proof&&literal.match(/\b[A-Za-z0-9]{2,9}\b/g)?.find(x=>terms.has(x.toLowerCase()));
- const quantity=proof&&/(?:多少|几名|how (?:many|much)|number of)/i.test(state.q)
+ const quantity=origin&&!origin.evidence_notice&&origin.excerpt?.text===literal&&/(?:多少|几名|how (?:many|much)|number of)/i.test(state.q)
   &&literal.match(/\b\d{1,3}(?:,\d{3})*\b(?= (?:[a-z]{2,16} )?(?:singers?|participants?|people|countries|students?|researchers?|athletes?|experts?|universities|members?)\b)/i)?.[0];
  const word=quantity||relevant||literal.match(/\bSCUT\b/i)?.[0]||literal.match(/\b(?:[A-Z][A-Za-z]{2,5}|\d{1,4})\b/)?.[0]||literal.match(/\b[a-zA-Z]{3,6}\b/)?.[0]||'';
  const face='Georgia,"Times New Roman",serif';
@@ -6738,18 +7345,21 @@ function openTab(page){
   navigate(page,{rankQuery:query||state.rankQuery||'国际合作',rankId:''});return;
  }
  if(page==='verify'&&state.view==='results'){
-  const row=lastResults.results.find(r=>usable(r.excerpt));
-  if(row)return openQuote(row.excerpt,'verify');
+  const rows=lastResults.results.slice(0,state.limit);
+  const row=rows.find(r=>r.article_id===state.activeResult&&usable(r.excerpt))||rows.find(r=>usable(r.excerpt));
+  if(row)return openQuote(resultChoice(row).q,'verify');
  }
  if(page==='atlas')return navigate(page,{starKey:'',starPage:0});
  navigate(page);
 }
-function runAction(el){
+function runAction(el,keyboard=false){
  const d=el.dataset,action=d.action;
  if(action==='tour-pause'){pauseTour();return;}
  if(action==='tour-exit'){stopTour();return;}
  if(touring||el.disabled||movePending)return;
  captureTrigger(el);
+ const card=el.closest('.result[data-article]');
+ if(card)state.activeResult=card.dataset.article;
  if(action==='close'){closeSheet();return;}
  if(el.closest('dialog'))modal.close();
  switch(action){
@@ -6770,9 +7380,16 @@ function runAction(el){
    if(state.view==='results')refreshResults();
    else $$('.method').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.method===state.method)));
    break;
-  case 'filters':toggleFilters(el);break;
-  case 'reset-filters':Object.assign(state,{topic:'',month:'',weight:30,method:'bm25'});refreshResults();break;
+  case 'filters':toggleFilters(el,keyboard);break;
+  case 'clear-facet':
+   if(d.facet==='topic'||d.facet==='month'){state[d.facet]='';refreshResults();}
+   break;
+  case 'reset-filters':
+   state.topic='';state.month='';
+   if(d.scope!=='facets'){state.weight=30;state.method='bm25';}
+   refreshResults();break;
   case 'expand':expandOriginal(el);break;
+  case 'step-quote':stepQuote(el,+d.step);break;
   case 'more':showMore();break;
   case 'bookmark':saveQuote(el);break;
   case 'copy':copyQuote(fromElement(el));break;
@@ -6823,7 +7440,7 @@ function runAction(el){
 }
 document.addEventListener('click',event=>{
  const target=event.target.closest('[data-action]');
- if(target){runAction(target);return;}
+ if(target){runAction(target,event.detail===0);return;}
  if(event.target===modal){
   const r=modal.getBoundingClientRect();
   if(event.clientY<r.top||event.clientY>r.bottom||event.clientX<r.left||event.clientX>r.right)modal.close();
@@ -6866,7 +7483,13 @@ document.addEventListener('keydown',event=>{
  if(event.key==='Escape'&&waiting&&!touring){
   event.preventDefault();cancelQuestion();$('#query-form input')?.focus({preventScroll:true});return;
  }
+ if(event.key==='Escape'&&!touring&&state.view==='results'&&state.filtersOpen&&$('.filter-toggle').offsetWidth&&event.target.closest('.search-pane,.filter-toggle')){
+  event.preventDefault();toggleFilters($('.filter-toggle'),true);return;
+ }
  if(touring||event.target.matches('textarea,input,select'))return;
+ if(event.target.matches('.quote-step')&&['ArrowLeft','ArrowRight'].includes(event.key)){
+  event.preventDefault();stepQuote(event.target,event.key==='ArrowLeft'?-1:1);return;
+ }
  if(event.key==='Escape'){
   if(state.view==='atlas'&&state.starKey)resetStars();
   else if(state.view!=='home')back();
