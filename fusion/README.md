@@ -6,6 +6,8 @@
 
 ## 使用
 
+搜「开学典礼或毕业典礼」可查两场活动。点原句上方的左右按钮换句，收藏和核对会跟着选中的原句走。遇到师生合计、线上线下合计或直播次数时，注意区分所问人数和报道提供的数字。[2.6.4 更新说明](../docs/V264.md)
+
 1. [点此查看合唱团的两篇报道](https://luo080104.github.io/python-/fusion/#results)。找到 **43 young singers**，展开原段并进入原文核对。
 2. 在 [按主题找](https://luo080104.github.io/python-/fusion/#atlas) 中选择一颗星。连线会指向相应的报道卡片。
 3. 在阅览室点「校区报道」，或查「GZIC」。这两处都应匹配到含英文全称 Guangzhou International Campus 的 9 篇报道。
@@ -27,6 +29,7 @@ python fusion/tools/offline.py
 
 | 路径 | 作用 |
 | --- | --- |
+| [src/core/query.mjs](src/core/query.mjs) | 解析双语问法、同义词和活动届次，合并不同查询组，按人群和单位核对数量。 |
 | [src/core/search.mjs](src/core/search.mjs) | 对标题和正文检索。BM25 与 TF-IDF 参与排序，短语、词表与问句规则辅助查找原句。 |
 | [src/verify.js](src/verify.js) · [src/core/integrity.js](src/core/integrity.js) | 从保存的网页片段核对收录段落和记录字段。 |
 | [src/reading.js](src/reading.js) · [src/shore.js](src/shore.js) | 双篇对读、校园取景和实时水面倒影。 |

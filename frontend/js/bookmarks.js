@@ -11,6 +11,31 @@ const storageKey = () => prefix + corpusVersion();
 const recent = 'scut-last-shelf/' + (DEMO ? 'demo' : 'news');
 const keyOf = (id, excerpt) => JSON.stringify([id, excerpt?.start ?? 0]);
 
+// Keep a tab-local copy if the browser blocks storage or reaches its quota.
+// Do not overwrite a persistent shelf with a partially recovered one.
+const memory = new Map();
+let transient = false;
+export const temporaryShelf = () => transient;
+function readSetting(key) {
+  if (!transient) {
+    try {
+      const value = localStorage.getItem(key);
+      if (value !== null) memory.set(key, value);
+      else memory.delete(key);
+      return value;
+    }
+    catch { transient = true; }
+  }
+  return memory.get(key) ?? null;
+}
+function writeSetting(key, value) {
+  if (!transient) {
+    try { localStorage.setItem(key, value); return; }
+    catch { transient = true; }
+  }
+  memory.set(key, value);
+}
+
 function resolve(item, allowLegacy) {
   const id = typeof item === 'string' ? item : item?.passage_id;
   const found = id && findPassage(id);
@@ -32,20 +57,20 @@ function readBookmarks() {
   const entries = new Map();
   try {
     const current = storageKey();
-    const own = localStorage.getItem(current);
-    const previous = localStorage.getItem(recent);
+    const own = readSetting(current);
+    const previous = readSetting(recent);
     const fallback = previous?.startsWith(prefix) ? previous : prefix+'scut-2026-12-10-v2';
     const carry = own === null && !DEMO && /^(local|live)-/.test(corpusVersion());
-    const raw = own ?? (carry ? localStorage.getItem(fallback) : null);
+    const raw = own ?? (carry ? readSetting(fallback) : null);
     const data = JSON.parse(raw || '[]');
     for (const item of Array.isArray(data) ? data : []) {
       const quote = resolve(item, !carry);
       if (quote) entries.set(keyOf(quote.passage_id, quote), quote);
     }
     if ((carry && entries.size) || (own && data.some?.(item=>typeof item==='string'))) {
-      localStorage.setItem(current, JSON.stringify([...entries.values()]));
+      writeSetting(current, JSON.stringify([...entries.values()]));
     }
-    if (previous !== current) localStorage.setItem(recent,current);
+    if (previous !== current) writeSetting(recent,current);
   } catch { /* The reader remains usable without device storage. */ }
   return entries;
 }
@@ -63,7 +88,7 @@ export function toggleSaved(id, excerpt = null) {
     if (!quote) throw new Error('原句已变化，请重新选择');
     ids.set(key,quote);
   } else ids.delete(key);
-  localStorage.setItem(storageKey(), JSON.stringify([...ids.values()]));
+  writeSetting(storageKey(), JSON.stringify([...ids.values()]));
   window.dispatchEvent(new Event('scut-bookmarks'));
   return next;
 }
@@ -133,6 +158,7 @@ export function renderShelf(root, open) {
       }
     });
   }
+  if (status && transient) status.textContent = '浏览器无法长期保存，关闭或刷新前请导出收藏。';
   root.hidden = !items.length;
   root.querySelector('#savedCount').textContent = items.length + ' 条';
   root.querySelector('ol').replaceChildren(...items);
@@ -175,9 +201,9 @@ export function bindTransfer(root) {
           if(!all.has(key)&&resolve(item,false)){all.set(key,item);count++;}
         }
         try{
-          localStorage.setItem(storageKey(),JSON.stringify([...all.values()]));
+          writeSetting(storageKey(),JSON.stringify([...all.values()]));
           window.dispatchEvent(new Event('scut-bookmarks'));
-          status.textContent='已加入 '+count+' 条，原有收藏已保留。';
+          status.textContent='已加入 '+count+' 条。'+(transient?'仅本页有效，关闭或刷新前请导出收藏。':'原有收藏已保留。');
         }catch{status.textContent='浏览器未能保存，请检查可用空间。';}
         reset();
       };

@@ -24,8 +24,12 @@ const EXAMPLES = ['巴里孔子学院', 'international cooperation', 'latest res
 
 // ── 减少动效开关：页面开关与系统设置任一开启即生效 ──
 const mt = $('motionToggle');
-mt.checked = localStorage.getItem('scut-motion') === 'reduce';
-const applyMotion = () => { document.documentElement.dataset.motion = mt.checked ? 'reduce' : ''; localStorage.setItem('scut-motion', mt.checked ? 'reduce' : ''); };
+try { mt.checked = localStorage.getItem('scut-motion') === 'reduce'; } catch {}
+const applyMotion = () => {
+  const mode = mt.checked ? 'reduce' : '';
+  document.documentElement.dataset.motion = mode;
+  try { localStorage.setItem('scut-motion',mode); } catch {}
+};
 mt.addEventListener('change', applyMotion);
 mt.addEventListener('change', stopCollectionMotion);
 matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',stopCollectionMotion);
@@ -129,8 +133,17 @@ const lab = new Lab($('lab'), ctx);
 const dataCenter = new DataCenter($('dataGrid'), ctx);
 
 // ── 启动（参考 ⑦）：同一场景先出背景，细线沿搜索框描边表示真实进度，就绪后节点亮起、内容在原位出现 ──
+window.addEventListener('scut-source', e => {
+  if ($('room').open) $('room').close();
+  if (drawer.isOpen()) closeDrawer();
+  show('data');
+  dataCenter.openSource?.(e.detail?.id,e.detail?.pid);
+});
+
 async function boot() {
-  const warm = sessionStorage.getItem('scut-warm') && new URLSearchParams(location.search).get('slow') !== '1';
+  let warm = false;
+  try { warm = sessionStorage.getItem('scut-warm') && new URLSearchParams(location.search).get('slow') !== '1'; }
+  catch { /* Private browsing may disable storage. */ }
   const body = document.body;
   const line = $('bootline');
   const rect = $('traceRect');
@@ -182,10 +195,12 @@ async function boot() {
     const labels = tab.querySelectorAll('.glass-label,.glass-refraction');
     if (labels.length) labels.forEach(el => el.textContent = '新闻来源');
     else tab.textContent = '新闻来源';
+    document.querySelector('.import-title h2').textContent = '来源与核对';
+    document.querySelector('.import-title p').textContent = '检查已收录的新闻，或逐篇核对原网页与正文。检查范围不含官网实时可用性。';
   }
   const last = corpus.articles.map(a => a.publication_date).filter(Boolean).sort().at(-1) || '未知';
   line.replaceChildren(h('b', {}, '可搜索'), ` · ${corpus.articles.length} 篇 · 最新报道 ${last}${api.DEMO ? '（演示数据）' : ''}`);
-  sessionStorage.setItem('scut-warm', corpus.corpus_version);
+  try { sessionStorage.setItem('scut-warm', corpus.corpus_version); } catch {}
   body.classList.remove('booting');
   const q = $('q');
   if (corpus.semantic_ready && api.supportsHybrid) {
@@ -215,10 +230,10 @@ function updateBadge() {
   const latest = dates.at(-1) || '未知';
   deskDial.setCorpus(arts.length);
   const b = $('corpusBadge');
-  b.textContent = `${api.DEMO ? '演示数据 · ' : api.readOnly() ? '在线版 · ' : ''}${arts.length} 篇 · 截至 ${latest}`;
+  b.textContent = `${api.DEMO ? '演示数据 · ' : location.protocol === 'file:' ? '离线版 · ' : ''}${arts.length} 篇 · 截至 ${latest}`;
   b.classList.toggle('demo', api.DEMO);
   b.title = api.DEMO ? '虚构英文文本，非华南理工大学真实新闻。接入真实语料见 README。' : `真实华工英文新闻冻结语料（${api.corpusVersion()}）`;
-  $('footNote').textContent = api.DEMO ? '演示数据：虚构英文文本，非华工真实新闻，无官网链接。' : `真实语料 · ${api.corpusVersion()} · 截至 ${latest}`;
+  $('footNote').textContent = api.DEMO ? '演示数据：虚构英文文本，非华工真实新闻，无官网链接。' : `SCUT Insight 2.6.4 · ${arts.length} 篇 · 截至 ${latest}`;
   $('rangeLabel').textContent = dates.length ? dates[0].slice(0,7).replace('-','.') + ' — ' + latest.slice(0,7).replace('-','.') : '';
   showIssue(arts);
   if (dataCenter.flow) showCatalog(arts);
@@ -300,32 +315,40 @@ function renderResults() {
   $('resTitle').textContent = res.status === 'blank' ? (res.query.trim() ? '没有识别出可检索的词' : '请输入问题') : `“${parsed.phrase || res.query}” · ${res.results.length} 篇`;
 
   // 查询解释：用户能看到系统实际用了哪些词、是否扩展、是否按新近程度调整
-  const ex = [];
-  if (res.status === 'no_reliable_evidence') ex.push('找到相关报道，但没有足够可靠的支持原句，请打开原文核对。');
-  if (parsed.phrase) ex.push('精确检索 · 仅匹配标题或同一句中的连续短语，忽略大小写和空白差异。');
+  const ex = [], visible = [];
+  if (res.status === 'no_reliable_evidence' && !res.evidence_notice) visible.push('找到相关报道，但没有足够可靠的支持原句，请打开原文核对。');
+  if (parsed.alternatives) visible.push('匹配任意一组即可，按各组最高分归一化后合并去重。');
+  if (parsed.required?.length) ex.push('报道须同时匹配 ', h('code',{},parsed.required.join(' · ')), '。');
+  if (parsed.phrase) visible.push('精确检索 · 仅匹配标题或同一句中的连续短语，忽略大小写和空白差异。');
   if (parsed.own.length && !parsed.phrase) ex.push('检索词 ', h('code', {}, parsed.own.join(' ')), '。');
   if (parsed.added.length) ex.push('扩展词 ', h('code', {}, parsed.added.join(' ')), '。');
-  if (res.intent) ex.push(h('strong',{class:'intent-label'},'优先查找'+res.intent+'的原句。'));
-  if (res.fallback==='unavailable') ex.push('语义索引暂不可用，已使用关键词搜索。');
+  if (res.intent && !res.evidence_notice) visible.push(h('strong',{class:'intent-label'},'优先查找'+res.intent+'的原句。'));
+  if (res.fallback==='unavailable') visible.push('语义索引暂不可用，已使用关键词搜索。');
   if (res.method==='hybrid') {
     ex.push('本机 E5 语义候选与关键词排名合并。相似原句仅供核查。');
   } else if (parsed.research_overview) {
-    ex.push('优先展示近期论文与研究发现，按报道发布日期计算，最新报道 ' + res.cutoff + '。');
+    visible.push('优先展示近期论文与研究发现，按报道发布日期计算，最新报道 ' + res.cutoff + '。');
   } else {
-    if (parsed.recency) ex.push('排序参考报道发布日期，最新报道 ' + res.cutoff + '。');
-    if (res.results.length) ex.push('按相关度排序，正文按 BM25 计分，标题权重 ' + state.w.toFixed(2) + '。');
+    if (parsed.recency) visible.push('排序参考报道发布日期，最新报道 ' + res.cutoff + '。');
+    if (res.results.length) ex.push('按相关度排序，正文按 ' + (res.method==='tfidf'?'TF-IDF':'BM25') + ' 计分，标题权重 ' + state.w.toFixed(2) + '。');
   }
   if (res.evidence_notice) {
-    const reason = res.evidence_notice === 'missing_day'
+    const reason = res.evidence_message || (res.evidence_notice === 'missing_year'
+      ? '首篇报道不能确认 ' + res.cutoff.slice(0,4) + ' 年度的获奖数量。'
+      : res.evidence_notice === 'missing_day'
       ? '报道中的发布时间和出访区间无法确定揭牌的具体日期。'
       : res.evidence_notice === 'missing_action'
-      ? '当前范围内未找到能直接核实这项进展的原句。'
+      ? '当前范围内未找到能核实这项信息的原句。'
       : res.evidence_notice === 'numbers_only'
       ? '只识别到数字，试试补充英文主题词。'
-      : '前四篇的重点段落缺少所问的具体信息。';
-    ex.unshift(h('strong', {class:'evidence-warning'}, '证据不足 · ' + reason + '下列报道仅供查阅。'));
+      : '前四篇的重点段落缺少所问的具体信息。');
+    const branch = res.results[0]?.matched_query;
+    const scope = branch ? '「'+branch+'」' : '';
+    visible.unshift(h('strong', {class:'evidence-warning'}, scope + '证据不足 · ' + reason));
   }
-  $('resExplain').replaceChildren(...ex);
+  if (ex.length) visible.push(h('details',{class:'query-details'},
+    h('summary',{},'查看匹配词与排序依据'),h('div',{},ex)));
+  $('resExplain').replaceChildren(...visible);
 
   // Use article publication dates, independent of event dates in the text.
   const f = $('filters');
@@ -379,13 +402,15 @@ function renderResults() {
       h('span', { class: 'rk' }, String(r.rank).padStart(2, '0')),
       h('span', { class: 'm', style: `--c:${TOPIC_COLOR[a.topic]}` }, h('span', { class: 'tp' }, a.topic), ` · ${fmtDate(a.publication_date)}${r.similarity!=null&&!r.hit.length ? ' · 语义相近' : r.evidence.length ? ` · 命中 ${r.evidence.length} 段` : ' · 仅标题命中'}`),
       h('span', { class: 'tt' }, highlight(a.title, r.hit)),
-      a.brief && !repeated && h('span', { class: 'br', lang:'en' }, a.brief),
+      r.matched_query && h('span', {class:'br'},'匹配 · '+r.matched_query),
+      r.rank>1 && r.evidence_notice && h('span', {class:'br evidence-warning'},r.evidence_message||'相关报道，未找到能核实所问信息的原句。'),
+      a.brief && !r.evidence_notice && !repeated && h('span', { class: 'br', lang:'en' }, a.brief),
       quote && h('span', { class: 'sn', lang:'en' }, highlight(quote, r.hit))),
       a.source_url
         ? h('a', {class:'result-source', href:a.source_url, target:'_blank', rel:'noopener',
           'aria-description':`打开《${a.title}》`},
           h('span', {}, '官网原文 ↗'), h('span', {class:'result-url'}, a.source_url))
-        : h('span', {class:'result-source'}, '演示数据 · 无官网链接'));
+        : h('span', {class:'result-source'}, api.DEMO ? '演示数据 · 无官网链接' : '未记录官网链接'));
   }));
     select(rows[0].article_id, false);
   });
@@ -423,7 +448,7 @@ async function runAsk(btn, opts = {}) {
         ? '以下为固定接口验收响应（未调用外部大模型 API），点击每个编号可打开对应报道并定位支持原句。'
         : '以下结论均来自已收录新闻，点击每个编号可打开对应报道并定位支持原句。',
       insufficient_evidence: '已收录新闻中没有足够证据回答这个问题。',
-      missing_api_key: '未配置生成服务。以下是相关原文摘录，点击核对上下文。',
+      missing_api_key: '以下摘录来自报道原文，点击核对上下文。',
     };
     const msg = msgMap[r.status] || '已返回证据核对结果。';
     const terms = state.res?.parsed?.terms || [];
@@ -498,7 +523,7 @@ async function runAsk(btn, opts = {}) {
       runAsk(e.currentTarget, { stub_cited: false });
     };
 
-    const extraBar = (!api.DEMO && r.status === 'missing_api_key' && (r.evidence || []).length > 0)
+    const extraBar = (api.MOCK_ASK && !api.DEMO && r.status === 'missing_api_key' && (r.evidence || []).length > 0)
       ? h('div', { class: 'ask-actions' },
         h('button', {
           type: 'button',
@@ -519,7 +544,8 @@ async function runAsk(btn, opts = {}) {
   } catch (err) {
     if (request !== askSequence) return;
     if (btn) btn.disabled = false;
-    $('askBox').replaceChildren(h('div', { class: 'box' }, h('p', { class: 'st' }, `归纳回答请求失败：${err.message}`)));
+    $('askBox').replaceChildren(h('div', { class: 'box', role:'alert' },
+      '原句汇总未完成。 ',h('button',{type:'button',class:'secondary',onclick:e=>runAsk(e.currentTarget)},'重试')));
   }
 }
 
@@ -547,7 +573,7 @@ $('qform').addEventListener('submit', e => {
 function show(v) {
   const changed = state.view !== v;
   if (changed) {
-    if (state.view === 'data') dataCenter.stopPreview?.();
+    if (state.view === 'data' && dataCenter.flow) dataCenter.paintFlow(dataCenter.flowTarget,true);
     atlas.reset();
     drawerReturn = null;
   }
@@ -605,7 +631,8 @@ boot().catch(err => {
   document.body.classList.remove('booting','reading-index');
   document.querySelector('.load-count')?.remove();
   deskDial.loadError();
-  $('bootline').textContent = `语料载入失败：${err.message}。请确认用 HTTP 服务打开本页（见 README）。`;
+  $('bootline').replaceChildren('新闻库加载失败，请检查连接。 ',
+    h('button',{type:'button',class:'chip',onclick:()=>location.reload()},'重新加载'));
   if (state.view === 'atlas') $('atlasHint').textContent = $('bootline').textContent;
   console.error(err);
 });

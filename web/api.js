@@ -52,7 +52,7 @@ export async function loadCorpus(progress){
 export async function search(req){ return run(req); }
 export async function ask(req){
   const r=run(req);
-  const evidence=r.evidence_notice?[]:r.results.slice(0,5).filter(x=>x.best)
+  const evidence=r.evidence_notice?[]:r.results.slice(0,5).filter(x=>x.best&&!x.evidence_notice)
     .map(x=>({article_id:x.article_id,passage_id:x.best,excerpt:x.excerpt}));
   return {status:evidence.length?'missing_api_key':'insufficient_evidence',claims:[],evidence,cutoff:r.cutoff};
 }

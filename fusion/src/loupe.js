@@ -13,10 +13,11 @@ function makeLoupe(listen,schedule){
  const literal=proof?activeQuote()?.text||entry.p.text:entry.p.text;
  const heading=entry.a.title;
  // Prefer actual evidence for the active search, including its quantity.
- const exact=proof&&lastResults?.results.find(row=>row.best===entry.p.passage_id)?.hit;
+ const origin=proof&&lastResults?.results.find(row=>row.evidence.includes(entry.p.passage_id));
+ const exact=origin?.hit;
  const terms=new Set((exact||[]).map(x=>x.toLowerCase()));
  const relevant=proof&&literal.match(/\b[A-Za-z0-9]{2,9}\b/g)?.find(x=>terms.has(x.toLowerCase()));
- const quantity=proof&&/(?:多少|几名|how (?:many|much)|number of)/i.test(state.q)
+ const quantity=origin&&!origin.evidence_notice&&origin.excerpt?.text===literal&&/(?:多少|几名|how (?:many|much)|number of)/i.test(state.q)
   &&literal.match(/\b\d{1,3}(?:,\d{3})*\b(?= (?:[a-z]{2,16} )?(?:singers?|participants?|people|countries|students?|researchers?|athletes?|experts?|universities|members?)\b)/i)?.[0];
  const word=quantity||relevant||literal.match(/\bSCUT\b/i)?.[0]||literal.match(/\b(?:[A-Z][A-Za-z]{2,5}|\d{1,4})\b/)?.[0]||literal.match(/\b[a-zA-Z]{3,6}\b/)?.[0]||'';
  const face='Georgia,"Times New Roman",serif';

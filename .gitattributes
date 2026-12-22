@@ -10,3 +10,7 @@ runs/dev/score/* linguist-generated
 docs/assets/*.svg linguist-generated
 
 *.cmd text eol=crlf
+
+# Snapshot digests use the original LF bytes even on Windows.
+snapshots/117/*.json text eol=lf
+src/scut_insight/campus_rules.json text eol=lf

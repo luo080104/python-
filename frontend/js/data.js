@@ -2,9 +2,11 @@
 // 演示模式保留 5 文件示例回放；真实后端模式支持多选本地 HTML 文件、SSE 实时阶段灯位、
 // 单文件失败原因查看、重试与入库后立即可检索。
 
-import { h, pulse, motionOK } from './util.js';
+import { h, svg, pulse, motionOK } from './util.js';
 import * as api from './api.js';
-import { drawPlate, LIGHT_SECONDS } from './tray-light.js';
+import { sourceCheck } from './source-check.js';
+import { inspectCorpus } from './integrity.js';
+import { drawPlate } from './tray-light.js';
 
 const STAGES = [['received', '已接收'], ['parsed', '已解析'], ['cleaned', '已清洗'], ['indexed', '已索引']];
 
@@ -25,7 +27,7 @@ export class DataCenter {
 
   /** 绘制新闻来源与收录范围（含原始 HTML 清洗对照）与批量导入托盘。 */
   render() {
-    this.stopPreview?.();
+    this.stopFlow();
     this.root.replaceChildren(this.tray());
     this.updateCoverage();
   }
@@ -35,7 +37,9 @@ export class DataCenter {
     this.rawBox?.remove();
     this.root.append(this.coverage());
     if (!api.DEMO && api.articles().length) {
-      this.rawBox = this.rawPreviewSection(api.articles());
+      const {box, open} = sourceCheck(api.articles(),this.ctx.openArticle);
+      this.rawBox = box;
+      this.openSource = open;
       this.root.append(this.rawBox);
     }
   }
@@ -57,12 +61,12 @@ export class DataCenter {
 
     const audit=api.coverage?.();
     if(audit?.listed){
-      kv.push(['上次检查目录',audit.listed+' 条'],
-        ['缺页',audit.missing_pages?.length?'第 '+audit.missing_pages.join('、')+' 页':'未发现'],
-        ['本轮排除','重复 '+Object.keys(audit.duplicates||{}).length+' 条，未收录 '+(audit.rejected||[]).length+' 条']);
+      kv.push(['目录记录',audit.listed+' 条'],
+        ['目录缺页',audit.missing_pages?.length?'第 '+audit.missing_pages.join('、')+' 页':'未发现'],
+        ['收录时排除','重复 '+Object.keys(audit.duplicates||{}).length+' 条，未收录 '+(audit.rejected||[]).length+' 条']);
     }
     const adjusted = arts.filter(a=>a.source_topic && a.source_topic!==a.topic);
-    this.cov = h('section', { class: 'panel' },
+    this.cov = h('section', { class: 'panel source-coverage' },
       h('h3', {}, '新闻来源与收录范围'),
       h('dl', { class: 'kv' }, kv.flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, v)])),
       adjusted.length > 0 && h('details',{class:'topic-audit'},
@@ -73,190 +77,128 @@ export class DataCenter {
     return this.cov;
   }
 
-  /** 课程演示：原始 HTML 快照与清洗后段落对照。 */
-  rawPreviewSection(arts) {
-    const sel = h('select', { class: 'raw-select', 'aria-label': '选择文章查看原始 HTML 对照' },
-      arts.map(a => h('option', { value: a.article_id }, `${a.publication_date || '无日期'} · ${a.title}`)));
-    const body = h('div', { class: 'raw-diff-out' }, '点击“加载对照”查看该报道的原始 HTML 片段与清洗后的英文段落。');
-    const loadBtn = h('button', {
-      type: 'button',
-      class: 'secondary',
-      onclick: async () => {
-        sel.disabled = loadBtn.disabled = true;
-        body.textContent = '读取原始快照…';
-        try {
-          const d = await api.fetchRawArticle(sel.value);
-          const comparison = d.cleaner_comparison;
-          const source = d.date_source === 'list_meta' ? '列表发布日期' : '发布日期';
-          body.replaceChildren(
-            h('h4', {lang:'en'}, d.title),
-            h('p', { class: 'note' }, `${source} ${d.publication_date || '缺失'} · HTML 共 ${d.raw_html_length} 字符 · 点击段落编号核对原句`),
-            comparison && h('p', {class:'cleaning-result'},
-              `BeautifulSoup 提取 ${comparison.bs4.paragraphs} 段，${comparison.bs4.footer_leak_lines} 段命中页脚规则。 `,
-              `Trafilatura 提取 ${comparison.trafilatura.lines} 行，${comparison.trafilatura.footer_leak_lines} 行命中页脚规则。`),
-            h('div', { class: 'raw-cols' },
-              h('div', {}, h('strong', {}, `HTML · 从偏移 ${d.raw_html_start || 0} 开始`), h('pre', { class: 'raw-pre' }, d.raw_html_excerpt || '（该文章未保存原始快照）')),
-              h('div', {}, h('strong', {}, `清洗后 · ${d.parser_version}`), h('ol', { class: 'raw-paras' }, d.passages.map(p =>
-                h('li', {}, h('button', {type:'button', class:'raw-pid',
-                  onclick:() => this.ctx.openArticle(d.article_id,{note:'browse',focus:p.passage_id})},p.passage_id + ' ↗'), h('p',{lang:'en'},p.text)))))));
-          if (body.closest('details')?.open && this.root.offsetWidth) {
-            sel.closest('details').scrollIntoView({block:'start',behavior:motionOK() ? 'smooth' : 'instant'});
-          }
-        } catch (err) {
-          body.textContent = `读取失败：${err.message}`;
-        } finally {
-          sel.disabled = loadBtn.disabled = false;
-        }
-      },
-    }, '加载对照');
-    sel.addEventListener('change', () => loadBtn.click());
-    return h('details', { class: 'raw-details panel' },
-      h('summary', {}, '核对原始 HTML 与清洗结果'),
-      h('div', { class: 'raw-controls' }, sel, loadBtn),
-      body);
-  }
-
-  // A real event unlocks one stretch of the filmed squeeze. Never let a
-  // partial batch advance into the final DONE frames.
-  paintFlow(fraction) {
-    cancelAnimationFrame(this.flowRequest);
-    const video = this.flow;
+  // Both materials follow an actual result. Partial batches never reach the DONE frame.
+  paintFlow(fraction, immediate = false) {
+    this.stopFlow();
     this.flowTarget = Math.max(0, Math.min(1, fraction));
+    immediate ||= !motionOK() || !this.root.offsetWidth;
+    if (!this.plate.hidden) {
+      const start = this.plateTime || 0;
+      const end = fraction === 1 ? 7.55 : this.flowTarget * 6.65;
+      const draw = t => {
+        this.plateTime = t;
+        drawPlate(this.plate,t,api.readOnly()?'CHECK':'UPLOAD');
+      };
+      if (immediate || start >= end) return draw(end);
+      const since = performance.now();
+      const step = now => {
+        const u = Math.min(1,Math.max(0,now-since)/(185*(end-start)));
+        draw(start + (end-start)*u);
+        if (!motionOK()) draw(end);
+        else if (u < 1) this.flowRequest = requestAnimationFrame(step);
+      };
+      this.flowRequest = requestAnimationFrame(step);
+      return;
+    }
+    const video = this.flow;
     if (!Number.isFinite(video.duration)) return;
-    const stop = this.flowTarget === 1 ? video.duration : video.duration * .87 * this.flowTarget;
-    video.playbackRate = 3.5;
+    const stop = video.duration * (fraction === 1 ? 1 : .87 * this.flowTarget);
     const still = () => {
       video.pause();
       video.currentTime = stop;
+      this.syncLabel(stop);
     };
-    if (!motionOK() || stop <= video.currentTime) { still(); return; }
+    if (immediate || stop <= video.currentTime) return still();
+    const generation = this.generation;
     const observe = () => {
+      this.syncLabel(video.currentTime);
       if (!motionOK() || video.currentTime >= stop || video.ended) still();
       else this.flowRequest = requestAnimationFrame(observe);
     };
+    video.playbackRate = 3.5;
     video.play().catch(() => {
-      // An interrupted play from an older batch must not seek a newer one.
-      if (this.flow === video && this.flowTarget === fraction && video.paused) still();
+      if (this.generation === generation) {
+        cancelAnimationFrame(this.flowRequest);
+        still();
+      }
     });
     this.flowRequest = requestAnimationFrame(observe);
   }
 
-  flowPreview() {
-    const preview = h('video', {class:'gel-preview', muted:true, playsinline:true,
-      preload:'none', hidden:true, src:'assets/import-flow.mp4', 'aria-hidden':'true'});
-    const plate = h('canvas', {class:'light-plate', hidden:true, 'aria-hidden':'true'});
-    const caption = h('span', {class:'preview-note',hidden:true}, '动效试看 · 未导入文件');
-    const speed = h('button', {type:'button',class:'flow-speed',hidden:true,
-      'aria-label':'慢放导入动效','aria-pressed':'false'}, '慢放');
-    const lights = h('button', {type:'button', class:'flow-lights',
-      'aria-pressed':'false'}, '试看灯板');
-    const gel = h('button', {type:'button', class:'flow-preview-toggle',
-      'aria-pressed':'false'}, '试看史莱姆');
-    const toggle = h('button', {type:'button',class:'flow-pause'}, '暂停');
-    const seek = h('input', {type:'range', min:0, step:.01, value:0,
-      'aria-label':'动效试看进度'});
-    const clock = h('span', {'aria-hidden':'true'});
-    const controls = h('div',{class:'flow-scrub',hidden:true},toggle,seek,clock);
-    const filmRate = 1.56;
-    let frame = 0, slow = false, generation = 0, playing = false;
-    let elapsed = 0, last = 0;
-    const stop = () => {
-      ++generation;
-      playing = false;
-      cancelAnimationFrame(frame);
-      preview.pause();
-      preview.hidden = plate.hidden = caption.hidden = speed.hidden = controls.hidden = true;
-      this.flow.hidden = false;
-      lights.textContent = '试看灯板';
-      gel.textContent = '试看史莱姆';
-      lights.setAttribute('aria-pressed','false');
-      gel.setAttribute('aria-pressed','false');
+  stopFlow() {
+    this.generation = (this.generation || 0) + 1;
+    cancelAnimationFrame(this.flowRequest);
+    this.flow?.pause();
+  }
+
+  meter() {
+    this.plate = h('canvas', {class:'light-plate','aria-hidden':'true'});
+    const film = h('div',{class:'gel-material'},this.flow);
+    this.syncLabel = () => {};
+    if (api.readOnly()) {
+      // The original film says UPLOAD. Match its 5:4 framing until the gel
+      // reaches the engraved label, then leave the original DONE frames intact.
+      const overlay = svg('svg',{viewBox:'0 0 360 288','aria-hidden':'true'});
+      const group = svg('g',{transform:'translate(218 186) rotate(-31)'});
+      const label = svg('text',{x:0,y:2.5,'text-anchor':'middle',fill:'#58665c',
+        'font-family':'sans-serif','font-weight':700,'font-size':8});
+      label.textContent = 'CHECK';
+      group.append(svg('rect',{x:-21,y:-6,width:42,height:12,rx:5,fill:'#eff1e6'}),label);
+      overlay.append(group);
+      film.append(overlay);
+      this.syncLabel = seconds => { overlay.style.visibility = seconds < 12.12 ? 'visible' : 'hidden'; };
+    }
+    const choose = usePlate => {
+      this.plate.hidden = !usePlate;
+      film.hidden = this.flow.hidden = usePlate;
+      if (!usePlate && this.flow.preload === 'none') this.flow.preload = 'auto';
+      lights.setAttribute('aria-pressed',String(usePlate));
+      gel.setAttribute('aria-pressed',String(!usePlate));
+      this.paintFlow(this.flowTarget,true);
     };
-    this.stopPreview = stop;
-    const paint = () => {
-      if (!plate.hidden) drawPlate(plate,elapsed);
-      seek.value = elapsed;
-      const reading = elapsed.toFixed(2) + ' 秒';
-      clock.textContent = reading;
-      seek.setAttribute('aria-valuetext',reading);
-    };
-    const tick = now => {
-      if (!playing) return;
-      if (!plate.hidden) elapsed += Math.max(0,now-last) / (slow ? 2000 : 1000);
-      else elapsed = preview.currentTime / filmRate;
-      last = now;
-      if (!controls.isConnected || (!plate.hidden && elapsed >= LIGHT_SECONDS)) {
-        stop();
-        return;
-      }
-      paint();
-      frame = requestAnimationFrame(tick);
-    };
-    const pause = () => {
-      ++generation;
-      playing = false;
-      cancelAnimationFrame(frame);
-      preview.pause();
-      toggle.textContent = '继续';
-    };
-    const resume = () => {
-      const batch = ++generation;
-      playing = true;
-      toggle.textContent = '暂停';
-      if (!preview.hidden) {
-        preview.playbackRate = slow ? filmRate/2 : filmRate;
-        preview.play().catch(() => {
-          if (batch === generation) { stop(); gel.textContent = '重试史莱姆'; }
-        });
-      }
-      last = performance.now();
-      tick(last);
-    };
-    const start = button => {
-      const running = button.getAttribute('aria-pressed') === 'true';
-      stop();
-      if (running) return;
-      button.setAttribute('aria-pressed','true');
-      button.textContent = '结束试看';
-      this.flow.hidden = true;
-      caption.hidden = speed.hidden = controls.hidden = false;
-      elapsed = 0;
-      plate.hidden = button !== lights;
-      preview.hidden = button !== gel;
-      seek.max = LIGHT_SECONDS;
-      seek.disabled = !preview.hidden && !Number.isFinite(preview.duration);
-      if (!preview.hidden) {
-        preview.currentTime = 0;
-        if (!seek.disabled) seek.max = preview.duration / filmRate;
-      }
-      resume();
-    };
-    preview.addEventListener('loadedmetadata', () => {
-      if (preview.hidden) return;
-      seek.max = preview.duration / filmRate;
-      seek.disabled = false;
+    const lights = h('button',{type:'button',onclick:()=>choose(true)},'灯板');
+    const gel = h('button',{type:'button',onclick:()=>choose(false)},'史莱姆');
+    this.flow.addEventListener('error',()=>{ gel.disabled = true; choose(true); });
+    choose(api.readOnly());
+    this.observer?.disconnect();
+    this.observer = new ResizeObserver(()=>{
+      if (!this.plate.hidden) drawPlate(this.plate,this.plateTime,api.readOnly()?'CHECK':'UPLOAD');
     });
-    seek.addEventListener('input', () => {
-      pause();
-      elapsed = seek.valueAsNumber;
-      if (!preview.hidden) preview.currentTime = elapsed * filmRate;
-      paint();
-    });
-    toggle.addEventListener('click', () => playing ? pause() : resume());
-    speed.addEventListener('click', () => {
-      slow = !slow;
-      speed.setAttribute('aria-pressed',String(slow));
-      speed.textContent = slow ? '常速' : '慢放';
-      speed.setAttribute('aria-label',slow ? '恢复导入动效常速' : '慢放导入动效');
-      preview.playbackRate = slow ? filmRate/2 : filmRate;
-    });
-    preview.addEventListener('ended',() => {
-      if (playing && !preview.hidden && preview.ended) stop();
-    });
-    lights.addEventListener('click', () => start(lights));
-    gel.addEventListener('click', () => start(gel));
-    return h('div', {class:'flow-figure'}, this.flow, preview, plate, caption,
-      h('div',{class:'flow-tools'}, speed,lights,gel),controls);
+    this.observer.observe(this.plate);
+    return h('div',{class:'flow-figure'},film,this.plate,
+      h('div',{class:'flow-tools',role:'group','aria-label':'进度样式'},
+        h('span',{},'进度样式'),lights,gel));
+  }
+
+  auditPanel() {
+    const arts = api.articles();
+    const names = ['官网地址','发布日期','标题与正文','原句定位'];
+    const grid = h('ul',{class:'audit-items'},names.map(name=>h('li',{},name,h('small',{},'待检查'))));
+    const notice = h('p',{role:'status',class:'audit-status'},'仅检查本机保存的数据，不访问官网。');
+    const issues = h('div',{class:'audit-issues'});
+    let report;
+    const download = h('button',{type:'button',class:'ghost audit-download',hidden:true,onclick:()=>{
+      const url = URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
+      h('a',{href:url,download:'SCUT-check-'+report.version+'.json'}).click();
+      setTimeout(()=>URL.revokeObjectURL(url),30000);
+    }},'导出结果 JSON');
+    const run = h('button',{type:'button',class:'primary audit-run',disabled:!arts.length,onclick:()=>{
+      this.paintFlow(0,true);
+      report = inspectCorpus(arts,api.findPassage,api.corpusVersion());
+      grid.replaceChildren(...report.items.map(c=>h('li',{class:c.failed.length?'warn':'pass'},
+        c.name,h('b',{},c.passed+' / '+report.articles))));
+      const failed = report.flagged.length;
+      notice.textContent = failed ? failed+' 篇需核实，点击标题查看。' :
+        report.articles+' 篇报道、'+report.passages+' 段原文通过本地检查。';
+      issues.replaceChildren(...report.flagged.map(id=>h('button',{type:'button',
+        onclick:()=>this.openSource(id)},report.items.filter(c=>c.failed.includes(id)).map(c=>c.name).join('、')+
+        ' · '+(api.article(id)?.title || id))));
+      download.hidden = false;
+      run.textContent = '重新检查';
+      this.paintFlow(report.items.reduce((n,c)=>n+c.passed,0)/(report.items.length*report.articles));
+    }},'检查 '+arts.length+' 篇报道');
+    return h('section',{class:'tray audit-panel'},h('h3',{},'新闻库完整性检查'),
+      this.meter(),grid,notice,issues,h('div',{class:'tray-act'},run,download));
   }
 
   /** @returns {HTMLElement} 批量导入托盘 */
@@ -264,16 +206,14 @@ export class DataCenter {
     this.slots = h('div', { class: 'slots', role: 'list', 'aria-label': '文件槽位' });
     this.stg = STAGES.map(([, l]) => h('div', { class: 'stg' }, h('i'), l));
     this.flowTarget = 0;
-    this.flow = h('video', { class:'gel-film', muted:true, playsinline:true, preload:'auto',
-      src:'assets/import-flow.mp4', 'aria-hidden':'true', onloadedmetadata: () => this.paintFlow(this.flowTarget) });
+    this.flow = h('video', { class:'gel-film', muted:true, playsinline:true, preload:api.readOnly()?'none':'auto',
+      src:'assets/import-flow.mp4', 'aria-hidden':'true', onloadedmetadata: () => { if (!this.flow.hidden) this.paintFlow(this.flowTarget); } });
     this.bar = h('i');
     this.barL = h('span', {}, '可搜索 0');
     this.out = h('div', { class: 'tray-out', 'aria-live': 'polite' });
 
-    if (api.readOnly()) {
-      return h('section', {class:'tray'}, h('h3', {}, '只读演示 · 史莱姆与灯板'),
-        this.flowPreview(), h('p', {class:'note'}, '此站使用固定新闻库。批量导入请在本地课堂版进行。'));
-    }
+    if (api.readOnly()) return this.auditPanel();
+    const meter = this.meter();
     if (api.DEMO) {
       this.btn = h('button', { type: 'button', class: 'primary', onclick: () => this.run() },
         h('span', {}, this.imported ? '示例批次已导入' : '导入示例批次（5 个文件）'));
@@ -282,7 +222,7 @@ export class DataCenter {
       this.showResult();
       return h('section', { class: 'tray' },
         h('h3', {}, '批量导入 · 新闻 HTML'),
-        this.flowPreview(), this.slots,
+        meter, this.slots,
         h('div', { class: 'stages' }, this.stg),
         h('div', { class: 'longbar' }, this.bar),
         h('div', { class: 'lb-l' }, this.barL, h('span', {}, '入库后立即可检索')),
@@ -309,24 +249,25 @@ export class DataCenter {
       type: 'button',
       class: 'primary',
       onclick: () => this.onPrimaryClick(),
-    }, h('span', {}, this.selectedFiles.length ? `导入已选 ${this.selectedFiles.length} 个文件` : '选择并导入 HTML'));
+    }, h('span', {}, '开始导入'));
 
-    const initCount = Math.max(1, this.selectedFiles.length || 3);
+    this.btn.disabled = true;
+    const initCount = this.selectedFiles.length;
     this.resetLights(initCount, this.selectedFiles.map(f => f.name));
     this.showResult();
 
     return h('section', { class: 'tray' },
-      h('h3', {}, '批量导入 · 真实新闻 HTML'),
+      h('h3', {}, '批量导入新闻网页'),
       this.fileInput,
-      this.flowPreview(), this.slots,
+      meter, this.slots,
       h('div', { class: 'stages' }, this.stg),
       h('div', { class: 'longbar' }, this.bar),
-      h('div', { class: 'lb-l' }, this.barL, h('span', {}, '写入 SQLite 并重建索引，立即可搜')),
+      h('div', { class: 'lb-l' }, this.barL, h('span', {}, '导入后可立即搜索')),
       h('div', { class: 'tray-act' },
-        this.btn,
         this.pickBtn,
-        h('button', { type: 'button', class: 'ghost', onclick: () => this.reset() }, '清空复位'),
-        h('span', { class: 'tray-hint' }, '支持单选或多选 .html / .htm 网页源码')),
+        this.btn,
+        h('button', { type: 'button', class: 'ghost', onclick: () => this.reset() }, '清除选择'),
+        h('span', { class: 'tray-hint' }, '支持一次选择多个 .html 或 .htm 文件')),
       this.out);
   }
 
@@ -335,13 +276,15 @@ export class DataCenter {
     const picked = Array.from(fileList || []);
     if (!picked.length) return;
     this.selectedFiles = picked;
+    this.fileInput.value = '';
+    this.last = null;
     this.status = [];
     this.names = picked.map(f => f.name);
     this.resetLights(picked.length, this.names);
     this.btn.disabled = false;
     this.btn.classList.remove('done', 'partial', 'failed');
     this.btn.firstChild.textContent = `开始导入（${picked.length} 个文件）`;
-    this.out.replaceChildren(h('p', {}, `已选择 ${picked.length} 个文件：${picked.map(f => f.name).join('、')}。点击“开始导入”写入 SQLite 并建索引。`));
+    this.out.replaceChildren(h('p', {}, `已选择 ${picked.length} 个文件：${picked.map(f => f.name).join('、')}。确认后点击“开始导入”。`));
   }
 
   /** 真实模式主按钮：未选文件时直接触发文件选择，绝不向后端传空值。 */
@@ -360,7 +303,7 @@ export class DataCenter {
    * @param {string[]} [names] 文件名
    */
   resetLights(n, names = []) {
-    this.stopPreview?.();
+    this.stopFlow();
     this.slotEls = Array.from({ length: n }, (_, i) => h('div', { class: 'slot', role: 'listitem' },
       h('button', {
         type: 'button',
@@ -374,7 +317,7 @@ export class DataCenter {
     });
     this.paintFlow(0);
     this.bar.style.width = '0';
-    this.barL.textContent = '可搜索 0';
+    this.barL.textContent = n ? '可搜索 0' : '未选择文件';
     this.btn.classList.remove('done', 'partial', 'failed');
   }
 
@@ -391,6 +334,7 @@ export class DataCenter {
     this.root.querySelectorAll('.tray button, .tray input').forEach(el => { el.disabled = true; });
     this.btn.setAttribute('aria-busy', 'true');
     this.btn.firstChild.textContent = '导入中';
+    this.out.replaceChildren();
     this.status = [];
     this.names = api.DEMO ? [] : list.map(f => f.name);
     const passed = STAGES.map(() => new Set());
@@ -429,8 +373,8 @@ export class DataCenter {
       this.btn.removeAttribute('aria-busy');
       const outcome = this.last.failed.length ? (this.last.searchable ? 'partial' : 'failed') : 'done';
       this.btn.classList.add(outcome);
-      this.btn.firstChild.textContent = `完成 · ${this.last.searchable} 篇可搜索 · ${this.last.failed.length} 篇失败`;
-      this.btn.disabled = api.DEMO;
+      this.btn.firstChild.textContent = ({done:'已导入',partial:'部分导入',failed:'未导入'})[outcome];
+      this.btn.disabled = true;
       this.imported = true;
       this.showResult();
       this.ctx.refreshCorpus();
@@ -457,7 +401,7 @@ export class DataCenter {
     }
   }
 
-  /** 复位灯位，保留结果摘要。 */
+  /** 清除本次选择与状态，已入库的新闻不受影响。 */
   reset() {
     if (api.DEMO) {
       this.resetLights(5);
@@ -468,9 +412,12 @@ export class DataCenter {
     }
     this.selectedFiles = [];
     if (this.fileInput) this.fileInput.value = '';
-    this.resetLights(3);
-    this.btn.disabled = false;
-    this.btn.firstChild.textContent = '选择并导入 HTML';
+    this.status = [];
+    this.names = [];
+    this.last = null;
+    this.resetLights(0);
+    this.btn.disabled = true;
+    this.btn.firstChild.textContent = '开始导入';
     this.showResult();
   }
 

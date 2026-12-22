@@ -1,5 +1,4 @@
-// Material ④. Film seconds drive an isolated study. The real tray gets its
-// state only from import events and never reads this film clock.
+// Film time encodes the plate geometry. The controller supplies the progress target.
 export const LIGHT_SECONDS = 9.4;
 
 function ease(t) {
@@ -20,7 +19,7 @@ export function platePose(t) {
   };
 }
 
-export function drawPlate(canvas, t) {
+export function drawPlate(canvas, t, label = 'UPLOAD') {
   const ctx = canvas.getContext('2d');
   const pose = platePose(t);
   const scale = Math.min(2,window.devicePixelRatio || 1);
@@ -176,5 +175,5 @@ export function drawPlate(canvas, t) {
   }
   pill(48,y+4,210,2,'#fff9');
   ctx.fillStyle='#203428';ctx.textAlign='center';ctx.font='600 17px monospace';
-  ctx.fillText(p>.82?'DONE !':'UPLOAD',153,y+40);
+  ctx.fillText(p>.82?'DONE !':label,153,y+40);
 }

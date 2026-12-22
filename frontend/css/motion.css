@@ -301,13 +301,10 @@ html[data-motion=reduce] *,html[data-motion=reduce] *::before,html[data-motion=r
 .flow-tools {display:flex;gap:6px;justify-content:flex-end;padding:6px 10px 10px;align-items:center;}
 .flow-tools button {position:static;padding:4px 13px;min-height:35px;font-size:12px;background:#fbfaf1;border:1px solid #a6b3a7;border-radius:20px;color:#244532;}
 .flow-tools button[aria-pressed=true] {background:#214536;color:#fffced;}
-.flow-tools .flow-speed {margin-right:auto;}
-.preview-note {position:absolute;top:9px;left:12px;color:#465345;font:11px var(--sans);}
 @media(max-width:620px){
   .flow-tools button {min-height:42px;font-size:12px;padding-inline:9px;}
   .flow-tools {gap:5px;padding-inline:6px;}
   .flow-figure :is(.light-plate,video) {height:225px;}
-  .preview-note {top:4px;left:7px;font-size:10px;}
 }
 /* Only a slow read gets a second line of progress, tied to the same events. */
 .load-count {display:none;margin-left:auto;font-variant-numeric:tabular-nums;color:#ffe6ae;}
@@ -320,12 +317,6 @@ html[data-motion=reduce] *,html[data-motion=reduce] *::before,html[data-motion=r
   transform:scaleX(var(--progress,0));transition:transform .12s linear;
 }
 
-/* Keep the scrubber out of the live import tray. */
-.flow-scrub {display:flex;align-items:center;gap:10px;margin:0 12px 8px;
-  border-top:1px solid #93aa955c;color:#244532;font-size:12px;font-variant-numeric:tabular-nums;}
-.flow-scrub button {position:static;min-height:40px;min-width:44px;color:inherit;font-weight:600;}
-.flow-scrub input {flex:1;min-width:0;height:38px;accent-color:#214536;cursor:pointer;}
-.flow-scrub span {min-width:52px;text-align:right;}
 .glass-caustic {position:absolute;z-index:2;inset:74% 7% 14%;border-radius:99px;opacity:var(--light,0);
   background:radial-gradient(ellipse 27px 3px at var(--caustic,50%) 55%,#fff 16%,#9dffe9 55%,transparent);
   filter:drop-shadow(0 2px 2px #58ffcf);}

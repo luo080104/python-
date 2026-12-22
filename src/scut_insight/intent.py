@@ -7,6 +7,7 @@ with the named subject in that same sentence, paragraph or headline.
 import re
 from functools import lru_cache
 
+from .campus import FLAGS, QUANTITIES, SPEC
 from .excerpts import sentence_spans
 
 # Each entry is [query expression, source expression, reading hint, optional exclusion].
@@ -57,23 +58,31 @@ CUES = [
         "研究团队",
     ],
     [
-        r"(?:合唱|歌手|choir|singers?).{0,20}(?:几名|多少|几位|几人)|(?:几名|多少|几位|几人|how many).{0,20}(?:合唱|歌手|choir|singers?)",
+        r"(?:合唱|歌手|choir|singers?).{0,20}(?:几名|多少|几位|几个?人)|(?:几名|多少|几位|几个?人|how many).{0,20}(?:合唱|歌手|choir|singers?)",
         r"\b[0-9,]+ (?:young |student )?(?:singers?|choristers?|choir members?)\b",
         "参演人数",
     ],
     [
-        r"(?:几项|多少|how many).{0,18}(?:科学技术奖|科技奖|awards?)|(?:科学技术奖|科技奖).{0,15}(?:几项|多少)",
-        r"\b[0-9,]+ (?:awards?|prizes?)\b",
+        r"(?:酒店|宾馆|下榻|\bhotel\b|where did .{1,80} stay)",
+        r"\b(?:hotel|stayed (?:at|in)|lodged at|inn|resort)\b",
+        "住宿地点",
+    ],
+    [
+        r"(?:几项|多少|how many).{0,18}(?:科学技术奖|科技奖|[一二三]等奖|awards?|prizes?)|(?:科学技术奖|科技奖).{0,15}(?:几项|多少)",
+        r"\b[0-9,]+ (?:(?:first|second|third)[ -])?(?:awards?|prizes?)\b",
         "获奖数量",
     ],
     [
-        r"(?:在哪|地点|何处|哪里|where).{0,20}(?:举办|举行|held)|(?:举办|举行).{0,6}(?:在哪|地点|何处|哪里)",
+        r"(?:哪个|什么|哪座|哪个校区的)广场|(?:在哪|地点|何处|哪里|where).{0,20}(?:举办|举行|held)|(?:举办|举行).{0,6}(?:在哪|地点|何处|哪里)",
         r"\b(?:held|took place|hosted) (?:at|in)\b",
         "举办地点",
     ],
     [r"任命|任校长|当选", r"\b(?:appointed|elected|named)\b", "人事任免"],
 ]
 SUBJECTS = [
+    [r"第(?:二|2)(?:届|次)", r"\b(?:2nd|second)\b"],
+    [r"第(?:三|3)(?:届|次)", r"\b(?:3rd|third)\b"],
+    [r"第(?:四|4)(?:届|次)", r"\b(?:4th|fourth)\b"],
     [r"合唱|choir", r"\b(?:choir|choral)\b"],
     [r"文化节|cultur(?:al|e) festival", r"\bcultur(?:al|e) festival\b"],
     [r"科学技术奖|科技奖", r"\bscience and technology awards?\b"],
@@ -93,32 +102,49 @@ WIN = [
     r"\b(?:to win|won|claimed|secured|captured|clinched)\b",
 ]
 NUMBER = [
-    r"几名|多少|几位|how many",
-    r"\d+\s+(?:international|students|faculty|teachers|(?:young |student )?(?:singers?|choristers?|choir members?)|awards?|prizes?)",
+    r"几名|多少|几位|几个?人|how many",
+    r"\d+\s+(?:international|students|faculty|teachers|(?:young |student )?(?:singers?|choristers?|choir members?)|(?:(?:first|second|third)[ -])?(?:awards?|prizes?))",
+]
+SPECIFIC = [
+    [r"一等奖|first[ -]prizes?", r"\bfirst[ -]prizes?\b"],
+    [r"二等奖|second[ -]prizes?", r"\bsecond[ -]prizes?\b"],
+    [r"三等奖|third[ -]prizes?", r"\bthird[ -]prizes?\b"],
+    [r"广场|\bsquare\b", r"\b(?:square|plaza)\b"],
 ]
 RULES = dict(
     cues=CUES,
     subjects=SUBJECTS,
-    modifiers=[WIN, NUMBER],
+    modifiers=[WIN, NUMBER, *SPECIFIC],
     day_query=DAY_QUERY,
     day_proof=DAY_PROOF,
 )
 
 
+# Keep the exported classroom rules immutable. Only interactive search adds
+# reader-specific quantity/actor pairs and the broader number modifier.
+READER_CUES = [*QUANTITIES, *CUES, *SPEC["extraCues"]]
+READER_MODIFIERS = [
+    [trigger, "|".join([proof, *(r[1] for r in QUANTITIES)]) if re.search(trigger, "多少") else proof]
+    for trigger, proof in RULES["modifiers"]
+]
+
+
 @lru_cache(maxsize=256)
-def match_intent(query):
-    cue = next((r for r in CUES if re.search(r[0], query, re.I)), None)
+def match_intent(query, *, reader=False):
+    cues = READER_CUES if reader else CUES
+    flags = FLAGS if reader else re.I
+    cue = next((r for r in cues if re.search(r[0], query, flags)), None)
     if not cue:
         return None
 
     def active(rules):
-        return [re.compile(r[1], re.I) for r in rules if re.search(r[0], query, re.I)]
+        return [re.compile(r[1], re.I) for r in rules if re.search(r[0], query, flags)]
 
     return (
         cue[2],
         re.compile(cue[1], re.I),
         active(SUBJECTS),
-        active(RULES["modifiers"]),
+        active(READER_MODIFIERS if reader else RULES["modifiers"]),
         re.compile(cue[3], re.I) if len(cue) > 3 else None,
     )
 

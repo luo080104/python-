@@ -30,12 +30,20 @@ SCUT Insight is a bilingual search and reading tool for South China University o
 | 看检索排序 | 在[比较排名](https://luo080104.github.io/python-/fusion/#rank)调整标题权重，看同一篇报道在 BM25 和 TF-IDF 下的位置。 |
 | 查收录质量 | [馆藏检查](https://luo080104.github.io/python-/fusion/#audit)用本地存档复核段落、日期、链接和标题等信息。 |
 
+## 2.6.4 · 一次检索，逐句核对
+
+- 搜 **开学典礼或毕业典礼**，可同时找到两场典礼。英文 `OR` 也能用。引号内的原文会按整段短语匹配。
+- 问 **第四届国际文化节有多少位老师**，会看到人数口径的提醒。报道只给出师生合计。换成 **第三届暑期学校有多少位国际教师**，原句里会突出显示 14 位国际教师。
+- 一篇报道可以切换不同原句。收藏、复制、核对和阅读都跟随选中的句子。主题和月份可单独清除，排序方法保持不变。
+
+[本次更新与复现步骤](docs/V264.md) · [融合版离线下载](https://luo080104.github.io/python-/fusion/SCUT-Insight-Fusion.zip) · [经典版单文件](https://luo080104.github.io/python-/SCUT-Insight.html)
+
 ## 选择版本
 
 | 版本 | 适合的用途 | 数据 |
 | --- | --- | --- |
 | [融合版源码](fusion/README.md) | 在浏览器中检索、摘录和核对，或自行构建单文件版 | 117 篇、412 段、874 句，最近收录日期为 2026-12-04 |
-| [经典网页 2.6.3](https://luo080104.github.io/python-/) | 保留旧版界面、原有入口和使用说明 | [独立站快照](https://luo080104.github.io/python-/snapshot.json) |
+| [经典网页 2.6.4](https://luo080104.github.io/python-/) | 保留旧版界面、原有入口和使用说明 | [独立站快照](https://luo080104.github.io/python-/snapshot.json) |
 | [Python 课堂版](CLASSIC.md) | 采集、清洗、SQLite、FastAPI 和离线检索评测 | 默认使用冻结的 60 篇、195 段语料 |
 
 融合版在浏览器中检索**标题与正文**。中文查询会用词表和问句规则匹配英文表达。若证据不足，建议展开上下文核对。网页不会自动收录采集分支的新增稿件，演示样例和公开开发集评测的统计范围各自独立。
@@ -48,7 +56,7 @@ SCUT Insight is a bilingual search and reading tool for South China University o
 python start.py
 ```
 
-首次启动需要安装依赖。浏览器访问 `http://127.0.0.1:8000/`。部署、导入与评测方法见[经典版指南](CLASSIC.md)，接口说明见 [API 文档](docs/api_contract.md)。
+要在本机使用网页同款 117 篇只读快照，运行 `python start.py --extended` 或双击 `Start-Extended.cmd`。首次启动需要安装依赖。浏览器访问 `http://127.0.0.1:8000/`。部署、导入与评测方法见[经典版指南](CLASSIC.md)，接口说明见 [API 文档](docs/api_contract.md)。
 
 ## 构建融合版
 

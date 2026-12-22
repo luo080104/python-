@@ -42,10 +42,10 @@ def cmd_fetch(args: argparse.Namespace) -> int:
         on_progress=lambda msg: print(msg, flush=True),
     )
     print(
-        f"\nCollection complete: saved={result['saved_count']}, "
+        f"\nCollection finished: saved={result['saved_count']}, "
         f"failures={result['failure_count']}, aborted={result['aborted_reason']}"
     )
-    return 0
+    return 1 if result["failure_count"] else 0
 
 
 def _resolve_out_dir(db_path: Path, out_dir_arg: str | None) -> Path:

@@ -101,3 +101,53 @@ def test_numbered_evidence_ignores_the_event_date_and_uses_the_unit():
         result = engine.search(q)
         assert answer in result["results"][0]["excerpt"]["text"]
         assert "evidence_notice" not in result
+
+
+def test_grade_specific_prizes_and_missing_details():
+    awards = article(
+        30,
+        "2025 Guangdong Science and Technology Awards",
+        "The team received 24 awards. The awards included 6 first prizes and 11 second prizes.",
+    )
+    awards.publication_date = "2026-02-01"
+    engine = SearchEngine([awards])
+    for term in ("一等奖", "二等奖"):
+        res = engine.search("广东省科学技术奖拿了多少项" + term)
+        assert "6 first prizes" in res["results"][0]["excerpt"]["text"]
+        assert "evidence_notice" not in res
+    assert (
+        engine.search("广东省科技奖今年多少项一等奖")["evidence_notice"]
+        == "missing_year"
+    )
+    assert (
+        engine.search("广东省科技奖拿了几项三等奖")["evidence_notice"]
+        == "missing_action"
+    )
+    assert (
+        engine.search("广东省科技奖评委住在哪家酒店")["evidence_notice"]
+        == "missing_action"
+    )
+
+
+def test_spoken_questions_anchor_to_edition_and_people():
+    engine = SearchEngine(
+        [
+            article(
+                31, "The SCUT Choir", "The choir sent 11 young singers to Beijing."
+            ),
+            article(
+                32, "2nd Culture Festival", "The festival was held at North Square."
+            ),
+            article(
+                33, "4th Culture Festival", "The festival was held at East Square."
+            ),
+        ]
+    )
+    for q, evidence in [
+        ("合唱队一共去了几个人", "11 young singers"),
+        ("第四次办的文化节在哪个广场", "East Square"),
+        ("第2届文化节在哪个广场", "North Square"),
+    ]:
+        res = engine.search(q)
+        assert evidence in res["results"][0]["excerpt"]["text"]
+        assert "evidence_notice" not in res

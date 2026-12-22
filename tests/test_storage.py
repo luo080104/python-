@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from scut_insight.cleaner import parse_article_html
 from scut_insight.storage import CorpusStore
 
@@ -66,3 +68,14 @@ def test_upsert_idempotent_and_version_bump(tmp_path):
 
     snap = store.get_raw_snapshot("c640a10001")
     assert snap is not None and "bridge inspection" in snap["raw_html"]
+
+
+def test_import_without_canonical_url_does_not_duplicate_frozen_article(tmp_path):
+    store = CorpusStore(db_path=tmp_path / "copy.db")
+    url = "https://www.scut.edu.cn/en/2026/1115/c640a10001/page.htm"
+    store.upsert_article(parse_article_html(HTML_V1, source_url=url))
+    with pytest.raises(ValueError, match="重复.*c640a10001"):
+        store.upsert_article(parse_article_html(HTML_V1), reject_duplicate=True)
+    assert len(store.list_articles()) == 1
+    store.upsert_article(parse_article_html(HTML_V2, source_url=url), reject_duplicate=True)
+    assert store.list_articles()[0].body_version == 2

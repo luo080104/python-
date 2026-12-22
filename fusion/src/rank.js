@@ -63,11 +63,14 @@ function rankDetail(id=state.rankId,animate=true,fromRow=null){
   if(!animate)board.getAnimations({subtree:true}).forEach(a=>a.finish());
  }
  const row=both.find(r=>usable(r?.excerpt));
- const ref=JSON.stringify([state.rankQuery,id,row?.best,row?.excerpt?.start,row?.hit,row?.excerpt?.end]);
+ // Evidence belongs to the selected report, even below rank one.
+ const primary=ranked.find(result=>row&&result.results[0]===row);
+ const caution=row?.evidence_notice?evidenceAlert(row):primary?evidenceAlert(primary):'';
+ const ref=JSON.stringify([state.rankQuery,id,row?.best,row?.excerpt?.start,row?.hit,row?.excerpt?.end,caution]);
  if(detail.dataset.ref===ref)return;
  detail.dataset.ref=ref;
- detail.innerHTML=row?`<article class="result panel"><div class="result-head">${dateline(art)} ${saveBtn(row.excerpt)}</div>
- ${originalSlip(byPid(row.best).p,row.excerpt,row.hit,false)}
+ detail.innerHTML=row?`${caution}<article class="result panel"><div class="result-head">${dateline(art)} ${saveBtn(row.excerpt)}</div>
+ ${originalSlip(byPid(row.best).p,row.excerpt,row,false)}
  <div class="result-foot">${verifyBtn(row.excerpt)}${readBtn(row.excerpt)}</div></article>`:'';
  if(!animate)detail.getAnimations({subtree:true}).forEach(a=>a.finish());
 }

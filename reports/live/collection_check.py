@@ -52,24 +52,24 @@ def check(p, url, width):
         expect(p.locator(".catalog-rows button")).to_have_count(n)
         p.click("#catalog .text-action")
     p.locator(".catalog-links button").first.click()
-    p.get_by_role("button", name="试看史莱姆").click()
-    p.wait_for_function("document.querySelector('.gel-preview').currentTime > .2")
-    p.fill(".flow-scrub input", "4")
-    p.wait_for_function("""() => {const v=document.querySelector('.gel-preview');
-        return v.paused && !v.seeking && Math.abs(v.currentTime - 6.24)<.04}""")
+    p.get_by_role("button", name="灯板", exact=True).click()
+    expect(p.locator(".light-plate")).to_be_visible()
+    p.get_by_role("button", name="史莱姆", exact=True).click()
+    expect(p.locator(".gel-film")).to_be_visible()
     p.click("[data-view=overview]")
-    expect(p.locator(".gel-preview")).to_be_hidden()
-    print(
-        width,
-        "source excerpt, bookmark, cabinet, slime playback and seek OK",
-        flush=True,
-    )
+    expect(p.locator(".gel-film")).to_be_hidden()
+    print(width, "source excerpt, bookmark, cabinet, progress materials OK", flush=True)
     for i, n in enumerate([3, 10, 11, 5, 7, 6, 14, 4]):
         p.locator(".river button").nth(i).click()
         expect(p.locator(".month-leaf").nth(i)).to_have_attribute(
             "aria-pressed", "true"
         )
-        expect(p.locator(".timeline li")).to_have_count(n)
+        expect(p.locator(".timeline li")).to_have_count(min(n, 12))
+        if n > 12:
+            first = p.locator(".timeline .tt").all_text_contents()
+            p.locator(".timeline + .archive-pages button").last.click()
+            expect(p.locator(".timeline li")).to_have_count(n - 12)
+            assert len(set(first + p.locator(".timeline .tt").all_text_contents())) == n
     p.click('.month-leaf[data-month="2026-11"]')
     expect(p.locator(".river button").nth(6)).to_have_attribute("aria-pressed", "true")
     p.click("#ovTopics .hbar:nth-of-type(3)")

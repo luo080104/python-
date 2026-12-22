@@ -16,6 +16,7 @@ from typing import Any
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import linear_kernel
 
+from . import campus
 from .cleaner import normalize_for_search
 from .excerpts import missing_fact_anchor, select_excerpt, sentence_spans
 from .intent import DAY_PROOF, DAY_QUERY, evidence_for, match_intent
@@ -79,6 +80,10 @@ QUERY_EXPAND: dict[str, list[str]] = {
     "南洋理工": ["nanyang", "ntu"],
     "文化节": ["culture", "festival", "cultural"],
     "国际文化节": ["international", "culture", "festival"],
+    "一等奖": ["first", "prize"],
+    "二等奖": ["second", "prize"],
+    "三等奖": ["third", "prize"],
+    "广场": ["square", "plaza"],
     "广东省": ["guangdong"],
     "科学技术奖": ["science", "technology", "awards"],
     "科技奖": ["science", "technology", "awards"],
@@ -183,7 +188,7 @@ def _research_score(article: Article, cutoff: str, relevance: float) -> float:
     return .25 * relevance + .35 * publication + .3 * recent + .1 * (article.topic == "科研进展")
 
 
-def parse_query(q: str) -> dict[str, Any]:
+def parse_query(q: str, *, reader=False) -> dict[str, Any]:
     """Parse natural-language query into original terms, transparent expansions, and recency flag."""
     stripped = q.strip()
     if len(stripped) >= 2 and (stripped[0], stripped[-1]) in {('"', '"'), ('“', '”')}:
@@ -199,7 +204,8 @@ def parse_query(q: str) -> dict[str, Any]:
     lower = bare.lower()
 
     added_raw: list[str] = []
-    for key, vals in QUERY_EXPAND.items():
+    vocabulary = {**QUERY_EXPAND, **campus.SPEC["campusTerms"]} if reader else QUERY_EXPAND
+    for key, vals in vocabulary.items():
         if key in lower:
             added_raw.extend(tokenize(" ".join(vals)))
 
@@ -284,6 +290,10 @@ class SearchEngine:
             self.corpus_version = corpus_version
         self.articles = [for_reading(a) for a in articles]
         self.by_id = {a.article_id: a for a in self.articles}
+        self._texts = {
+            a.article_id: "\n".join([a.publication_date or "", a.title, *(p.text for p in a.passages)])
+            for a in self.articles
+        }
         self.passages = [(a, p) for a in self.articles for p in a.passages]
 
         self._p_bm25 = _BM25Index.build([tokenize(p.text) for _, p in self.passages])
@@ -330,7 +340,27 @@ class SearchEngine:
                 f"Supported methods: {', '.join(SUPPORTED_METHODS)}."
             )
         t0 = time.perf_counter()
-        parsed = parse_query(q or "")
+        q = q or ""
+        branches = []
+        for source in campus.alternatives(q):
+            term = campus.normalize(source)
+            result = self._rank(term, topic=topic, month=month, title_weight=title_weight, method=method)
+            result["query"] = source
+            if "phrase" not in result["parsed"]:
+                campus.restrict(result, term, self._texts, match_intent(term, reader=True))
+                campus.check_counts(result, source, term, self.by_id)
+            branches.append(result)
+
+        result = branches[0] if len(branches) == 1 else campus.merge(branches)
+        result["query"] = q
+        # Apply the caller's limit only after edition constraints and de-duplication.
+        if top_k is not None and top_k > 0:
+            result["results"] = result["results"][:top_k]
+        result["latency_ms"] = round((time.perf_counter() - t0) * 1000, 2)
+        return result
+
+    def _rank(self, q, *, topic, month, title_weight, method):
+        parsed = parse_query(q, reader=True)
         dates = sorted(a.publication_date for a in self.articles if a.publication_date)
         cutoff = dates[-1] if dates else ""
 
@@ -345,10 +375,9 @@ class SearchEngine:
         }
         phrase = parsed.get("phrase")
         if not parsed["terms"] and not phrase:
-            base["latency_ms"] = round((time.perf_counter() - t0) * 1000, 2)
             return {**base, "status": "blank", "results": []}
 
-        intent = None if phrase else match_intent(q)
+        intent = None if phrase else match_intent(q, reader=True)
         if intent:
             base["intent"] = intent[0]
         # Step 1: Hard filters first (topic, month)
@@ -432,7 +461,6 @@ class SearchEngine:
 
         matched_ids = set(per_art.keys()) | set(title_scores.keys())
         if not matched_ids:
-            base["latency_ms"] = round((time.perf_counter() - t0) * 1000, 2)
             return {**base, "status": "empty", "results": []}
 
         max_b = max((v["body"] for v in per_art.values()), default=1e-9) or 1e-9
@@ -494,9 +522,6 @@ class SearchEngine:
             )
         )
 
-        if top_k is not None and top_k > 0:
-            rows = rows[:top_k]
-
         unique_terms = set(terms)
         for idx, row in enumerate(rows, 1):
             row["rank"] = idx
@@ -521,10 +546,15 @@ class SearchEngine:
             base["evidence_notice"] = "numbers_only"
         elif not phrase and intent and not exact:
             base["evidence_notice"] = "missing_action"
+        elif (
+            intent and intent[0] == "获奖数量" and rows
+            and re.search(r"今年|this year", q, re.I)
+            and cutoff and cutoff[:4] not in self.by_id[rows[0]["article_id"]].title + " " + " ".join(samples[:1])
+        ):
+            base["evidence_notice"] = "missing_year"
         elif not phrase and re.search(DAY_QUERY, q, re.I):
             if not any(re.search(DAY_PROOF, t, re.I) for t in samples):
                 base["evidence_notice"] = "missing_day"
         elif missing_fact_anchor(q, samples):
             base["evidence_notice"] = "missing_detail"
-        base["latency_ms"] = round((time.perf_counter() - t0) * 1000, 2)
         return {**base, "status": status, "results": rows}

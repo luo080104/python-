@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- 接真实后端时在 content 填 API 根地址，例如 /api；加 ?demo=1 可切回演示数据 -->
 <meta name="scut-api" content="/api">
-<title>SCUT Insight 2.6.3 · 华工英文新闻检索与证据阅读</title>
+<title>SCUT Insight 2.6.4 · 华工英文新闻检索与证据阅读</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/edition.css">
@@ -40,7 +40,7 @@
       <div class="search-copy" id="intro">
         <p class="kicker">华南理工大学 · 英文新闻档案</p>
         <h1>华工新闻<br><em>检索室</em></h1>
-        <p class="lede">输入问题，或点下方示例查看新闻原句。</p>
+        <p class="lede">输入中文问题或英文关键词，查找报道中的原句。</p>
         <form id="qform" class="qbox" role="search">
           <svg class="trace" aria-hidden="true"><rect id="traceRect" rx="12" ry="12"/></svg>
           <label for="q" class="sr">搜索问题</label>
@@ -67,7 +67,7 @@
         <div>
           <button type="button" class="revise-query" id="reviseQuery">← 修改检索词</button>
           <h2 id="resTitle">检索结果</h2>
-          <p id="resExplain" class="explain"></p>
+          <div id="resExplain" class="explain"></div>
         </div>
         <div class="filters" id="filters"></div>
       </div>

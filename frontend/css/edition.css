@@ -85,7 +85,7 @@ html[data-motion=reduce] .proof-context {transition:none;}
 @keyframes glass-settle {0%{transform:translateY(2px)}44%{transform:translateY(-.9px)}72%{transform:translateY(.4px)}100%{transform:none}}
 html:not([data-motion=reduce]) .tabs button.rebound::before {animation:glass-settle .23s ease-out;}
 @media(prefers-reduced-motion:reduce){html .tabs button.rebound::before {animation:none!important;}}
-.gel-film,.gel-preview {display:block;height:clamp(190px,24vw,286px);width:100%;margin:12px 0;object-fit:contain;
+.gel-film {display:block;height:clamp(190px,24vw,286px);width:100%;margin:12px 0;object-fit:contain;
   background:#ccd3cb;border-radius:10px;box-shadow:inset 0 1px 3px #49574738;}
 .tray .primary.partial,.tray .primary.failed {color:#382817;background:#e6c999;box-shadow:inset 0 1px #fff7df,0 2px 0 #a08a6a;}
 .tray .primary.failed {color:#4c2a26;background:#e5c5bc;}
@@ -256,8 +256,6 @@ html[data-motion=reduce] .month-leaf :is(small,strong) {transition:none;transfor
 }
 
 .flow-figure {position:relative;}
-.flow-preview-toggle {position:absolute;bottom:8px;right:8px;min-height:38px;padding:3px 12px;border:1px solid #a6b3a7;border-radius:20px;background:#fffdf2;color:#294737;font-size:12px;}
-.flow-preview-toggle[aria-pressed=true] {background:#273f32;color:#fffdf2;}
 
 #atlas .node.topic .sub {font:11px var(--sans);fill:#c3d5c9;}
 .atlas-hint {color:#b1c3b6;}

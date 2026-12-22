@@ -59,9 +59,13 @@ def run(browser, args, width, height):
         if view == "data":
             page.click(".topic-audit summary")
             yield audit(page, "topic-audit", width)
-            page.click(".flow-lights")
-            page.locator(".flow-scrub input").fill("7.02")
-            yield audit(page, "preview", width)
+            if page.locator(".audit-run").count():
+                page.click(".audit-run")
+                yield audit(page, "snapshot-check", width)
+            page.click(".raw-details > summary")
+            page.click(".raw-controls button")
+            page.wait_for_selector(".raw-pre")
+            yield audit(page, "source-comparison", width)
         if view == "atlas":
             page.click(".node.topic[aria-label^=国际合作] .dot")
             page.wait_for_selector(".fan-pager")

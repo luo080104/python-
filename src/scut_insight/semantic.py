@@ -158,7 +158,10 @@ def hybrid_search(
 ):
     start = time.perf_counter()
     result = engine.search(q, topic=topic, month=month, title_weight=title_weight)
-    if not q.strip() or "phrase" in result["parsed"] or not any(c.isalpha() for c in q):
+    # Unconstrained neighbours may reintroduce excluded years or unrelated
+    # totals. Exact, disjunctive and explicitly constrained searches stay lexical.
+    constrained = any(k in result["parsed"] for k in ("phrase", "alternatives", "required"))
+    if not q.strip() or constrained or not any(c.isalpha() for c in q):
         result["fallback"] = "literal"
     elif not index or index.version != result["corpus_version"]:
         result["fallback"] = "unavailable"

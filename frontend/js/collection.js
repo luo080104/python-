@@ -153,9 +153,9 @@ export function showCatalog(arts) {
     h('div',{class:'cabinet'},h('div',{class:'cabinet-copy'},edition,
       h('h2',{},'分门别类，', h('br'), '翻阅华工。'),
       h('p',{},(readOnly()?'华工英文新闻网　·　':'')+arts.length+' 篇报道　·　'+arts.reduce((n,a)=>n+a.passages.length,0)+' 个正文段落'),tabs,
-      h('div',{class:'catalog-links'},button('史莱姆与灯板 ↓',()=>go('.flow-preview-toggle')),
+      h('div',{class:'catalog-links'},readOnly() && button('检查新闻库 ↓',()=>go('.audit-run')),
         !readOnly() && button('批量导入 ↓',()=>go('.tray-act .ghost')),
-        document.querySelector('.raw-details') && button('核对原文 ↓',()=>go('.raw-details summary')))), stack),
+        document.querySelector('.raw-details') && button('逐篇核对 ↓',()=>window.dispatchEvent(new CustomEvent('scut-source'))))), stack),
     heading,entries,more));
   select(active);
 }

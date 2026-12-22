@@ -12,6 +12,11 @@ from scut_insight.excerpts import sentence_spans
 from scut_insight.intent import RULES
 from scut_insight.retrieval import _OUTCOME, _RESEARCH_WORDS, QUERY_EXPAND, STOPWORDS
 
+if __package__:
+    from .search_assets import static_search
+else:  # Preserve the documented python web/build.py entry point.
+    from search_assets import static_search
+
 ROOT = Path(__file__).resolve().parents[1]
 UI = ROOT / "frontend"
 
@@ -115,19 +120,10 @@ def build(out, feed=None):
         + html[html.index("<title>") :]
     )
     html = html.replace(">导入新闻</button>", ">新闻来源</button>")
-    html = html.replace("导入与核对", "清洗与核对").replace(
-        "导入本地 HTML，核对清洗后的原句和日期。", "核对新闻快照、清洗后的原句和日期。"
-    )
     html = html.replace("60 篇华工", str(html_count) + " 篇华工")
     (out / "index.html").write_text(html, encoding="utf8")
     main = (UI / "js/main.js").read_text(encoding="utf8")
-    main = main.replace("真实语料 · ", "浏览器本地检索 · ").replace(
-        "检查后端是否启动，或稍后重试。", "请刷新页面重试。"
-    )
-    main = main.replace(
-        "未配置生成服务。以下是相关原文摘录，点击核对上下文。",
-        "以下摘录来自报道原文，点击核对上下文。",
-    )
+    main = main.replace("检查后端是否启动，或稍后重试。", "请刷新页面重试。")
     main = (
         main[: main.index("    const exitStub =")]
         + "    const extraBar = false;\n"
@@ -138,7 +134,8 @@ def build(out, feed=None):
         ]
     )
     (out / "js/main.js").write_text(main, encoding="utf8")
-    for name in ("api.js", "search.mjs", "feed.mjs"):
+    (out / "js/search.mjs").write_text(static_search(), encoding="utf-8")
+    for name in ("api.js", "feed.mjs"):
         shutil.copy(ROOT / "web" / name, out / "js")
 
 

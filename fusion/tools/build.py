@@ -19,8 +19,9 @@ assert len(c['articles'])==117 and len(sources)==117
 assert all(p['passage_id'] in sources[a['article_id']]['markup'] for a in c['articles'] for p in a['passages'])
 payload='const corpus='+js(read('news.json').strip())+';\nconst sources='+js(read('source-index.json').strip())+';\n'
 styles='\n'.join(path.read_text(encoding='utf-8') for path in sorted((src/'css').glob('*.css')))
-content=['core/search.mjs','core/integrity.js','core/excerpt.js','core/atlas-motion.js','core/dial-pose.js','artwork.js','model.js','feel.js','page-motion.js','layout.js','search.js','reading.js','notes.js','verify.js','rank.js','stars.js','instrument.js','loupe.js','bank.js','caustics.js','lake.js','shore.js','desk.js','tour.js','main.js']
+content=['core/search.mjs','core/campus-rules.mjs','core/query.mjs','core/integrity.js','core/excerpt.js','core/atlas-motion.js','core/dial-pose.js','artwork.js','model.js','feel.js','page-motion.js','layout.js','search.js','reading.js','notes.js','verify.js','rank.js','stars.js','instrument.js','loupe.js','bank.js','caustics.js','lake.js','shore.js','desk.js','tour.js','main.js']
 code='\n\n'.join('// '+p+'\n'+re.sub(r'(?m)^export (function|const) ',r'\1 ',read(p)) for p in content)
+code=code.replace("import {campusRules} from './campus-rules.mjs';","")
 subprocess.run(['node','--check'],input=code.encode('utf-8'),check=True)
 credits=(read('LICENSE.txt')+'\n'+read('FONT-LICENSE.txt')).replace('--','—')
 markup=read('template.html').replace('/*@style*/',styles).replace('/*@data*/',payload).replace('/*@script*/',js(code)).replace('@credits',credits)

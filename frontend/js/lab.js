@@ -27,9 +27,14 @@ export class Lab {
   /** 首次进入时搭建界面；之后只刷新排名。 */
   render() {
     if (!this.built) this.build();
-    const qs = [...new Set([this.ctx.state.q, ...SAMPLES].filter(Boolean))];
+    if (this.previousQuery !== this.ctx.state.q) {
+      this.previousQuery = this.ctx.state.q;
+      this.q = this.previousQuery || this.q;
+    }
+    const qs = [...new Set([this.q, this.previousQuery, ...SAMPLES].filter(Boolean))];
     this.q = this.q && qs.includes(this.q) ? this.q : qs[0];
     this.sel.replaceChildren(...qs.map(q => h('option', { value: q, selected: q === this.q }, q)));
+    this.input.value = this.q;
     this.setValue(Math.round(this.ctx.state.w * 100), false);
     this.base = null;
     clearTimeout(this.kt);
@@ -53,7 +58,21 @@ export class Lab {
       const summary = this.compare.el.querySelector('summary');
       summary.focus({preventScroll:true});
     };
-    this.sel = h('select', { id: 'labQ', onchange: e => { this.q = e.target.value; this.base = null; this.summary.textContent = ''; this.update(); } });
+    const apply = query => {
+      const q = query.trim();
+      if (!q) { this.input.focus(); return; }
+      this.q = q;
+      this.render();
+    };
+    this.sel = h('select',{id:'labQ','aria-label':'切换常用问题',onchange:e=>apply(e.target.value)});
+    this.input = h('input',{id:'rankInput',type:'search',required:true,maxlength:300,placeholder:'输入中文问题或英文关键词'});
+    const form = h('form',{class:'rank-form',onsubmit:e=>{e.preventDefault(); apply(this.input.value);}},
+      this.input,h('button',{type:'submit',class:'secondary'},'比较'));
+    this.reset = h('button',{type:'button',class:'reset-weight',onclick:()=>{
+      this.begin();
+      this.setValue(30,true);
+      this.finish();
+    }},'恢复默认权重 30%');
     const methods = h('div', {class:'rank-method', role:'group', 'aria-label':'实验台检索方法'});
     for (const [value,label] of [['bm25','BM25'],['tfidf','TF-IDF']]) {
       const button = h('button', {type:'button', 'aria-pressed':String(value === this.method),
@@ -97,31 +116,30 @@ export class Lab {
     this.bindKnob();
 
     if (!api.DEMO) this.compare = new RankCompare(this.ctx);
-    this.report = h('p', { class: 'lab-report', 'aria-live':'polite' });
+    this.report = h('details', {class:'lab-report',hidden:true});
+    this.caution = h('p',{class:'method-note',role:'status',hidden:true});
     this.tbody = h('tbody');
     this.summary = h('p', { class: 'summary', 'aria-live': 'polite' });
     this.root.replaceChildren(
       h('div', { class: 'panel knob-panel' },
-        h('label', { for: 'labQ' }, '选择搜索词'), this.sel, !api.DEMO && methods, this.dial,
+        h('label', {for:'rankInput'},'要比较的问题'), form,
+        h('label', {for:'labQ'},'切换问题'),this.sel, !api.DEMO && methods, this.dial, this.reset,
         this.formula,
-        h('p', { class: 'knob-help' }, '拖动旋钮，或聚焦后用 ←/→（Shift 步长 10）、Home/End 调节。“搜新闻”也会使用这个设置。')),
+        h('p', { class: 'knob-help' }, '拖动旋钮或按方向键调整标题权重。下次搜新闻时沿用此设置。')),
       h('div', {},
         h('div', { class: 'panel' },
           h('h3', {}, '排名（前 8 篇）', this.methodLabel),
-          h('table', { class: 'rank' }, h('thead', {}, h('tr', {}, h('th', {}, '排名'), h('th', {}, '变化'), h('th', {}, '文章'), h('th', {}, '归一化分'))), this.tbody),
+          this.caution, h('table', { class: 'rank' }, h('thead', {}, h('tr', {}, h('th', {}, '排名'), h('th', {}, '变化'), h('th', {}, '文章'), h('th', {}, '归一化分'))), this.tbody),
           h('div', { class: 'legend' }, h('span', {}, h('i', { style: 'background:#5f9f88' }), '最佳正文段落'), h('span', {}, h('i', { style: 'background:var(--gold)' }), '标题')),
           this.summary, this.compare?.el),
         h('div', { class: 'panel', style: 'margin-top:20px' },
-          !api.DEMO && h('p', {class:'method-note'}, 'BM25 考虑词频和篇幅，TF-IDF 比较词向量的余弦相似度。切换方法只影响本页，首页使用 BM25。'),
-          h('h3', {}, '独立实验结果'),
+          !api.DEMO && h('p', {class:'method-note'}, '点击标题阅读原句。BM25 考虑词频和篇幅，TF-IDF 比较词向量的余弦相似度。切换算法只影响本页。'),
           this.report)));
-    api.labReport().then(report => {
-      this.report.textContent = report.available === false
-        ? '独立留出集尚未发布结果。上方为当前查询的实时排名。'
-        : '已发布的独立评测结果';
-      if (report.available !== false) this.report.append(h('pre', {}, JSON.stringify(report, null, 2)));
-    }).catch(() => { this.report.textContent = '暂时无法读取独立评测报告。'; });
-
+    if (!api.DEMO && !api.readOnly()) api.labReport().then(report => {
+      if (report.available === false) return;
+      this.report.append(h('summary',{},'独立评测报告'),h('pre',{},JSON.stringify(report,null,2)));
+      this.report.hidden = false;
+    }).catch(() => { /* Optional report is independent of the live comparison. */ });
   }
 
   /** 绑定旋钮的指针与键盘操作。 */
@@ -177,6 +195,7 @@ export class Lab {
     v = Math.max(0, Math.min(100, Math.round(v)));
     const changed = v !== this.v;
     this.v = v;
+    this.reset.disabled = v === 30;
     const ang = A0 + (A1 - A0) * v / 100;
     this.knob.style.setProperty('--ang', `${ang}deg`);
     this.knob.setAttribute('aria-valuenow', v);
@@ -202,6 +221,7 @@ export class Lab {
   async update() {
     const revision = this.revision = (this.revision || 0) + 1;
     this.pending = true;
+    this.caution.hidden = true;
     this.compare?.set(null);
     let res;
     try { res = await api.search({ q: this.q, method: this.method, title_weight: this.v / 100 }); }
@@ -213,23 +233,29 @@ export class Lab {
         if (this.compare) this.compare.output.textContent = '请重新选择查询。';
         this.methodLabel.textContent = this.formula.textContent = '';
         this.tbody.replaceChildren();
-        this.summary.textContent = '排名请求未完成，请重新选择查询。';
+        this.summary.replaceChildren('排名请求未完成。 ',h('button',{type:'button',onclick:()=>this.render()},'重试'));
       }
       return;
     }
     if (this.revision !== revision) return;
     this.pending = false;
     this.methodLabel.textContent = this.method === 'tfidf' ? 'TF-IDF' : 'BM25';
-    this.formula.textContent = '基础分 = (1−w)·正文 + w·标题' +
-      (res.parsed.research_overview ? '。另计发表线索、日期和类别。' : res.parsed.recency ? '。另计发布日期。' : '');
+    this.formula.textContent = '基础分按正文 ' + (100-this.v) + '% 和标题 ' + this.v + '% 加权。' +
+      (res.intent ? '另计问句与原句的匹配程度。' : '') +
+      (res.parsed.research_overview ? '另计发表线索、日期和类别。' : res.parsed.recency ? '另计发布日期。' : '');
+    this.caution.hidden = !res.evidence_notice;
+    this.caution.textContent = res.evidence_notice ? '证据不足。排名仅表示相关程度，请打开报道核实。' : '';
     this.rows = res.results.slice(0, 8);
     this.compare?.set({ q:this.q, method:this.method, title_weight:this.v/100, rows:this.rows });
     const before = new Map([...this.tbody.children].map(tr => [tr.dataset.id, tr.getBoundingClientRect().top]));
     const old = new Map([...this.tbody.children].map(tr => [tr.dataset.id, tr]));
     const trs = this.rows.map(r => {
       const a = api.article(r.article_id);
-      const tr = old.get(r.article_id) || h('tr', { dataset: { id: r.article_id } }, h('td', { class: 'r' }), h('td', { class: 'dl' }), h('td', { class: 'tt' }, a.title),
+      const tr = old.get(r.article_id) || h('tr', { dataset: { id: r.article_id } }, h('td', { class: 'r' }), h('td', { class: 'dl' }), h('td', { class: 'tt' }, h('button',{type:'button',lang:'en'},a.title)),
         h('td', { class: 'bars' }, h('i', { class: 'b1' }), h('i', { class: 'b2' })));
+      tr.children[2].firstChild.onclick = () => this.ctx.openArticle(r.article_id,{
+        focus:r.best,excerpt:r.excerpt,evidence:r.evidence,terms:res.parsed.terms
+      });
       tr.children[0].textContent = r.rank;
       const b = this.base?.get(r.article_id);
       const d = b ? b - r.rank : 0;

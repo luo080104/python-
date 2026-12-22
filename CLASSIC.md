@@ -45,14 +45,14 @@
 > **项目定位**：*Information Processing – Final Project* 课程项目（非官方服务）
 > **数据来源**：华南理工大学英文新闻网（https://www.scut.edu.cn/en/Newsw/list.htm），课堂评测用冻结语料 `scut-2026-12-10-v2`（**60 篇真实新闻 · 195 个清洗段落 · 2026-05-27 至 2026-12-04 · 0 缺日期 · 0 缺链接**）。
 
-## SCUT Insight 2.6.3
+## SCUT Insight 2.6.4
 
-[打开公开站](https://luo080104.github.io/python-/) · [下载 2.6.3](https://github.com/luo080104/python-/releases/tag/v2.6.3) · [独立部署与大陆访问实测](docs/V263.md) · [使用指南](docs/V26.md) · [开发者复核](docs/V262.md)
+[打开公开站](https://luo080104.github.io/python-/) · [本版更新与构建](docs/V264.md) · [历史版本 2.6.3](https://github.com/luo080104/python-/releases/tag/v2.6.3) · [独立部署与大陆访问实测](docs/V263.md) · [使用指南](docs/V26.md) · [开发者复核](docs/V262.md)
 
 输入「华工合唱团有多少人登上国家大剧院舞台」，查看含 **43 young singers** 的原句。也可以搜「巴里孔子学院原计划几月揭牌」，点「追踪进展」对照计划和后续报道。时间轴使用报道发布日期。支持收藏原句、导出摘录，以及在新浏览器里核对并恢复收藏。
 
 - **公开站**随版本内置 117 篇、412 段已核验新闻，覆盖 2024 至 2026 年。浏览器在本地检索，支持按主题和月份找新闻。主站使用同站快照，按发布版本更新。可在页脚下载离线版。切换站点前，先在原站导出收藏，再在目标站点的收藏页恢复。
-- **课堂版**默认使用 60 篇冻结新闻。需要 117 篇只读数据库时，从 [发行页](https://github.com/luo080104/python-/releases/tag/v2.6.3) 下载带数据库的 Source.zip，解压后运行 `python start.py --extended`。可选 `--semantic` 需要另行下载模型。GitHub 自动生成的源码包只包含 60 篇课堂库。
+- **课堂版**默认使用 60 篇冻结新闻。需要 117 篇只读数据库时，运行 `python start.py --extended`。完整源码内含重建所需的快照，Windows 可双击 `Start-Extended.cmd`。
 
 [对照阅读与主题动效](docs/V261.md) · [历年新闻库与复现说明](docs/V21.md)
 

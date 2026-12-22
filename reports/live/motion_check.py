@@ -73,32 +73,16 @@ def check(page, root, width):
     expect(page.locator(".summary")).to_contain_text("1.00")
     assert page.locator(".rank .tt").last.bounding_box()["width"] >= 100
     tab("data")
-    tap(".flow-lights")
+    tap(".flow-tools button:first-of-type")
     expect(page.locator(".light-plate")).to_be_visible()
-    seek = page.locator(".flow-scrub input")
-    seek.fill("7.02")
-    expect(page.locator(".flow-pause")).to_have_text("继续")
-    page.wait_for_timeout(120)
-    expect(seek).to_have_value("7.02")
-    tap(".flow-pause")
-    expect(page.locator(".flow-pause")).to_have_text("暂停")
-    tap(".flow-speed")
-    tap(".flow-preview-toggle")
+    if page.locator(".audit-run").count():
+        tap(".audit-run")
+        expect(page.locator(".audit-items .pass")).to_have_count(4)
+    tap(".flow-tools button:last-of-type")
     expect(page.locator(".light-plate")).to_be_hidden()
-    expect(page.locator(".gel-preview")).to_be_visible()
-    assert page.locator(".gel-preview").evaluate("e=>e.playbackRate < 1")
-    expect(seek).to_be_enabled()
-    seek.fill("4")
-    page.wait_for_function(
-        """() => {
-          const v = document.querySelector('.gel-preview');
-          return v.paused && !v.seeking && Math.abs(v.currentTime - 6.24) < .03;
-        }"""
-    )
-    tap(".flow-pause")
+    expect(page.locator(".gel-film")).to_be_visible()
     tab("search")
-    assert page.locator(".gel-preview").evaluate("e=>e.paused && e.hidden")
-    expect(seek).to_be_hidden()
+    assert page.locator(".gel-film").evaluate("e=>e.paused")
     page.check("#motionToggle")
     tab("atlas")
     tap(".node.topic[aria-label^=国际合作] .dot")

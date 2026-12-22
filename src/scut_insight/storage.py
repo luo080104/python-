@@ -5,6 +5,8 @@ from __future__ import annotations
 import hashlib
 import json
 import sqlite3
+from collections.abc import Iterator
+from contextlib import closing, contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -117,11 +119,14 @@ class CorpusStore:
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self._init_db()
 
-    def _connect(self) -> sqlite3.Connection:
-        conn = sqlite3.connect(str(self.db_path))
-        conn.row_factory = sqlite3.Row
-        conn.execute("PRAGMA foreign_keys = ON;")
-        return conn
+    @contextmanager
+    def _connect(self) -> Iterator[sqlite3.Connection]:
+        # SQLite's own context manager ends the transaction but keeps the
+        # file open. Close it afterwards so Windows can replace the database.
+        with closing(sqlite3.connect(str(self.db_path))) as conn, conn:
+            conn.row_factory = sqlite3.Row
+            conn.execute("PRAGMA foreign_keys = ON;")
+            yield conn
 
     def _init_db(self) -> None:
         with self._connect() as conn:
@@ -162,11 +167,18 @@ class CorpusStore:
                     (article.article_id,),
                 ).fetchone()
 
+            if reject_duplicate:
+                # A saved HTML file may lose its canonical URL. Never insert a second
+                # copy of the same titled body just because its ID became local.
+                duplicate = conn.execute(
+                    "SELECT article_id FROM articles WHERE content_hash = ? AND "
+                    "(article_id = ? OR canonical_url = ? OR title = ?) LIMIT 1",
+                    (article.content_hash, article.article_id, article.canonical_url, article.title),
+                ).fetchone()
+                if duplicate:
+                    raise ValueError(f"与已收录文章重复（{duplicate['article_id']}）")
+
             if existing is not None:
-                if reject_duplicate and existing["content_hash"] == article.content_hash:
-                    raise ValueError(
-                        f"与已收录文章重复（article_id: {existing['article_id']}）"
-                    )
                 if existing["content_hash"] == article.content_hash:
                     article.article_id = existing["article_id"]
                     article.body_version = int(existing["body_version"])

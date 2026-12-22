@@ -67,6 +67,8 @@ def answer_query(
     allowed_map: dict[str, str] = {}
 
     for row in res["results"][:4]:
+        if row.get("evidence_notice"):
+            continue
         pid = row.get("best") or (row["evidence"][0] if row["evidence"] else None)
         if not pid:
             continue

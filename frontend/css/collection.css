@@ -100,7 +100,6 @@ html:has(#room[open]) {overflow:hidden}
 #catalog .folio-row:hover {color:#ffdba0}
 .import-title {margin-bottom:20px}
 .flow-tools {flex-wrap:wrap}
-.flow-tools .flow-preview-toggle {font-weight:600}
 
 /* B · rank correspondence. The two columns, not the SVG, determine row height. */
 #v-lab .lab-signal {isolation:isolate;position:relative;padding:44px 0 34px;margin-bottom:24px;overflow:clip;border-bottom:1px solid var(--line-2)}

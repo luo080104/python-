@@ -2,7 +2,7 @@ const root=document.body,main=$('main'),work=$('#work'),screenEl=$('#screen'),mo
 const articles=new Map(corpus.articles.map(a=>[a.article_id,a]));
 const parts=new Map(corpus.articles.flatMap(a=>a.passages.map(p=>[p.passage_id,{a,p}])));
 const byId=id=>articles.get(id),byPid=id=>parts.get(id);
-const engine=indexCorpus(corpus);
+const engine=createFusionSearch(corpus,indexCorpus);
 const topics=['科研进展','国际合作','人才培养','校园活动'];
 const dates=corpus.articles.map(a=>a.publication_date).sort();
 const months=[...new Set(dates.map(v=>v.slice(0,7)))].reverse();
@@ -73,7 +73,7 @@ preferences.addEventListener('change',event=>{
 applyMotion();
 const fresh=()=>({view:'home',q:'',method:'bm25',weight:30,topic:'',month:'',limit:6,
   roomYear:'',roomMonth:'',roomTopic:'',roomLimit:12,roomText:'',lakeView:'lake',pid:startPid,start:0,
-  openRows:[],rankQuery:'国际合作',rankId:'',starKey:'',starPage:0,starFilter:'',pair:[null,null],
+  openRows:[],quoteChoices:{},activeResult:'',rankQuery:'国际合作',rankId:'',starKey:'',starPage:0,starFilter:'',pair:[null,null],
   readingSize:Math.min(3,Math.max(1,Number(readStore('type',2))||2)),queryDraft:'',lastSearch:null,filtersOpen:false});
 let state=fresh(),previous=[],epoch=0,waiting=false,touring=false,virtual=null,tourFrame=null;
 let lastResults=null,windowCleanups=[],noticeTime=0;

@@ -7,6 +7,7 @@ import platform
 import shutil
 import subprocess
 import sys
+import tempfile
 import venv
 from pathlib import Path
 
@@ -61,7 +62,7 @@ def main():
     parser.add_argument(
         "--extended",
         action="store_true",
-        help="Use the read-only 117-article database from the release ZIP",
+        help="Use the read-only 117-article snapshot",
     )
     args = parser.parse_args()
     if sys.version_info < (3, 10):  # noqa: UP036 - executed before installation
@@ -89,9 +90,21 @@ def main():
     elif args.extended:
         db = ROOT / "SCUT-117.db"
         if not db.is_file():
-            raise SystemExit(
-                "Extract the SCUT-117.db file from the release ZIP into the project directory."
-            )
+            # Source checkouts ship the verified JSON feed, not a second database.
+            # Never replace a user-supplied release file or the classroom database.
+            feed = ROOT / "snapshots" / "117"
+            if not (feed / "latest.json").is_file():
+                raise SystemExit("Missing snapshots/117. Extract the complete source package.")
+            db = LOCAL / "readonly-117.db"
+            with tempfile.TemporaryDirectory(dir=LOCAL) as folder:
+                staged = Path(folder) / "snapshot.db"
+                subprocess.run(
+                    [str(python), "-m", "web.archive", str(feed), "--restore", str(staged)],
+                    cwd=ROOT,
+                    env=env,
+                    check=True,
+                )
+                os.replace(staged, db)
         env["SCUT_DB_PATH"] = str(db)
         env["SCUT_READ_ONLY"] = "1"
         command = [

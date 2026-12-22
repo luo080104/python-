@@ -144,18 +144,21 @@ function openTab(page){
   navigate(page,{rankQuery:query||state.rankQuery||'国际合作',rankId:''});return;
  }
  if(page==='verify'&&state.view==='results'){
-  const row=lastResults.results.find(r=>usable(r.excerpt));
-  if(row)return openQuote(row.excerpt,'verify');
+  const rows=lastResults.results.slice(0,state.limit);
+  const row=rows.find(r=>r.article_id===state.activeResult&&usable(r.excerpt))||rows.find(r=>usable(r.excerpt));
+  if(row)return openQuote(resultChoice(row).q,'verify');
  }
  if(page==='atlas')return navigate(page,{starKey:'',starPage:0});
  navigate(page);
 }
-function runAction(el){
+function runAction(el,keyboard=false){
  const d=el.dataset,action=d.action;
  if(action==='tour-pause'){pauseTour();return;}
  if(action==='tour-exit'){stopTour();return;}
  if(touring||el.disabled||movePending)return;
  captureTrigger(el);
+ const card=el.closest('.result[data-article]');
+ if(card)state.activeResult=card.dataset.article;
  if(action==='close'){closeSheet();return;}
  if(el.closest('dialog'))modal.close();
  switch(action){
@@ -176,9 +179,16 @@ function runAction(el){
    if(state.view==='results')refreshResults();
    else $$('.method').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.method===state.method)));
    break;
-  case 'filters':toggleFilters(el);break;
-  case 'reset-filters':Object.assign(state,{topic:'',month:'',weight:30,method:'bm25'});refreshResults();break;
+  case 'filters':toggleFilters(el,keyboard);break;
+  case 'clear-facet':
+   if(d.facet==='topic'||d.facet==='month'){state[d.facet]='';refreshResults();}
+   break;
+  case 'reset-filters':
+   state.topic='';state.month='';
+   if(d.scope!=='facets'){state.weight=30;state.method='bm25';}
+   refreshResults();break;
   case 'expand':expandOriginal(el);break;
+  case 'step-quote':stepQuote(el,+d.step);break;
   case 'more':showMore();break;
   case 'bookmark':saveQuote(el);break;
   case 'copy':copyQuote(fromElement(el));break;
@@ -229,7 +239,7 @@ function runAction(el){
 }
 document.addEventListener('click',event=>{
  const target=event.target.closest('[data-action]');
- if(target){runAction(target);return;}
+ if(target){runAction(target,event.detail===0);return;}
  if(event.target===modal){
   const r=modal.getBoundingClientRect();
   if(event.clientY<r.top||event.clientY>r.bottom||event.clientX<r.left||event.clientX>r.right)modal.close();
@@ -272,7 +282,13 @@ document.addEventListener('keydown',event=>{
  if(event.key==='Escape'&&waiting&&!touring){
   event.preventDefault();cancelQuestion();$('#query-form input')?.focus({preventScroll:true});return;
  }
+ if(event.key==='Escape'&&!touring&&state.view==='results'&&state.filtersOpen&&$('.filter-toggle').offsetWidth&&event.target.closest('.search-pane,.filter-toggle')){
+  event.preventDefault();toggleFilters($('.filter-toggle'),true);return;
+ }
  if(touring||event.target.matches('textarea,input,select'))return;
+ if(event.target.matches('.quote-step')&&['ArrowLeft','ArrowRight'].includes(event.key)){
+  event.preventDefault();stepQuote(event.target,event.key==='ArrowLeft'?-1:1);return;
+ }
  if(event.key==='Escape'){
   if(state.view==='atlas'&&state.starKey)resetStars();
   else if(state.view!=='home')back();

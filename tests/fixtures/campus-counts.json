@@ -1,0 +1,51 @@
+[
+  {
+    "title": "SCUT holds its 2026 Freshmen Opening Ceremony",
+    "sentences": [
+      "The 2026 Freshmen Opening Ceremony was held at SCUT.",
+      "At this year's ceremony, 500 freshmen participated in person and 36 freshmen joined online."
+    ],
+    "cases": [
+      ["开学典礼现场有多少名新生", "500 freshmen", null],
+      ["How many freshmen joined the opening ceremony online?", "36 freshmen", null],
+      ["开学典礼有多少名家长出席", null, "subgroup"]
+    ]
+  },
+  {
+    "title": "The Fourth International Culture Festival",
+    "sentences": [
+      "The fourth International Culture Festival brought together over 1,200 teachers and students.",
+      "A separate group of 38 teachers attended the festival in person."
+    ],
+    "cases": [
+      ["第四届国际文化节有多少位老师", "38 teachers", null],
+      ["How many teachers attended the fourth International Culture Festival?", "38 teachers", null],
+      ["第四届国际文化节有多少位学生", null, "subgroup"],
+      ["第四届文化节有多少人参加", "1,200 teachers and students", null]
+    ]
+  },
+  {
+    "title": "The Commencement Ceremony at SCUT",
+    "sentences": [
+      "This year's commencement ceremony was attended by 800 students and parents.",
+      "The organizers said that 27 parents attended the ceremony in person."
+    ],
+    "cases": [
+      ["毕业典礼有多少位家长出席", "27 parents", null],
+      ["How many parents attended the commencement ceremony?", "27 parents", null],
+      ["毕业典礼有多少学生", null, "subgroup"]
+    ]
+  },
+  {
+    "title": "2026 Freshmen Opening Ceremony",
+    "sentences": [
+      "Many people attended the 2026 Freshmen Opening Ceremony.",
+      "Over 16,000 freshmen participated either in person or online."
+    ],
+    "cases": [
+      ["开学典礼现场有多少名新生", null, "onsite"],
+      ["开学典礼有多少新生线上参加", null, "online"],
+      ["开学典礼有多少新生参与", "16,000 freshmen", null]
+    ]
+  }
+]

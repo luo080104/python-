@@ -1,0 +1,165 @@
+{
+  "campusTerms": {
+    "招生": [
+      "admissions",
+      "admitted"
+    ],
+    "录取": [
+      "admissions",
+      "admitted"
+    ],
+    "本科生": [
+      "undergraduate"
+    ],
+    "校友": [
+      "alumni",
+      "alumnus",
+      "alumna"
+    ],
+    "大湾区": [
+      "greater",
+      "bay",
+      "area"
+    ],
+    "观看": [
+      "viewers",
+      "views"
+    ],
+    "直播": [
+      "livestreamed",
+      "viewers",
+      "views"
+    ],
+    "观众": [
+      "viewers",
+      "views"
+    ],
+    "开学典礼": [
+      "freshmen",
+      "opening",
+      "ceremony"
+    ],
+    "专利": [
+      "patent"
+    ],
+    "气候变化": [
+      "climate",
+      "change"
+    ],
+    "高被引": [
+      "highly",
+      "cited"
+    ],
+    "数学": [
+      "mathematics",
+      "mathematical"
+    ],
+    "生物医学": [
+      "biomedicine",
+      "biomedical"
+    ],
+    "家长": [
+      "parents",
+      "guardians"
+    ],
+    "教师": [
+      "faculty",
+      "teachers"
+    ],
+    "老师": [
+      "teachers",
+      "faculty"
+    ],
+    "线下": [
+      "person",
+      "onsite"
+    ],
+    "现场": [
+      "person",
+      "onsite"
+    ]
+  },
+  "campusPhrases": [
+    ["国际学生|\\binternational students?\\b", "\\binternational students?\\b", "International students"],
+    ["国际教师|\\binternational (?:teachers?|faculty)\\b", "\\binternational (?:faculty|teachers?)\\b", "International faculty"],
+    ["录取|招生|\\b(?:admitted|admissions)\\b", "\\b(?:admitted|admissions)\\b", "Admissions / admitted"],
+    ["\\bchoir\\b", "\\bchoir\\b", "Choir"],
+    ["文化节|\\bcultur(?:e|al) festival\\b", "\\bcultur(?:e|al) festival\\b", "Culture / cultural festival"],
+    ["暑期学校|暑校|暑假学校|\\bsummer school\\b", "\\bsummer school\\b", "Summer school"],
+    ["开学典礼|\\bfreshm[ae]n\\b.{0,28}\\bopening ceremony\\b", "\\bfreshm[ae]n opening ceremony\\b", "Freshmen opening ceremony"],
+    ["\\bopening ceremony\\b", "\\bopening ceremony\\b", "Opening ceremony"],
+    ["毕业典礼|\\b(?:commencement|graduation) ceremony\\b", "\\b(?:commencement|graduation) ceremony\\b", "Commencement / graduation ceremony"],
+    ["大湾区|\\bgreater bay area\\b", "\\bgreater bay area\\b", "Greater Bay Area"],
+    ["气候变化|\\bclimate change\\b", "\\bclimate change\\b", "Climate change"],
+    ["高被引|\\bhighly cited\\b", "\\bhighly cited\\b", "Highly cited"]
+  ],
+  "quantities": [
+    ["(?:多少个?|几个)\\s*(?:国家|countries\\b)", "\\b\\d[\\d,]* countries\\b", "参与国家数"],
+    ["(?:多少个?|几个)\\s*(?:校区|campuses\\b)", "\\b(?:\\d+|one|two|three|four|five|six) campuses\\b", "校区数量"],
+    ["观看|直播|观众|播放量|播放次数|\\b(?:viewers?|views?|plays?)\\b", "\\b\\d[\\d,.]* (?:million |thousand )?(?:online )?(?:viewers?|views?)\\b", "直播观看量"],
+    ["国际学生|\\binternational students?\\b", "\\b\\d[\\d,]* international students?\\b", "国际学生人数"],
+    ["国际教师|\\binternational (?:teachers?|faculty)\\b", "\\b\\d[\\d,]* international (?:faculty|teachers?)\\b", "国际教师人数"],
+    ["招生|录取|\\b(?:admitted|admissions)\\b", "\\badmitted\\b.{0,32}\\d[\\d,]*\\s+(?:undergraduate |graduate )?students?\\b", "录取人数"],
+    ["文化节|\\bcultur(?:e|al) festival\\b", "\\b(?:attracted|brought together|welcomed|drew)\\s+(?:(?:over|nearly|about|more than)\\s+)?\\d[\\d,]* (?:teachers|students|guests|participants|people|attendees)\\b", "活动参与人数"],
+    ["新生|开学典礼|\\bfreshm[ae]n\\b", "\\b\\d[\\d,]* freshmen (?:participated|attended|joined)\\b", "新生参与人数"],
+    ["\\bchoir\\b", "\\b\\d[\\d,]* (?:young |student )?(?:singers?|choristers?|choir members?)\\b", "参演人数"]
+  ],
+  "operator": "\"[^\"]*\"|“[^”]*”|(?:线下|现场|线上|在线)\\s*或(?:者)?\\s*(?:线下|现场|线上|在线)|\\b(?:in[ -]person|on[ -]?site|online|offline)\\s+or\\s+(?:online|offline|in[ -]person|on[ -]?site)\\b|(或者|或是|亦或|或(?!许|然)|\\bor\\b)",
+  "count": "多少|几个|几名|几位|几人|人数|几次|观看量|播放量|观看次数|播放次数|观看人次|\\b(?:how many|number of)\\b",
+  "roles": [
+    ["parents", "家长|父母|监护人|\\b(?:parents?|guardians?)\\b", "(?:parents?|guardians?)", "家长"],
+    ["international_students", "国际学生|\\binternational students?\\b", "international students?", "留学生"],
+    ["international_faculty", "国际教师|\\binternational (?:teachers?|faculty)\\b", "international (?:faculty(?: members?)?|teachers?)", "国际教师"],
+    ["faculty", "老师|教师|教职工|\\b(?:teachers?|faculty|professors?)\\b", "(?:teachers?|faculty(?: members?)?|professors?)", "教师"],
+    ["freshmen", "新生|\\bfreshm[ae]n\\b", "freshm[ae]n", "新生"],
+    ["students", "学生|同学|\\bstudents?\\b", "(?:students?|freshm[ae]n)", "学生"]
+  ],
+  "events": [
+    ["文化节|\\bcultur(?:e|al) festival\\b", "\\bcultur(?:e|al) festival\\b"],
+    ["暑校|暑期学校|暑假学校|\\bsummer school\\b", "\\bsummer school\\b"],
+    ["开学典礼|毕业典礼|\\b(?:opening|commencement|graduation) ceremony\\b", "\\bceremony\\b"]
+  ],
+  "attendance": "\\b(?:attend(?:ed|ing|ance|ees?)?|participat(?:ed|ing|ion)|participants?|join(?:ed|ing)?|present|took part|brought together|brings together|welcomed|drew|attract(?:ed|ing)|in person|on[ -]?site)\\b",
+  "person": "现场|线下|到场|亲临|\\b(?:in[ -]person|on[ -]?site|physically|offline)\\b",
+  "remote": "线上|在线|远程|\\b(?:online|remotely|virtually)\\b",
+  "institution": "\\b(?:university|school|campus|SCUT|institution)\\s+(?:(?:currently|now)\\s+)?(?:has|hosts|enrolls|is home to)\\s+",
+  "joint": "^\\s*(?:,|and|&|as well as|or|including)\\s*(?:(?:and|international|local|other)\\s+)*(?:teachers?|students?|guests?|faculty|parents?|staff|freshmen|professors?|guardians?|participants?|alumni|friends|relatives)\\b",
+  "audiencePeople": "几(?:名|人|位)|多少(?:名|位|人)|人数|观众|\\b(?:people|viewers?|students?|spectators?)\\b",
+  "audiencePlays": "次数|播放量|观看量|观看人次|几次|多少次|\\b(?:views?|times|plays?)\\b",
+  "view": "\\b\\d[\\d,.]* (?:million |thousand )?(?:online )?views?\\b",
+  "viewer": "\\b\\d[\\d,.]* (?:million |thousand )?(?:online )?viewers?\\b",
+  "ordinals": [
+    "first",
+    "second",
+    "third",
+    "fourth",
+    "fifth",
+    "sixth",
+    "seventh",
+    "eighth",
+    "ninth",
+    "tenth",
+    "eleventh",
+    "twelfth",
+    "thirteenth",
+    "fourteenth",
+    "fifteenth",
+    "sixteenth",
+    "seventeenth",
+    "eighteenth",
+    "nineteenth",
+    "twentieth"
+  ],
+  "extraCues": [
+    ["^(?=.*(?:文化节|\\bcultur(?:e|al) festival\\b))(?=.*(?:哪天|何时|几号|what date))", "\\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)[a-z]*\\.? \\d{1,2}\\b", "活动日期"],
+    ["文化节|\\bcultur(?:e|al) festival\\b", "\\bcultur(?:e|al) festival\\b", "文化节"]
+  ],
+  "notices": {
+    "views_not_people": "报道给出的是观看次数（views），无法据此确定有多少人观看。",
+    "people_not_views": "报道给出的是观众人数（viewers），无法据此确定播放次数。",
+    "event_subgroup": "报道提到的是全校留学生人数，无法据此确定参加这次活动的留学生人数。",
+    "onsite": "没有找到单独统计的现场人数。线上和线下合计不能当作到场人数。",
+    "online": "没有找到单独统计的线上参与人数。总人数不能当作线上人数。",
+    "subgroup": "没有找到单独统计的{role}人数。请勿将其他群体或合计人数当作答案。"
+  }
+}

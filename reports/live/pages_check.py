@@ -36,7 +36,7 @@ def test(browser, args, w):
     p.goto(url)
     L = p.locator
     expect(L("#q")).to_be_enabled()
-    assert "2.6.3" in p.title()
+    assert "2.6.4" in p.title()
     print(w, L("#bootline").inner_text(), len(requests), errors, flush=True)
     assert len([r for r in requests if r == "data/corpus.json"]) == 1
     p.screenshot(path=args.out / f"home-{w}.png")

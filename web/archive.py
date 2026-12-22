@@ -10,6 +10,7 @@ import shutil
 import sqlite3
 import tempfile
 import time
+from contextlib import closing
 from datetime import datetime, timezone
 from difflib import SequenceMatcher
 from pathlib import Path
@@ -162,7 +163,7 @@ def restore(feed, dest):
             article = decode(row)
             if store.upsert_article(article)[1] != "inserted":
                 raise ValueError("Repeated article ID")
-        with sqlite3.connect(dest) as db:
+        with closing(sqlite3.connect(dest)) as db, db:
             db.execute(
                 "CREATE TABLE source_samples(article_id TEXT PRIMARY KEY, content_hash TEXT, sample TEXT)"
             )

@@ -81,6 +81,7 @@ def test_failed_build_exits_nonzero_and_preserves_previous_artifacts_s2(tmp_path
 
 def test_historical_frozen_version_cannot_be_rebound_across_subprocesses_s2(tmp_path: Path):
     import hashlib
+    import os
     import subprocess
     import sys
 
@@ -106,6 +107,7 @@ def test_historical_frozen_version_cannot_be_rebound_across_subprocesses_s2(tmp_
                 "--version",
                 version,
             ],
+            env={**os.environ, "PYTHONPATH": str(repo_root / "src")},
             capture_output=True,
             text=True,
             check=False,

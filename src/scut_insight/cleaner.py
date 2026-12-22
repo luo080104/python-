@@ -264,18 +264,12 @@ def extract_title(soup: BeautifulSoup, fallback_title: str | None = None) -> str
     return normalize_whitespace(fallback_title or "")
 
 
-BLOCK_TAGS = ("p", "div", "li", "blockquote")
+BLOCK_TAGS = ("p", "div", "li", "blockquote", "section")
+PARAGRAPH_BREAK = "\u2029"
 
 
 def extract_paragraphs_bs4(soup: BeautifulSoup) -> list[str]:
-    """Extract clean article paragraphs in exact DOM order from `.wp_articlecontent`.
-
-    Fixes:
-    - S1: Handles mixed `<div>` + `<p>` layouts (e.g. c640a60252) by collecting leaf
-      block elements in DOM order without parent-child duplication.
-    - L1: Preserves natural inline text concatenation (`get_text("", strip=False)`) so
-      inline tags like `33<sup>rd</sup>` or `<i>Nature</i>.` do not gain artificial spaces.
-    """
+    """Extract paragraphs in DOM order, keeping inline text and nested block boundaries."""
     work = BeautifulSoup(str(soup), "lxml")
     for tag in work(["script", "style", "noscript", "iframe", "nav", "footer", "header"]):
         tag.decompose()
@@ -290,31 +284,46 @@ def extract_paragraphs_bs4(soup: BeautifulSoup) -> list[str]:
     if container is None:
         return []
 
+    # Generic article/body fallbacks may also contain the headline and byline.
+    for meta in container.select(
+        "h1, .view-title, .arti_title, .article-title, .news_meta, .arti_update, .arti-time, .pubdate"
+    ):
+        meta.replace_with(PARAGRAPH_BREAK)
+
+    # A publication date in front of the first paragraph is metadata. Dates
+    # within a sentence (including <p>On <time>…</time>, …</p>) are evidence.
+    def neighbor(siblings):
+        return next((item for item in siblings if not isinstance(item, str) or item.strip()), None)
+
+    for stamp in container.find_all("time"):
+        raw = normalize_whitespace(stamp.get_text(" ", strip=True))
+        if not (parse_date_string(raw) or parse_date_string(stamp.get("datetime"))):
+            continue
+        before = neighbor(stamp.previous_siblings)
+        after = neighbor(stamp.next_siblings)
+        isolated = (before is None or getattr(before, "name", None) in BLOCK_TAGS) and (
+            after is None or getattr(after, "name", None) in BLOCK_TAGS
+        )
+        if isolated or re.match(r"^(?:published|posted|updated)\b", raw, re.I):
+            stamp.replace_with(PARAGRAPH_BREAK)
+
     for br in container.find_all("br"):
-        br.replace_with(" ")
+        following = neighbor(br.next_siblings)
+        br.replace_with(PARAGRAPH_BREAK if getattr(following, "name", None) == "br" else " ")
 
-    raw_blocks: list[str] = []
-    leaf_blocks = [
-        node
-        for node in container.find_all(list(BLOCK_TAGS))
-        if not node.find(list(BLOCK_TAGS))
-    ]
-    for node in leaf_blocks:
-        txt = normalize_whitespace(node.get_text("", strip=False))
-        if txt and not is_boilerplate(txt):
-            raw_blocks.append(txt)
-
-    if not raw_blocks:
-        whole = container.get_text("\n", strip=False)
-        for line in whole.splitlines():
-            line = normalize_whitespace(line)
-            if line and not is_boilerplate(line):
-                raw_blocks.append(line)
+    # Mark both edges so <div>lead<p>middle</p>tail</div> yields three runs.
+    # A single text traversal keeps 33<sup>rd</sup> intact without repeating children.
+    for block in container.find_all(BLOCK_TAGS):
+        block.insert(0, PARAGRAPH_BREAK)
+        block.append(PARAGRAPH_BREAK)
 
     # Deduplicate identical paragraphs while preserving DOM order
     deduped: list[str] = []
     seen: set[str] = set()
-    for p in raw_blocks:
+    for raw in container.get_text("", strip=False).split(PARAGRAPH_BREAK):
+        p = normalize_whitespace(raw)
+        if not p or is_boilerplate(p):
+            continue
         key = p.lower()
         if key not in seen:
             seen.add(key)

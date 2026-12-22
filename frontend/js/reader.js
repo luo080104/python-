@@ -4,13 +4,13 @@ import { foldQuote } from './collection-motion.js';
 // 所选原句固定在展开控件顶部；同段续文与邻段在其下方按需展开。
 
 import { excerptRange, firstSentence } from './excerpt.js';
-import { saved, toggleSaved } from './bookmarks.js';
+import { saved, toggleSaved, temporaryShelf } from './bookmarks.js';
 import { h, highlight, fmtDate } from './util.js';
 import { article, DEMO, articles } from './api.js';
 
 export const TOPIC_COLOR = { '科研进展': 'var(--t-research)', '国际合作': 'var(--t-partner)', '人才培养': 'var(--t-edu)', '校园活动': 'var(--t-campus)' };
 // 纸面上用的深色版本，保证对比度
-const TOPIC_INK = { '科研进展': '#1f7f7a', '国际合作': '#6a4fc9', '人才培养': '#4f7f2a', '校园活动': '#b0602a' };
+const TOPIC_INK = { '科研进展': '#166963', '国际合作': '#6a4fc9', '人才培养': '#3a6820', '校园活动': '#91491d' };
 
 export class Reader {
   /**
@@ -50,7 +50,7 @@ export class Reader {
 
     const source = a.source_url
       ? [h('a', { class: 'go', href: a.source_url, target: '_blank', rel: 'noopener' }, '打开官网原文 ↗'), h('span', { class: 'url' }, a.source_url)]
-      : [h('span', { class: 'nolink', title: '演示数据没有官网地址；接入真实语料后这里是官网链接' }, '演示数据 · 无官网链接'), h('span', { class: 'url' }, `article_id: ${a.article_id}`)];
+      : [h('span', { class: 'nolink', title: '未记录官网地址' }, DEMO ? '演示数据 · 无官网链接' : '未记录官网链接'), h('span', { class: 'url' }, `article_id: ${a.article_id}`)];
 
     this.quote = h('span', { class: 'proof-quote', lang: 'en' });
     this.hint = h('span', { class: 'proof-hint' });
@@ -91,7 +91,9 @@ export class Reader {
       this.ticks, this.pin,
       !DEMO && articles().length>=2 && h('button',{class:'folio-reader',type:'button',onclick:()=>openFolio(id,this.currentExcerpt)},'对照阅读 ↗'),
       this.summary(a),
-      h('div', { class: 'src' }, source),
+      h('div', { class: 'src' }, !DEMO && h('button', {type:'button',class:'check-source',
+        onclick:()=>window.dispatchEvent(new CustomEvent('scut-source',{detail:{id,pid:this.focusBox.dataset.pid}}))},
+        '核对原网页'), source),
       this.openRoom && h('button', {class:'enter-room', type:'button', onclick:() => this.openRoom(id, {
         focus:this.focusBox.dataset.pid, excerpt:this.currentExcerpt, terms:this.terms, evidence:this.ev, note
       }, this)}, '进入书院阅览室　↗'),
@@ -126,7 +128,7 @@ export class Reader {
 
   showPin(active) {
     this.pin.setAttribute('aria-pressed', String(active));
-    this.pin.textContent = active ? '已收藏 · 取消' : '收藏原句';
+    this.pin.textContent = active ? (temporaryShelf() ? '仅本页收藏 · 取消' : '已收藏 · 取消') : '收藏原句';
   }
 
   offerReturn(origin) {

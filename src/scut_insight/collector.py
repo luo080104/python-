@@ -15,10 +15,10 @@ from __future__ import annotations
 import hashlib
 import json
 import ssl
-import time
 from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from urllib.parse import urljoin, urlparse
 
 import requests
@@ -32,6 +32,7 @@ from .config import (
     SCUT_NEWS_LIST_URL,
     USER_AGENT,
 )
+from .downloader import ROBOTS_URL, NewsDownloader, StopBatch, is_news_html
 from .models import ListItemMeta
 
 
@@ -50,37 +51,6 @@ def create_session() -> requests.Session:
     session.mount(f"https://{ALLOWED_HOST}", LegacyTLSAdapter())
     session.headers.update({"User-Agent": USER_AGENT})
     return session
-
-
-def check_robots(session: requests.Session) -> dict[str, object]:
-    """Fetch and inspect robots.txt for www.scut.edu.cn."""
-    url = f"https://{ALLOWED_HOST}/robots.txt"
-    try:
-        resp = session.get(url, timeout=15)
-        disallowed = []
-        if resp.status_code == 200:
-            for line in resp.text.splitlines():
-                line = line.strip()
-                if line.lower().startswith("disallow:"):
-                    path = line.split(":", 1)[1].strip()
-                    if path:
-                        disallowed.append(path)
-        en_news_allowed = not any(
-            "/en/Newsw".lower().startswith(d.lower()) for d in disallowed
-        )
-        return {
-            "url": url,
-            "status_code": resp.status_code,
-            "disallowed": disallowed,
-            "en_news_allowed": en_news_allowed,
-        }
-    except Exception as exc:
-        return {
-            "url": url,
-            "status_code": None,
-            "error": f"{type(exc).__name__}: {exc}",
-            "en_news_allowed": True,
-        }
 
 
 def parse_list_page(html: str, page_url: str, page_num: int) -> list[ListItemMeta]:
@@ -149,117 +119,127 @@ def collect_articles(
 
     Stops immediately on HTTP 403/429 or anti-bot challenge responses.
     """
+    if max_articles < 1 or max_pages < 1:
+        raise ValueError("max_articles and max_pages must be positive")
     raw_dir.mkdir(parents=True, exist_ok=True)
-    lists_dir = raw_dir / "lists"
-    articles_dir = raw_dir / "articles"
-    lists_dir.mkdir(parents=True, exist_ok=True)
-    articles_dir.mkdir(parents=True, exist_ok=True)
-
-    session = create_session()
-    robots_info = check_robots(session)
-    if not robots_info.get("en_news_allowed", True):
-        raise RuntimeError(f"robots.txt disallows /en/Newsw: {robots_info}")
-
     discovered: list[ListItemMeta] = []
     seen_urls: set[str] = set()
-    failures: list[dict[str, object]] = []
-    aborted_reason: str | None = None
-
-    for page_num in range(1, max_pages + 1):
-        if len(discovered) >= max_articles:
-            break
-        lurl = list_page_url(page_num)
-        if page_num > 1:
-            time.sleep(delay_seconds)
+    records, failures = [], []
+    stage, url = "robots", ROBOTS_URL
+    robots_info = {"url": url, "en_news_allowed": False}
+    index = raw_dir / "collection_index.json"
+    prior = {}
+    if skip_existing:
+        previous = index if index.exists() else raw_dir / "collection_attempt.json"
+        if previous.exists():
+            prior = {
+                r["url"]: r
+                for r in json.loads(previous.read_text(encoding="utf-8"))["records"]
+            }
+    # A failed refresh must not mix new list pages with the previous good index.
+    with TemporaryDirectory(dir=raw_dir) as tmp, create_session() as session:
+        batch = NewsDownloader(session, delay_seconds)
+        pending = Path(tmp)
+        (pending / "lists").mkdir()
+        (pending / "articles").mkdir()
         try:
-            resp = session.get(lurl, timeout=20)
-            if resp.status_code in (403, 429):
-                aborted_reason = f"HTTP {resp.status_code} on list page {lurl}"
-                failures.append({"url": lurl, "stage": "list", "reason": aborted_reason})
-                break
-            resp.raise_for_status()
-            resp.encoding = "utf-8"
-            (lists_dir / f"list{page_num}.html").write_text(resp.text, encoding="utf-8")
-            page_items = parse_list_page(resp.text, lurl, page_num)
-            if not page_items:
-                break
-            for item in page_items:
-                if item.url not in seen_urls:
-                    seen_urls.add(item.url)
-                    discovered.append(item)
-            if on_progress:
-                on_progress(f"List page {page_num}: found {len(page_items)} items (total {len(discovered)})")
-        except Exception as exc:
-            failures.append({"url": lurl, "stage": "list", "reason": f"{type(exc).__name__}: {exc}"})
-            break
+            robots_info = batch.read_policy()
+            for page_num in range(1, max_pages + 1):
+                if len(discovered) >= max_articles:
+                    break
+                stage, url = "list", list_page_url(page_num)
+                data = batch.download(url)
+                page_items = parse_list_page(data.decode("utf-8-sig"), url, page_num)
+                if not page_items:
+                    raise StopBatch("Empty or unrecognized news list")
+                (pending / "lists" / f"list{page_num}.html").write_bytes(data)
+                for item in page_items:
+                    if item.url not in seen_urls:
+                        seen_urls.add(item.url)
+                        discovered.append(item)
+                if on_progress:
+                    on_progress(
+                        f"List page {page_num}: found {len(page_items)} items (total {len(discovered)})"
+                    )
 
-    targets = discovered[:max_articles]
-    records: list[dict[str, object]] = []
-
-    for idx, item in enumerate(targets, 1):
-        slug = url_to_slug(item.url)
-        html_path = articles_dir / f"{slug}.html"
-        fetched_at = datetime.now(timezone.utc).isoformat()
-
-        if skip_existing and html_path.exists() and html_path.stat().st_size > 500:
-            records.append(
+            targets = discovered[:max_articles]
+            for idx, item in enumerate(targets, 1):
+                stage, url = "article", item.url
+                slug = url_to_slug(url)
+                relative = f"articles/{slug}.html"
+                path = raw_dir / relative
+                old = prior.get(url, {})
+                data = path.read_bytes() if skip_existing and path.is_file() else b""
+                cached = (
+                    bool(old)
+                    and is_news_html(data, listing=False)
+                    and (
+                        not old.get("sha256")
+                        or hashlib.sha256(data).hexdigest() == old["sha256"]
+                    )
+                )
+                if not cached:
+                    data = batch.download(url)
+                    (pending / relative).write_bytes(data)
+                records.append(
+                    {
+                        "slug": slug,
+                        "url": url,
+                        "list_title": item.title,
+                        "publication_date_raw": item.publication_date_raw,
+                        "list_brief": item.list_brief,
+                        "list_page": item.list_page,
+                        "html_path": relative,
+                        "fetched_at": old.get("fetched_at", "")
+                        if cached
+                        else datetime.now(timezone.utc).isoformat(),
+                        "cached": cached,
+                        "sha256": hashlib.sha256(data).hexdigest(),
+                    }
+                )
+                if on_progress:
+                    action = "Cached" if cached else "Fetched"
+                    on_progress(
+                        f"[{idx}/{len(targets)}] {action} {slug}: {item.title[:60]}"
+                    )
+        except StopBatch as exc:
+            failures.append({"url": url, "stage": stage, "reason": str(exc)})
+        if not failures and len(records) < max_articles:
+            failures.append(
                 {
-                    "slug": slug,
-                    "url": item.url,
-                    "list_title": item.title,
-                    "publication_date_raw": item.publication_date_raw,
-                    "list_brief": item.list_brief,
-                    "list_page": item.list_page,
-                    "html_path": str(html_path.relative_to(raw_dir)),
-                    "fetched_at": fetched_at,
-                    "cached": True,
+                    "stage": "list",
+                    "url": list_page_url(max_pages),
+                    "reason": "Insufficient articles within page limit",
                 }
             )
-            if on_progress:
-                on_progress(f"[{idx}/{len(targets)}] Cached {slug}: {item.title[:60]}")
-            continue
 
-        time.sleep(delay_seconds)
-        try:
-            resp = session.get(item.url, timeout=20)
-            if resp.status_code in (403, 429):
-                aborted_reason = f"HTTP {resp.status_code} on article {item.url}"
-                failures.append({"url": item.url, "stage": "article", "reason": aborted_reason})
-                break
-            resp.raise_for_status()
-            resp.encoding = "utf-8"
-            html_path.write_text(resp.text, encoding="utf-8")
-            records.append(
-                {
-                    "slug": slug,
-                    "url": item.url,
-                    "list_title": item.title,
-                    "publication_date_raw": item.publication_date_raw,
-                    "list_brief": item.list_brief,
-                    "list_page": item.list_page,
-                    "html_path": str(html_path.relative_to(raw_dir)),
-                    "fetched_at": fetched_at,
-                    "cached": False,
-                }
-            )
-            if on_progress:
-                on_progress(f"[{idx}/{len(targets)}] Fetched {slug}: {item.title[:60]}")
-        except Exception as exc:
-            failures.append({"url": item.url, "stage": "article", "reason": f"{type(exc).__name__}: {exc}"})
-
-    index_payload = {
-        "collected_at": datetime.now(timezone.utc).isoformat(),
-        "source_list_url": SCUT_NEWS_LIST_URL,
-        "robots": robots_info,
-        "requested_max_articles": max_articles,
-        "discovered_count": len(discovered),
-        "saved_count": len(records),
-        "failure_count": len(failures),
-        "aborted_reason": aborted_reason,
-        "failures": failures,
-        "records": records,
-    }
-    (raw_dir / "collection_index.json").write_text(
-        json.dumps(index_payload, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
-    return index_payload
+        # On the first run, keep successful files for a later manual retry.
+        # On a failed refresh, leave ALL files of the existing release intact.
+        preserve = bool(failures) and index.exists()
+        if not preserve:
+            for file in pending.glob("*/*.html"):
+                dest = raw_dir / file.relative_to(pending)
+                dest.parent.mkdir(exist_ok=True)
+                file.replace(dest)
+        else:
+            records = [r for r in records if r["cached"]]
+        result = {
+            "collected_at": datetime.now(timezone.utc).isoformat(),
+            "source_list_url": SCUT_NEWS_LIST_URL,
+            "robots": robots_info,
+            "requests": batch.events,
+            "requested_max_articles": max_articles,
+            "discovered_count": len(discovered),
+            "saved_count": len(records),
+            "failure_count": len(failures),
+            "aborted_reason": failures[0]["reason"] if failures else None,
+            "failures": failures,
+            "records": records,
+        }
+        output = raw_dir / "collection_attempt.json" if failures else index
+        temp = pending / output.name
+        temp.write_text(
+            json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        temp.replace(output)
+        return result
